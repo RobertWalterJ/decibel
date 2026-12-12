@@ -84,7 +84,6 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 .stat.on{color:var(--ink)} .stat.on .led{background:var(--accent);border-color:var(--accent)}
 @media (prefers-reduced-motion: no-preference){.stat.on .led{animation:blink 1.6s steps(2,jump-none) infinite}}
 @keyframes blink{50%{opacity:.4}}
-.livechip{font:500 12px/1 var(--f-mono);letter-spacing:.06em;background:var(--screen);border:1px solid var(--line2);border-radius:4px;padding:8px;min-height:32px;display:inline-flex;align-items:center}
 #nightbtn svg{width:16px;height:16px}
 
 .install{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:8px}
@@ -93,11 +92,11 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 .install .x{font-size:20px}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line2);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tab{min-height:48px;justify-content:flex-start;padding:0 10px;gap:6px;letter-spacing:.08em}
-.tab .led{width:8px;height:8px}
+.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tab{min-height:48px;flex-direction:column;gap:3px;padding:2px;letter-spacing:.06em;font-size:10px}
+.tab svg{width:20px;height:20px}
 .tab[aria-current="page"]{background:var(--panel);border-color:var(--ink)}
-.tab[aria-current="page"] .led{background:var(--accent);border-color:var(--accent)}
+.tab[aria-current="page"] svg{color:var(--accent)}
 
 /* ---- meter ---- */
 .mscr{padding:8px}
@@ -137,7 +136,7 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 @media (prefers-reduced-motion: no-preference){.hcap.on .led{animation:blink .8s steps(2,jump-none) infinite}}
 .rmain{display:flex;gap:8px;align-items:stretch}
 .rmain .readouts{flex:1;min-width:0}
-.key.more{min-height:0;width:56px;padding:0 4px;font-size:10px;letter-spacing:.1em}
+.key.more{min-height:44px;width:56px;padding:0 4px;font-size:10px;letter-spacing:.1em}
 .err{margin:0;padding:8px;border:1px solid var(--screen-stop);border-radius:4px;font:400 13px/20px var(--f-ui);background:var(--panel)}
 .stat.hold{color:var(--ink)} .stat.hold .led{background:var(--accent);border-color:var(--accent)}
 /* target view */
@@ -197,7 +196,9 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 /* ---- generator display ---- */
 .gdisp{height:186px}
 .gdisp canvas{position:absolute;inset:0;width:100%;height:100%}
-.ov{position:absolute;left:0;top:0;right:0;pointer-events:none;display:flex;justify-content:space-between;gap:8px;padding:8px}
+.ov{position:absolute;left:0;top:0;right:0;pointer-events:none;display:flex;flex-direction:column;padding:8px}
+.ovh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:16px}
+.ovb{display:flex;justify-content:space-between;gap:8px}
 .ov button{pointer-events:auto}
 .ov-l{min-width:0}
 .ov-r{text-align:right;display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:0}
@@ -211,7 +212,6 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 .dbtn{background:none;border:0;padding:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;cursor:pointer;color:var(--screen-ink)}
 .dbtn .bdg{border:1px solid var(--screen-dim);border-radius:4px;padding:0 8px;min-width:48px;height:32px;display:inline-flex;align-items:center;justify-content:center;font:500 16px/1 var(--f-mono);letter-spacing:.02em}
 .dbtn .bdg.tuned{border-color:var(--screen-accent);color:var(--screen-ink)}
-.dbtn.snap{color:var(--screen-accent)} .dbtn.snap .bdg{border-color:var(--screen-accent);text-transform:uppercase;background:var(--screen);font-size:10px;letter-spacing:.12em;min-width:40px;height:24px}
 .tune{background:var(--screen);padding:0 4px;font:500 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--screen-dim)}
 .tune.ok{color:var(--screen-accent)}
 .chord{font:600 13px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--screen-ink);min-height:16px;overflow-wrap:anywhere}
@@ -254,8 +254,8 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 .key.rz[aria-pressed="true"]{background:transparent;color:var(--screen-accent);border-color:var(--screen-line)}
 .key.rz:active:not(:disabled){background:var(--screen-line)}
 .rlab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.skeys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.skeys .key{padding:0;font-size:10px;letter-spacing:.04em}
+.skeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.skeys .key{padding:0;font-size:11px;letter-spacing:.04em}
 .lrow{display:grid;grid-template-columns:64px 64px minmax(0,1fr);gap:8px;align-items:end}
 
 
@@ -319,8 +319,8 @@ input[type=range]:focus-visible{outline-offset:4px}
 .tstr button{flex:1;min-width:0;min-height:44px;border:1px solid var(--screen-line);border-radius:4px;background:transparent;color:var(--screen-dim);font:500 14px/1 var(--f-mono);cursor:pointer;padding:0 2px}
 .tstr button.near{border-color:var(--screen-accent);color:var(--screen-ink)}
 .tstr button[aria-pressed="true"]{background:var(--screen-ink);color:var(--screen);border-color:var(--screen-ink)}
-.tkeys{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .tkeys2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .tc-name{font:500 36px/44px var(--f-mono);letter-spacing:-.02em;color:var(--screen-ink);min-height:44px;margin-top:4px;text-transform:uppercase;overflow-wrap:anywhere}
 .nchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;min-height:84px}
 .nchip{position:relative;min-height:84px;border:1px solid var(--screen-line);border-radius:4px;background:transparent;color:var(--screen-ink);padding:6px 8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:opacity 120ms}
@@ -342,6 +342,49 @@ input[type=range]:focus-visible{outline-offset:4px}
 .igrid .key{font-size:10px;letter-spacing:.06em;padding:0 2px}
 .chips4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tnote{padding:0 2px}
+.hint{margin:0;padding:0 2px;font:400 13px/18px var(--f-ui);color:var(--muted)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.prow.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.key.two{flex-direction:column;gap:3px;padding:6px 2px}
+.key.two small{font:500 9px/12px var(--f-mono);letter-spacing:.06em;text-transform:none;opacity:.75}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec + .sec{border-top:1px solid var(--line);padding-top:12px}
+.sech{color:var(--ink);letter-spacing:.16em}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.wl li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center}
+.wl svg{width:28px;height:28px;color:var(--ink)}
+.wl b{display:block;font:500 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.wl span{font:400 15px/22px var(--f-ui)}
+.npop{position:absolute;left:8px;top:48px;z-index:5;display:flex;gap:8px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:6px}
+.npop .key{font-size:11px;padding:0 12px;white-space:nowrap}
+#kmore{width:100%}
+/* ---- find ---- */
+.fscr{padding:8px}
+.fbig{font:500 36px/44px var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--screen-ink);white-space:nowrap;min-height:44px;margin-top:4px}
+.fbig.dim{color:var(--screen-dim)}
+.fsub{font:500 12px/18px var(--f-mono);letter-spacing:.08em;color:var(--screen-dim);text-transform:uppercase;min-height:18px}
+.fturn{font:500 15px/24px var(--f-ui);color:var(--screen-ink);min-height:24px}
+.fturn.on{color:var(--screen-accent)}
+.fvis{position:relative;height:200px;margin:8px -8px 0;overflow:hidden}
+.fvis video,.fvis canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.fvis video{object-fit:cover;display:none}
+.fvis.cam video{display:block}
+.finst{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 32px;text-align:center;font:400 13px/18px var(--f-ui);color:var(--screen-ink);pointer-events:none}
+.finst svg{width:84px;height:70px;flex:none}
+.fsim{margin-top:8px;font:400 13px/18px var(--f-ui);color:var(--screen-dim)}
+.flr{display:flex;align-items:center;gap:8px;margin-top:8px;font:500 10px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--screen-dim)}
+.flr .bar{flex:1;height:8px;border:1px solid var(--screen-line);position:relative}
+.flr .bar i{position:absolute;top:-1px;bottom:-1px;width:4px;margin-left:-2px;left:50%;background:var(--screen-accent)}
+.flr .dt{margin-left:4px}
+.fgrp{display:flex;flex-direction:column;gap:8px}
+.bandk{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bandk .key{font-size:10px;letter-spacing:.06em}
+.fchkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fchk{display:flex;flex-direction:column;gap:8px}
+.crow{display:grid;grid-template-columns:8px 64px 1fr;gap:8px;align-items:center;min-height:24px}
+.crow .led.ok{background:var(--go);border-color:var(--go)}
+.crow .led.no{border-color:var(--accent)}
+.cres{font:400 13px/18px var(--f-ui);color:var(--ink)}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -349,12 +392,16 @@ input[type=range]:focus-visible{outline-offset:4px}
 <main>
   <header class="topbar">
     <h1 class="mark">decibel<i>.</i></h1>
-    <span id="status" class="stat" role="status"><i class="led"></i><span id="statl">PAUSED</span></span>
-    <span id="chip" class="livechip" aria-label="Live meter level" hidden></span>
+    <span id="status" class="stat" role="status"><i class="led"></i><span id="statl">OFF</span></span>
+    <button id="setbtn" class="key" type="button" aria-haspopup="dialog" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+    </button>
     <button id="nightbtn" class="key" type="button" aria-pressed="false" aria-label="Night vision mode">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     </button>
   </header>
+  <p id="err" class="err" role="alert" hidden></p>
+  <div id="srlive" class="sr" aria-live="polite"></div>
 
   <aside id="install" class="install" hidden>
     <img src="icon-192.png" alt="" width="40" height="40">
@@ -363,46 +410,44 @@ input[type=range]:focus-visible{outline-offset:4px}
     <button id="installx" class="key x" type="button" aria-label="Dismiss">&times;</button>
   </aside>
 
+  <!-- ============ MEASURE ============ -->
   <div class="view" id="view-meter">
-    <section class="screen mscr" aria-label="Sound level display">
-      <div class="mtop"><span class="lab" id="mmode">A-weighted · fast</span><span class="lab hcap" id="holdcap"><i class="led"></i><span id="holdt">Tap to hold</span></span><span class="lab">Time <b id="dur">0:00</b></span></div>
+    <section class="screen mscr" aria-label="How loud is it?">
+      <div class="mtop"><span class="lab">How loud is it?</span><span class="lab hcap" id="holdcap"><i class="led"></i><span id="holdt">Tap to hold</span></span><span class="lab">Time <b id="dur">0:00</b></span></div>
       <div class="dial" id="dialw" role="button" tabindex="0" aria-pressed="false" aria-label="Sound level, no reading. Press to hold">
         <canvas id="dial" aria-hidden="true"></canvas>
         <div class="dread"><span class="num" id="num">--</span><span class="unit" id="unit">dB(A)</span></div>
-        <div class="ref" id="ref">Tap start to measure</div>
+        <div class="ref" id="ref">Tap LISTEN to measure</div>
       </div>
     </section>
+    <p class="hint" id="h-meter">Tap LISTEN, then point the phone at the sound. Tap the dial to hold the reading.</p>
 
-    <div class="rmain">
-      <section class="readouts" aria-label="Session statistics">
-        <div class="cell" title="Average level (Leq): the steady level with the same energy as the whole session"><div class="lab">Avg</div><div class="val" id="leq">--</div></div>
-        <div class="cell" title="Max: highest level since reset"><div class="lab">Max</div><div class="val" id="max">--</div></div>
-        <div class="cell" title="Min: lowest level since reset"><div class="lab">Min</div><div class="val" id="min">--</div></div>
-      </section>
-      <button id="more" class="key more" type="button" aria-expanded="false" aria-controls="r2">More</button>
-    </div>
-    <section class="readouts r2" id="r2" aria-label="More statistics" hidden>
-      <div class="cell" title="Peaks (L10): the loud level, exceeded 10% of the time"><div class="lab">Peaks</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
-      <div class="cell" title="Background (L90): the level the sound stays above 90% of the time"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
-      <div class="cell" title="Peak: the highest instant of the signal, in dB peak"><div class="lab">Peak</div><div class="val"><span id="pk">--</span><small>dBpk</small></div></div>
-    </section>
+    <div class="prow"><button id="go" class="key go big listen" type="button">Listen</button></div>
 
-    <div class="mtp">
-      <button id="go" class="key go big" type="button">Start</button>
-      <button id="reset" class="key big" type="button">Reset</button>
-      <button id="setbtn" class="key big" type="button" aria-haspopup="dialog">Setup</button>
-    </div>
-    <p id="err" class="err" role="alert" hidden></p>
-
-    <div class="kbar vkeys" id="vkeys" role="group" aria-label="Lower display view">
-      <button type="button" class="key" data-v="level" aria-pressed="true">Level</button>
+    <div class="kbar vkeys" id="vkeys" role="group" aria-label="Measure mode">
+      <button type="button" class="key" data-v="level" aria-pressed="true">Live</button>
       <button type="button" class="key" data-v="target" aria-pressed="false">Target</button>
       <button type="button" class="key" data-v="analyze" aria-pressed="false">Analyze</button>
     </div>
 
+    <div class="rmain">
+      <section class="readouts" aria-label="Session statistics">
+        <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Avg</div><div class="val" id="leq">--</div></div>
+        <div class="cell" title="Highest level since reset"><div class="lab">Max</div><div class="val" id="max">--</div></div>
+        <div class="cell" title="Lowest level since reset"><div class="lab">Min</div><div class="val" id="min">--</div></div>
+      </section>
+      <button id="more" class="key more" type="button" aria-expanded="false" aria-controls="r2">More</button>
+      <button id="reset" class="key more" type="button" aria-label="Reset session statistics">Reset</button>
+    </div>
+    <section class="readouts r2" id="r2" aria-label="More statistics" hidden>
+      <div class="cell" title="Peaks: the loud level, exceeded 10% of the time"><div class="lab">Peaks</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
+      <div class="cell" title="Background: the level the sound stays above 90% of the time"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
+      <div class="cell" title="Spike: the highest instant of the signal"><div class="lab">Spike</div><div class="val"><span id="pk">--</span><small>dBpk</small></div></div>
+    </section>
+
     <div class="vpane" id="vp-level">
       <section class="screen vscr" aria-label="Level history">
-        <div class="mtop"><span class="lab">Last 60 s</span><span class="lab">85 line</span></div>
+        <div class="mtop"><span class="lab">Last minute</span><span class="lab">Risk line 85</span></div>
         <canvas id="trace" role="img" aria-label="Level trace for the last 60 seconds"></canvas>
         <div class="expo"><span id="expo">--</span><span id="dose"></span></div>
       </section>
@@ -412,7 +457,7 @@ input[type=range]:focus-visible{outline-offset:4px}
       <section class="screen vscr" aria-label="Target display">
         <div class="mtop"><span class="lab" id="tg-lab">Target 75 dB(A) ±1</span><span class="lab" id="tg-st">Waiting</span></div>
         <div class="tgmain">
-          <div class="tgl"><div class="tgd" id="tg-d">--</div><div class="tga" id="tg-a">Start the meter</div></div>
+          <div class="tgl"><div class="tgd" id="tg-d">--</div><div class="tga" id="tg-a">Tap LISTEN</div></div>
           <div class="ring" id="tg-ringw"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="rb" cx="32" cy="32" r="26"/><circle class="rp" id="tg-ring" cx="32" cy="32" r="26"/><circle class="rl" cx="32" cy="32" r="8"/></svg><span class="lab">Steady</span></div>
         </div>
       </section>
@@ -424,19 +469,19 @@ input[type=range]:focus-visible{outline-offset:4px}
             <div class="k4" id="tadj" role="group" aria-labelledby="tadl">
               <button type="button" class="key" data-d="-1" aria-label="Target down 1 dB">-1</button><button type="button" class="key" data-d="-0.5" aria-label="Target down half a dB">-0.5</button><button type="button" class="key" data-d="0.5" aria-label="Target up half a dB">+0.5</button><button type="button" class="key" data-d="1" aria-label="Target up 1 dB">+1</button>
             </div>
-            <span class="lab" id="ttl">Tolerance (dB)</span>
+            <span class="lab" id="ttl">Give or take (dB)</span>
             <div class="k4" id="ttol" role="group" aria-labelledby="ttl">
               <button type="button" class="key" data-v="0.5" aria-pressed="false">±0.5</button><button type="button" class="key" data-v="1" aria-pressed="true">±1</button><button type="button" class="key" data-v="2" aria-pressed="false">±2</button><button type="button" class="key" data-v="3" aria-pressed="false">±3</button>
             </div>
         </div>
         <span class="lab" id="tprl">Presets</span>
         <div class="plist" id="tpre" role="group" aria-labelledby="tprl">
-          <button type="button" class="key chip" data-w="C" data-r="slow" data-t="75">75 dB C · speaker reference</button>
-          <button type="button" class="key chip" data-w="C" data-r="slow" data-t="85">85 dB C · cinema reference</button>
-          <button type="button" class="key chip" data-w="A" data-t="60">60 dB A · conversation</button>
+          <button type="button" class="key chip" data-w="C" data-r="slow" data-t="75">75 dB · speaker check (C)</button>
+          <button type="button" class="key chip" data-w="C" data-r="slow" data-t="85">85 dB · cinema check (C)</button>
+          <button type="button" class="key chip" data-w="A" data-t="60">60 dB · conversation (A)</button>
         </div>
-        <p class="note">Play pink noise on the Generator, then adjust volume until on target.</p>
-        <button id="tgen" class="key" type="button">Open Generator with pink noise</button>
+        <p class="note">Play pink noise on SOUND, then adjust volume until on target.</p>
+        <button id="tgen" class="key" type="button">Open SOUND with pink noise</button>
       </section>
     </div>
 
@@ -444,12 +489,12 @@ input[type=range]:focus-visible{outline-offset:4px}
       <section class="screen vscr" aria-label="What you are hearing">
         <div class="mtop"><span class="lab">What you're hearing</span><span class="lab">Last 30 s</span></div>
         <div class="tags"><span class="tag" id="tag-t">--</span><span class="tag" id="tag-s">--</span></div>
-        <p class="sent" id="sent">Collecting data. Keep the meter running.</p>
-        <div class="domr"><div><div class="lab">Dominant</div><div class="domf" id="dom-f">--</div></div><div class="domn" id="dom-n">--</div></div>
+        <p class="sent" id="sent">Collecting data. Keep listening.</p>
+        <div class="domr"><div><div class="lab">Strongest pitch</div><div class="domf" id="dom-f">--</div></div><div class="domn" id="dom-n">--</div></div>
         <div class="flags" id="dom-flags"></div>
       </section>
       <section class="screen vscr" aria-label="Octave band spectrum">
-        <div class="mtop"><span class="lab">Spectrum · Z</span><span class="lab">dB SPL · 1 s avg</span></div>
+        <div class="mtop"><span class="lab">Sound by pitch</span><span class="lab">dB SPL · 1 s avg</span></div>
         <div class="bandwrap" id="bandwrap">
           <canvas id="spec" role="img" aria-label="Octave band levels from 63 hertz to 8 kilohertz"></canvas>
           <div class="bands" id="bands" role="group" aria-label="Octave bands. Choose one to read what it means."></div>
@@ -461,14 +506,14 @@ input[type=range]:focus-visible{outline-offset:4px}
         <div class="shapes" id="shapes"></div>
         <p class="shmsg" id="shmsg"></p>
       </section>
-      <section class="screen vscr" aria-label="NC rating">
-        <div class="mtop"><span class="lab">Room rating (NC)</span><span class="lab" id="nc-lim">--</span></div>
+      <section class="screen vscr" aria-label="Room rating">
+        <div class="mtop"><span class="lab">Room rating · NC</span><span class="lab" id="nc-lim">--</span></div>
         <div class="ncrow"><span class="ncv" id="ncv">NC --</span><span class="ncuse" id="ncuse"></span></div>
         <canvas id="ncc" role="img" aria-label="Measured octave bands against the matching NC curve"></canvas>
       </section>
       <section class="screen vscr" aria-label="Echo test">
-        <div class="mtop"><span class="lab">Echo test · RT60</span><span class="lab" id="echo-st">Idle</span></div>
-        <div class="ncrow"><span class="ncv" id="rtv">--</span><span class="ncuse" id="rtd">Clap once in the room to measure reverberation.</span></div>
+        <div class="mtop"><span class="lab">Echo time · RT60</span><span class="lab" id="echo-st">Idle</span></div>
+        <div class="ncrow"><span class="ncv" id="rtv">--</span><span class="ncuse" id="rtd">Clap once in the room to measure the echo.</span></div>
         <div class="ncsub" id="rtb"></div>
         <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
       </section>
@@ -476,14 +521,10 @@ input[type=range]:focus-visible{outline-offset:4px}
     </div>
   </div>
 
+  <!-- ============ TUNE ============ -->
   <div class="view" id="view-tuner" hidden>
-    <div class="kbar k2" id="tmode" role="group" aria-label="Tuner mode">
-      <button type="button" class="key" data-v="note" aria-pressed="true">Note</button>
-      <button type="button" class="key" data-v="chord" aria-pressed="false">Chord</button>
-    </div>
-
     <section class="screen tscr" id="tn-screen" aria-label="Note tuner display">
-      <div class="mtop"><span class="lab" id="tn-ref">A4 = 440.0 Hz</span><span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
+      <div class="mtop"><span class="lab">What note is this?</span><span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
       <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
         <div class="tmain">
           <div class="tname" id="tn-name" aria-live="polite" aria-atomic="true"><span class="sr" id="tn-sr">No note</span><span class="tl" id="tn-l" aria-hidden="true">--</span><span class="ts" id="tn-s" aria-hidden="true"></span><span class="to" id="tn-o" aria-hidden="true"></span></div>
@@ -497,29 +538,32 @@ input[type=range]:focus-visible{outline-offset:4px}
         <canvas id="tn-needle" aria-hidden="true"></canvas>
         <canvas id="tn-strobe" aria-hidden="true"></canvas>
       </div>
-      <p class="tmsg" id="tn-msg">Tap Start, then play a note.</p>
+      <div class="trow"><p class="tmsg" id="tn-msg">Not listening</p><span class="lab" id="tn-ref">A4 = 440.0 Hz</span></div>
       <div class="tstr" id="tn-strings" role="group" aria-label="String targets" hidden></div>
     </section>
 
     <section class="screen vscr" id="tc-screen" aria-label="Chord display" hidden>
-      <div class="mtop"><span class="lab" id="tc-ref">A4 = 440.0 Hz</span><span class="lab" id="tc-st">Idle</span></div>
+      <div class="mtop"><span class="lab">What note is this?</span><span class="lab" id="tc-ref">A4 = 440.0 Hz</span><span class="lab" id="tc-st">Idle</span></div>
       <div class="tc-name" id="tc-name" role="status" aria-live="polite">--</div>
       <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for the partials view."></div>
-      <div class="mtop" style="margin-top:8px"><span class="lab">Chroma</span></div>
+      <div class="mtop" style="margin-top:8px"><span class="lab">Pitch classes · chroma</span></div>
       <canvas id="tc-chroma" role="img" aria-label="Energy in each of the twelve pitch classes"></canvas>
       <div class="mtop" style="margin-top:8px"><span class="lab">Keys C1 to C8</span></div>
       <canvas id="tc-keys" role="img" aria-label="Keyboard with the detected notes lit"></canvas>
     </section>
+    <p class="hint" id="h-tuner">Tap LISTEN, then play a note.</p>
 
-    <div class="tkeys">
-      <button id="tn-go" class="key go big" type="button">Start</button>
-      <button id="tn-set" class="key big" type="button" aria-haspopup="dialog">Setup</button>
+    <div class="prow"><button id="tn-go" class="key go big listen" type="button">Listen</button></div>
+
+    <div class="kbar k2" id="tmode" role="group" aria-label="Tuner mode">
+      <button type="button" class="key" data-v="note" aria-pressed="true">Note</button>
+      <button type="button" class="key" data-v="chord" aria-pressed="false">Chord</button>
     </div>
+
     <div class="tkeys2">
-      <button id="tn-part" class="key" type="button" aria-pressed="false" aria-controls="tp-screen">Partials</button>
-      <button id="tn-refbtn" class="key" type="button" aria-pressed="false">Play reference</button>
+      <button id="tn-part" class="key two" type="button" aria-pressed="false" aria-controls="tp-screen"><span>Partials</span><small>overtones</small></button>
+      <button id="tn-refbtn" class="key two" type="button" aria-pressed="false"><span>Reference tone</span><small>plays the note</small></button>
     </div>
-    <p id="tn-err" class="err" role="alert" hidden></p>
     <p class="note" id="tc-note" hidden>Chord mode estimates several notes at once. Clean, sustained notes work best; fast passages, drums and voices can confuse it.</p>
 
     <section class="screen vscr" id="tp-screen" aria-label="Partials" hidden>
@@ -533,24 +577,88 @@ input[type=range]:focus-visible{outline-offset:4px}
     </section>
   </div>
 
+  <!-- ============ FIND ============ -->
+  <div class="view" id="view-find" hidden>
+    <section class="screen fscr" aria-label="Where is it coming from?">
+      <div class="mtop"><span class="lab">Where is it coming from?</span><span class="lab" id="f-bl">High</span></div>
+      <div class="fbig dim" id="f-big">--</div>
+      <div class="fsub" id="f-sub"></div>
+      <div class="fturn" id="f-turn"></div>
+      <div class="fvis" id="f-vis">
+        <video id="f-vid" playsinline muted aria-hidden="true"></video>
+        <canvas id="f-cv" role="img" aria-label="Direction plot"></canvas>
+        <div class="finst" id="f-inst">
+          <svg viewBox="0 0 96 80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="48" cy="14" r="8"/><path d="M26 66C26 44 34 30 48 30C62 30 70 44 70 66"/><rect x="42" y="38" width="12" height="20" rx="2"/><path d="M10 54C10 68 30 76 48 76C66 76 86 68 86 54"/><path d="M80 50l6 5-8 3"/></svg>
+          <span>Hold the phone flat against your chest, screen facing you. Tap SCAN and turn slowly in a full circle.</span>
+        </div>
+      </div>
+      <div class="fsim" id="f-sim" hidden>No motion sensor found. Drag across the plot to simulate a turn.</div>
+      <div class="flr" id="f-lr" hidden><span>Left</span><span class="bar"><i id="f-lri"></i></span><span>Right</span><span class="dt">Left/right only</span></div>
+    </section>
+    <p class="hint" id="h-find"></p>
+
+    <div class="prow" id="f-prow">
+      <button id="fd-go" class="key go big listen" type="button">Listen</button>
+      <button id="fd-sec" class="key big" type="button" hidden>Scan</button>
+    </div>
+
+    <div class="kbar vkeys" id="fmode" role="group" aria-label="Find mode">
+      <button type="button" class="key" data-v="radar" aria-pressed="true">Radar</button>
+      <button type="button" class="key" data-v="camera" aria-pressed="false">Camera</button>
+      <button type="button" class="key" data-v="closer" aria-pressed="false">Closer</button>
+    </div>
+
+    <div class="fgrp"><span class="lab" id="fbl">Listen for</span>
+      <div class="kbar bandk" id="fband" role="group" aria-labelledby="fbl">
+        <button type="button" class="key two" data-v="all" aria-pressed="false"><span>All</span><small>any</small></button>
+        <button type="button" class="key two" data-v="low" aria-pressed="false"><span>Low</span><small>&lt;250 Hz</small></button>
+        <button type="button" class="key two" data-v="mid" aria-pressed="false"><span>Mid</span><small>250-2k</small></button>
+        <button type="button" class="key two" data-v="high" aria-pressed="true"><span>High</span><small>&gt;2 kHz</small></button>
+        <button type="button" class="key two" data-v="tone" aria-pressed="false"><span>Tone</span><small>locks on</small></button>
+      </div>
+      <p class="note" id="f-bnote"></p>
+    </div>
+    <p class="note" id="f-adv" hidden>Try HIGH or TONE band, or move away from walls.</p>
+
+    <div class="fchkh"><span class="lab">Setup checks</span><button id="f-chkbtn" class="key more" type="button" aria-expanded="false" aria-controls="f-chk">Show</button></div>
+    <section class="panel fchk" id="f-chk" aria-label="Setup checks" hidden>
+      <div class="crow"><i class="led" id="c-motion-l"></i><span class="lab">Motion</span><span class="cres" id="c-motion-t">Not checked yet</span></div>
+      <div class="crow"><i class="led" id="c-compass-l"></i><span class="lab">Compass</span><span class="cres" id="c-compass-t">Not checked yet</span></div>
+      <div class="crow"><i class="led" id="c-stereo-l"></i><span class="lab">Stereo</span><span class="cres" id="c-stereo-t">Tap LISTEN to test</span></div>
+      <div class="crow"><i class="led" id="c-camera-l"></i><span class="lab">Camera</span><span class="cres" id="c-camera-t">Asked when you open CAMERA</span></div>
+      <button id="c-allow" class="key" type="button" hidden>Allow motion</button>
+    </section>
+    <p class="note">Direction is approximate. It works best for high or tonal sounds; echoes indoors blur it.</p>
+  </div>
+
+  <!-- ============ SOUND ============ -->
   <div class="view" id="view-gen" hidden>
-    <section class="screen gdisp" aria-label="Generator display">
+    <section class="screen gdisp" aria-label="Sound generator display">
       <canvas id="gdisp" role="img" aria-label="Oscilloscope and spectrum of the mixed output"></canvas>
       <div class="ov">
-        <div class="ov-l">
-          <div class="vlab" id="dvoice">01  SINE</div>
-          <button id="dfreq" class="bigf" type="button" aria-haspopup="dialog"><span class="fv" id="dfv">440.00</span><span class="hzu" id="dhz">Hz</span></button>
-          <div class="nrow">
-            <button id="dnote" class="dbtn" type="button" aria-haspopup="dialog"><span class="bdg" id="dnb">A4</span></button>
-            <span class="tune" id="dtune">In tune</span>
-            <button id="dsnap" class="dbtn snap" type="button"><span class="bdg">Snap</span></button>
+        <div class="ovh"><span class="lab">Make a sound</span><div class="vlab" id="dvoice">01  SINE</div></div>
+        <div class="ovb">
+          <div class="ov-l">
+            <button id="dfreq" class="bigf" type="button" aria-haspopup="dialog"><span class="fv" id="dfv">440.00</span><span class="hzu" id="dhz">Hz</span></button>
+            <div class="nrow">
+              <button id="dnote" class="dbtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="bdg" id="dnb">A4</span></button>
+              <span class="tune" id="dtune">In tune</span>
+            </div>
           </div>
+          <div class="ov-r"><div class="chord" id="dchord" role="status" aria-live="polite"></div><div class="mlev" id="dmaster">Master 30%</div></div>
         </div>
-        <div class="ov-r"><div class="chord" id="dchord" role="status" aria-live="polite"></div><div class="mlev" id="dmaster">Master 30%</div></div>
+      </div>
+      <div class="npop" id="npop" role="menu" hidden>
+        <button id="nsnap" class="key" type="button" role="menuitem">Snap to A4</button>
+        <button id="npick" class="key" type="button" role="menuitem">Choose note</button>
       </div>
     </section>
+    <p class="hint" id="h-gen">Pick a voice pad, set the pitch, then tap PLAY. Start quiet.</p>
+
+    <div class="prow"><button id="gplay" class="key go big" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="gplayg" d="M3 2l11 6-11 6z"/></svg><span id="gplayl">Play</span></button></div>
 
     <section class="pads" id="pads" aria-label="Voices"></section>
+    <button id="kmore" class="key" type="button" aria-expanded="false">+ More voices</button>
 
     <section class="panel vc" aria-label="Voice controls">
       <div class="wkeys" id="wkeys" role="group" aria-label="Waveform"></div>
@@ -559,13 +667,10 @@ input[type=range]:focus-visible{outline-offset:4px}
         <button id="kzoom" class="key rz" type="button" aria-pressed="false" aria-label="Zoom: wide span. Switch to narrow"><span>Zoom</span><small id="kzs">Wide</small></button>
       </div>
       <div class="skeys" role="group" aria-label="Frequency steps">
-        <button id="kdn1" class="key" type="button" aria-label="Down 1 hertz">&minus;1 Hz</button>
-        <button id="kup1" class="key" type="button" aria-label="Up 1 hertz">+1 Hz</button>
         <button id="kdst" class="key" type="button" aria-label="Down one semitone">&minus;ST</button>
         <button id="kust" class="key" type="button" aria-label="Up one semitone">+ST</button>
         <button id="khalf" class="key" type="button" aria-label="Down one octave">&divide;2</button>
         <button id="kdbl" class="key" type="button" aria-label="Up one octave">&times;2</button>
-        <button id="ksnap" class="key" type="button" aria-label="Snap to nearest note">Snap</button>
       </div>
       <div class="lrow">
         <button id="kmute" class="key" type="button" aria-pressed="false">Mute</button>
@@ -577,13 +682,10 @@ input[type=range]:focus-visible{outline-offset:4px}
       </div>
     </section>
 
-    <section class="panel" aria-label="Transport">
-      <div class="tp1">
-        <button id="gplay" class="key go big" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="gplayg" d="M3 2l11 6-11 6z"/></svg><span id="gplayl">Play</span></button>
-        <div class="fader">
-          <div class="row"><label class="lab" for="gvol">Master</label><output id="gvolv" for="gvol"></output></div>
-          <input id="gvol" type="range" min="0" max="100" step="1" value="30">
-        </div>
+    <section class="panel" aria-label="Master volume and presets">
+      <div class="fader">
+        <div class="row"><label class="lab" for="gvol">Master volume</label><output id="gvolv" for="gvol"></output></div>
+        <input id="gvol" type="range" min="0" max="100" step="1" value="30">
       </div>
       <div class="tp2" style="margin-top:8px">
         <button id="gpresets" class="key" type="button" aria-haspopup="dialog">Presets</button>
@@ -623,30 +725,50 @@ input[type=range]:focus-visible{outline-offset:4px}
 
 <div class="scrim" id="setsheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sett">
-    <div class="sh"><div class="lab" id="sett">Meter setup</div><button type="button" class="key" id="setx" aria-label="Close setup">&times;</button></div>
-    <div class="grp"><span class="lab" id="wl">Weighting</span>
-      <div class="rowk" id="wseg" role="group" aria-labelledby="wl"><button type="button" class="key" data-v="A" aria-pressed="true">A</button><button type="button" class="key" data-v="C" aria-pressed="false">C</button><button type="button" class="key" data-v="Z" aria-pressed="false">Z (flat)</button></div></div>
-    <div class="grp"><span class="lab" id="rl">Response</span>
-      <div class="rowk" id="rseg" role="group" aria-labelledby="rl"><button type="button" class="key" data-v="fast" aria-pressed="true">Fast</button><button type="button" class="key" data-v="slow" aria-pressed="false">Slow</button></div></div>
-    <div class="grp"><span class="lab" id="cl">Calibration offset (dB)</span>
-      <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div></div>
-    <div class="grp"><span class="lab" id="exl">Session</span>
-      <button id="export" class="key big" type="button" aria-labelledby="exl exb" style="width:100%"><span id="exb">Export session (CSV)</span></button></div>
-    <p class="note">Phone microphones are uncalibrated and weak below about 100 Hz, so low bands, NC and echo results are estimates.</p>
+    <div class="sh"><div class="lab" id="sett">Settings</div><button type="button" class="key" id="setx" aria-label="Close settings">&times;</button></div>
+
+    <div class="sec">
+      <span class="lab sech">Microphone</span>
+      <div class="grp"><span class="lab" id="wl">Weighting</span>
+        <div class="rowk" id="wseg" role="group" aria-labelledby="wl"><button type="button" class="key" data-v="A" aria-pressed="true">A · ears</button><button type="button" class="key" data-v="C" aria-pressed="false">C · bass</button><button type="button" class="key" data-v="Z" aria-pressed="false">Z · flat</button></div></div>
+      <div class="grp"><span class="lab" id="rl">Response</span>
+        <div class="rowk" id="rseg" role="group" aria-labelledby="rl"><button type="button" class="key" data-v="fast" aria-pressed="true">Fast</button><button type="button" class="key" data-v="slow" aria-pressed="false">Slow</button></div></div>
+      <div class="grp"><span class="lab" id="cl">Calibration offset (dB)</span>
+        <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div></div>
+      <div class="grp"><span class="lab" id="exl">Session</span>
+        <button id="export" class="key big" type="button" aria-labelledby="exl exb" style="width:100%"><span id="exb">Export session CSV</span></button></div>
+      <p class="note">Phone microphones are uncalibrated and weak below about 100 Hz, so low pitches, room rating, echo and direction results are estimates.</p>
+    </div>
+
+    <div class="sec">
+      <span class="lab sech">Tuning</span>
+      <div class="grp"><div class="rlab"><span class="lab" id="a4l">A4 reference</span><output class="kv" id="a4v"></output></div>
+        <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
+        <div class="chips4" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" class="key" data-v="432" aria-pressed="false">432</button><button type="button" class="key" data-v="440" aria-pressed="true">440</button><button type="button" class="key" data-v="442" aria-pressed="false">442</button><button type="button" class="key" data-v="443" aria-pressed="false">443</button></div></div>
+      <div class="grp"><span class="lab" id="trl">Transpose</span>
+        <div class="rowk" id="trseg" role="group" aria-labelledby="trl"><button type="button" class="key" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" class="key" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" class="key" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" class="key" data-v="F" aria-pressed="false">F</button></div></div>
+      <div class="grp"><span class="lab" id="inl">Instrument</span>
+        <div class="igrid" id="inseg" role="group" aria-labelledby="inl"><button type="button" class="key" data-v="chromatic" aria-pressed="true">Chromatic</button><button type="button" class="key" data-v="guitar" aria-pressed="false">Guitar</button><button type="button" class="key" data-v="bass" aria-pressed="false">Bass</button><button type="button" class="key" data-v="ukulele" aria-pressed="false">Ukulele</button><button type="button" class="key" data-v="violin" aria-pressed="false">Violin</button><button type="button" class="key" data-v="viola" aria-pressed="false">Viola</button><button type="button" class="key" data-v="cello" aria-pressed="false">Cello</button></div></div>
+    </div>
+
+    <div class="sec">
+      <span class="lab sech">Display</span>
+      <button id="nightset" class="key" type="button" aria-pressed="false">Night vision</button>
+      <button id="welcomeagain" class="key" type="button">Show welcome again</button>
+    </div>
   </div>
 </div>
 
-<div class="scrim" id="tsheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tst">
-    <div class="sh"><div class="lab" id="tst">Tuner setup</div><button type="button" class="key" id="tsx" aria-label="Close tuner setup">&times;</button></div>
-    <div class="grp"><div class="rlab"><span class="lab" id="a4l">A4 reference</span><output class="kv" id="a4v"></output></div>
-      <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
-      <div class="chips4" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" class="key" data-v="432" aria-pressed="false">432</button><button type="button" class="key" data-v="440" aria-pressed="true">440</button><button type="button" class="key" data-v="442" aria-pressed="false">442</button><button type="button" class="key" data-v="443" aria-pressed="false">443</button></div></div>
-    <div class="grp"><span class="lab" id="trl">Transpose</span>
-      <div class="rowk" id="trseg" role="group" aria-labelledby="trl"><button type="button" class="key" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" class="key" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" class="key" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" class="key" data-v="F" aria-pressed="false">F</button></div></div>
-    <div class="grp"><span class="lab" id="inl">Instrument</span>
-      <div class="igrid" id="inseg" role="group" aria-labelledby="inl"><button type="button" class="key" data-v="chromatic" aria-pressed="true">Chromatic</button><button type="button" class="key" data-v="guitar" aria-pressed="false">Guitar</button><button type="button" class="key" data-v="bass" aria-pressed="false">Bass</button><button type="button" class="key" data-v="ukulele" aria-pressed="false">Ukulele</button><button type="button" class="key" data-v="violin" aria-pressed="false">Violin</button><button type="button" class="key" data-v="viola" aria-pressed="false">Viola</button><button type="button" class="key" data-v="cello" aria-pressed="false">Cello</button></div></div>
-    <p class="note">Precision depends on a steady, clean note. A phone's clock is accurate to about 0.1 cent; room noise and vibrato usually matter more.</p>
+<div class="scrim" id="welcome" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt">
+    <div class="sh"><div class="lab" id="wt">Welcome to decibel</div></div>
+    <ul class="wl">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg><div><b>Measure</b><span>See how loud it is.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg><div><b>Tune</b><span>See what note is playing.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><div><b>Find</b><span>Find where a sound is coming from.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><div><b>Sound</b><span>Make tones and noise.</span></div></li>
+    </ul>
+    <button id="wgot" class="key go big" type="button">Got it</button>
   </div>
 </div>
 
@@ -654,9 +776,10 @@ input[type=range]:focus-visible{outline-offset:4px}
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabs">
-    <button type="button" class="key tab" data-tab="meter" aria-current="page"><i class="led"></i><span>Meter</span></button>
-    <button type="button" class="key tab" data-tab="tuner"><i class="led"></i><span>Tuner</span></button>
-    <button type="button" class="key tab" data-tab="gen"><i class="led"></i><span>Generator</span></button>
+    <button type="button" class="key tab" data-tab="meter" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg><span>Measure</span></button>
+    <button type="button" class="key tab" data-tab="tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg><span>Tune</span></button>
+    <button type="button" class="key tab" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Find</span></button>
+    <button type="button" class="key tab" data-tab="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Sound</span></button>
   </div>
 </nav>
 
@@ -689,13 +812,17 @@ input[type=range]:focus-visible{outline-offset:4px}
   const describe = db => { let t = 'Near silence'; for (const [lv, s] of REFS) if (db >= lv - 5) t = s; return t; };
 
   // One microphone stream and one AudioContext, shared by the meter and the tuner (echo cancellation, noise suppression and AGC off).
-  const MIC = { ctx: null, stream: null, src: null, users: new Set(), pending: null, wake: null };
+  const MIC = { ctx: null, stream: null, src: null, raw: null, chs: null, chan: 0, users: new Set(), pending: null, wake: null };
   async function micAcquire(who) {
     if (!MIC.ctx) {
       if (!MIC.pending) MIC.pending = (async () => {
-        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
         const c = new (window.AudioContext || window.webkitAudioContext)();
-        MIC.stream = st; MIC.ctx = c; MIC.src = c.createMediaStreamSource(st);
+        MIC.stream = st; MIC.ctx = c;
+        // The meter and tuner read one channel only, so their accuracy does not depend on whether the phone gives stereo.
+        MIC.raw = c.createMediaStreamSource(st); MIC.chs = c.createChannelSplitter(2); MIC.raw.connect(MIC.chs);
+        MIC.src = c.createGain(); MIC.chs.connect(MIC.src, 0, 0);
+        try { const tr = st.getAudioTracks()[0]; MIC.chan = (tr && tr.getSettings && tr.getSettings().channelCount) || 0; } catch { MIC.chan = 0; }
         try { if (c.state === 'suspended') c.resume(); } catch {}
       })();
       try { await MIC.pending; } finally { MIC.pending = null; }
@@ -709,7 +836,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (MIC.users.size || !MIC.ctx) return;
     MIC.stream.getTracks().forEach(t => t.stop());
     try { MIC.ctx.close(); } catch {}
-    MIC.ctx = null; MIC.src = null; MIC.stream = null;
+    MIC.ctx = null; MIC.src = null; MIC.stream = null; MIC.raw = null; MIC.chs = null; MIC.chan = 0;
     try { MIC.wake?.release?.(); } catch {} MIC.wake = null;
   }
   let ctx, stream, src, analyser, anZ, chain = [], buf, fbuf, raf, meterHead = null;
@@ -743,12 +870,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
 
   async function start() {
-    $('err').hidden = true;
-    try { await micAcquire('meter'); }
-    catch (e) {
-      $('err').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap Start again.';
-      $('err').hidden = false; return;
-    }
+    try { await micAcquire('meter'); } catch (e) { showErr(); return; }
     ctx = MIC.ctx; stream = MIC.stream; src = MIC.src;
     analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
     buf = new Float32Array(analyser.fftSize);
@@ -758,7 +880,6 @@ input[type=range]:focus-visible{outline-offset:4px}
     buildChain();
     if (!count) wall0 = Date.now();
     t0 = performance.now() - elapsed * 1000;
-    $('go').textContent = 'Stop'; $('go').setAttribute('aria-pressed', 'true');
     syncStatus();
     let last = performance.now(); const settle = last + 500;
     const tick = now => {
@@ -789,7 +910,6 @@ input[type=range]:focus-visible{outline-offset:4px}
     chain.forEach(n => { try { n.disconnect(); } catch {} }); chain = []; meterHead = null;
     ctx = null; src = null; stream = null; level = null; fastLv = null;
     micRelease('meter');
-    $('go').textContent = 'Start'; $('go').removeAttribute('aria-pressed');
     syncStatus(); tgtIdle();
     updateChip(null);
   }
@@ -802,7 +922,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     ['min','leq','max','l10','l90','pk'].forEach(id => $(id).textContent = '--'); $('dur').textContent = '0:00';
     $('expo').textContent = '--'; $('dose').textContent = '';
     if (!ctx) {
-      $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Tap start to measure'; lastDb = null; nd.x = null; nd.v = 0;
+      $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Tap LISTEN to measure'; lastDb = null; nd.x = null; nd.v = 0;
       dialTxt = 'no reading'; setDialLabel(); $('dialw').removeAttribute('data-needle');
       drawDial();
     }
@@ -834,11 +954,31 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
   const pct = p => { if (!histN) return null; const need = p * histN; let c = 0; for (let i = 0; i <= HB; i++) { c += hist[i]; if (c >= need) return i / 10; } return HB / 10; };
 
+  // One shared listening state: a single LISTEN key controls the one microphone for MEASURE, TUNE and FIND.
+  let listening = false, listenBusy = false;
+  const ERR_MIC = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap LISTEN again.';
+  const showErr = () => { $('err').textContent = ERR_MIC; $('err').hidden = false; };
   function syncStatus() {
-    const st = $('status'), tt = tab === 'tuner', live = tt ? tn.on : !!ctx, hd = tt ? tn.hold : held;
-    $('statl').textContent = hd ? 'HOLD' : live ? 'LIVE' : 'PAUSED';
-    st.classList.toggle('on', live && !hd); st.classList.toggle('hold', hd);
+    $('statl').textContent = listening ? 'LISTENING' : 'OFF'; $('statl').style.color = '';
+    $('status').classList.toggle('on', listening);
   }
+  function syncListen() {
+    document.querySelectorAll('.listen').forEach(b => { b.textContent = listenBusy ? 'Starting' : listening ? 'Stop listening' : 'Listen'; b.setAttribute('aria-pressed', String(listening)); b.disabled = listenBusy; });
+  }
+  async function listenStart() {
+    if (listening || listenBusy) return;
+    listenBusy = true; $('err').hidden = true; syncListen(); hintUse(tab);
+    if (tab === 'find' && fd.needPerm && fd.motion === 'ask') $('c-allow').onclick(); // asked inside the tap, as iOS requires
+    try { await micAcquire('listen'); } catch (e) { listenBusy = false; syncListen(); showErr(); return; }
+    listening = true;
+    try { await start(); await tunerStart(); } catch (e) {}
+    findStart(); listenBusy = false; syncListen(); syncStatus();
+  }
+  function listenStop() {
+    if (!listening || listenBusy) return;
+    listening = false; findStop(); tunerStop(); stop(); micRelease('listen'); syncListen(); syncStatus();
+  }
+  document.querySelectorAll('.listen').forEach(b => b.addEventListener('click', () => listening ? listenStop() : listenStart()));
 
   // ---- dial ----
   const ANG0 = 150, SWEEP = 240; // degrees, clockwise from east: gap at the bottom
@@ -899,7 +1039,7 @@ input[type=range]:focus-visible{outline-offset:4px}
       lastText = now; updateChip(db);
       $('num').textContent = db.toFixed(0);
       $('num').style.color = colorFor(db);
-      $('ref').textContent = describe(db);
+      $('ref').textContent = describe(db); if (tab === 'meter') announce(db.toFixed(0) + ' ' + unitText() + ', ' + describe(db));
       $('dialw').setAttribute('data-needle', nd.x.toFixed(1));
       dialTxt = db.toFixed(0) + ' ' + unitText() + ', ' + describe(db); setDialLabel();
       if (count) {
@@ -926,10 +1066,10 @@ input[type=range]:focus-visible{outline-offset:4px}
   function exposureText() {
     if (weighting !== 'A') { $('expo').textContent = 'Exposure uses A-weighting'; $('dose').textContent = ''; return; }
     const cut = elapsed - 60, win = S.filter(x => x.t >= cut);
-    if (!win.length) { $('expo').textContent = 'SAFE FOR --'; $('dose').textContent = 'DOSE ' + dose.toFixed(1) + '%'; return; }
+    if (!win.length) { $('expo').textContent = 'SAFE FOR --'; $('dose').textContent = 'LIMIT USED ' + dose.toFixed(1) + '%'; return; }
     const leq = 10 * Math.log10(win.reduce((a, x) => a + Math.pow(10, x.db / 10), 0) / win.length);
     $('expo').textContent = 'SAFE FOR ' + fmtDur(safeMin(leq));
-    $('dose').textContent = 'DOSE ' + (dose < 10 ? dose.toFixed(1) : Math.round(dose)) + '%';
+    $('dose').textContent = 'LIMIT USED ' + (dose < 10 ? dose.toFixed(1) : Math.round(dose)) + '%';
   }
 
   function fitCanvas(c, w, h) {
@@ -971,7 +1111,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   function setDialLabel() { $('dialw').setAttribute('aria-label', 'Sound level, ' + dialTxt + (held ? '. Held. Press to resume' : '. Press to hold')); }
   function syncHold() {
     $('dialw').setAttribute('aria-pressed', String(held)); setDialLabel();
-    $('holdt').textContent = held ? 'Held, tap to resume' : 'Tap to hold'; $('holdcap').classList.toggle('on', held);
+    $('holdt').textContent = held ? 'Held' : 'Tap to hold'; $('holdcap').classList.toggle('on', held);
   }
   function setHold(on) {
     held = on; syncHold(); syncStatus();
@@ -1021,29 +1161,28 @@ input[type=range]:focus-visible{outline-offset:4px}
   function setWeighting(v, fromSheet) {
     weighting = v; save('weighting', v); if (!fromSheet) syncW(v);
     if (ctx) buildChain(); else $('unit').textContent = unitText();
-    $('mmode').textContent = modeText(); reset(); tgtSync();
+    reset(); tgtSync();
   }
-  function setResponse(v, fromSheet) { response = v; save('response', v); if (!fromSheet) syncR(v); $('mmode').textContent = modeText(); }
+  function setResponse(v, fromSheet) { response = v; save('response', v); if (!fromSheet) syncR(v); }
   const showCal = () => $('calv').textContent = (offset > 0 ? '+' : '') + offset;
   $('calm').onclick = () => { offset--; save('offset', offset); showCal(); };
   $('calp').onclick = () => { offset++; save('offset', offset); showCal(); };
   showCal();
-  $('unit').textContent = unitText(); $('mmode').textContent = modeText();
+  $('unit').textContent = unitText();
 
   // Night-vision mode
   const metas = [...document.querySelectorAll('meta[name="theme-color"]')], metaOrig = metas.map(m => m.content);
-  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); };
+  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); findDraw(); };
   function setNight(on, persist) {
     document.documentElement.classList.toggle('night', on);
-    $('nightbtn').setAttribute('aria-pressed', on);
+    $('nightbtn').setAttribute('aria-pressed', on); $('nightset').setAttribute('aria-pressed', on);
     metas.forEach((m, i) => m.content = on ? '#060302' : metaOrig[i]);
     if (persist) save('night', on);
     redraw();
   }
-  $('nightbtn').onclick = () => setNight(!document.documentElement.classList.contains('night'), true);
+  $('nightbtn').onclick = $('nightset').onclick = () => setNight(!document.documentElement.classList.contains('night'), true);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
 
-  $('go').onclick = () => ctx ? stop() : start();
   $('reset').onclick = reset;
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'visible' && MIC.ctx && !MIC.wake) { try { MIC.wake = await navigator.wakeLock?.request('screen'); } catch {} }
@@ -1052,7 +1191,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); });
 
   // ===================== Sheets =====================
-  const SHEETS = ['pick', 'fsheet', 'psheet', 'setsheet', 'tsheet'];
+  const SHEETS = ['pick', 'fsheet', 'psheet', 'setsheet', 'welcome'];
   let sheetOpener = null;
   const openSheet = (id, opener, focusEl) => {
     $(id).hidden = false; sheetOpener = opener || null;
@@ -1063,11 +1202,15 @@ input[type=range]:focus-visible{outline-offset:4px}
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     $(open).hidden = true; const o = sheetOpener; sheetOpener = null;
     if (open === 'pick') pk = null;
+    if (open === 'welcome') save('welcomed', true);
     if (refocus && o && o.isConnected) o.focus();
   }
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
-  ['pickx', 'fshx', 'psx', 'setx', 'tsx'].forEach(id => $(id).onclick = () => closeSheets());
+  ['pickx', 'fshx', 'psx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
+  $('wgot').onclick = () => closeSheets(false);
+  $('welcomeagain').onclick = () => { closeSheets(false); openSheet('welcome', null, $('wgot')); };
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('npop').hidden) { e.preventDefault(); npClose(true); return; }
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }
     else if (e.key === 'Tab') {
@@ -1080,23 +1223,32 @@ input[type=range]:focus-visible{outline-offset:4px}
   $('setbtn').onclick = e => openSheet('setsheet', e.currentTarget);
 
   // ===================== Tabs =====================
-  let tab = (t0 => t0 === 'gen' || t0 === 'tuner' ? t0 : 'meter')(load('tab', 'meter'));
-  function topbarSync() {
-    const show = tab === 'gen' && !!ctx;
-    $('chip').hidden = !show; $('status').hidden = show;
-  }
-  function updateChip(db) {
-    if (db === null) { topbarSync(); return; }
-    const show = tab === 'gen' && !!ctx;
-    if (show === $('chip').hidden) topbarSync();
-    if (show) { $('chip').textContent = db.toFixed(0) + ' ' + $('unit').textContent; $('chip').style.color = colorFor(db); }
+  // Stored tab names are task names; old saves hold meter, tuner and gen.
+  const TAB_IN = { meter: 'meter', measure: 'meter', tuner: 'tuner', tune: 'tuner', find: 'find', gen: 'gen', sound: 'gen' };
+  const TAB_OUT = { meter: 'measure', tuner: 'tune', find: 'find', gen: 'sound' };
+  let tab = TAB_IN[load('tab', 'measure')] || 'meter';
+  save('tab', TAB_OUT[tab]);
+  // Hints under each display fade out once a tab has been used three times (LISTEN or PLAY pressed on it).
+  let HINTS = load('hints', {}); if (!HINTS || typeof HINTS !== 'object' || Array.isArray(HINTS)) HINTS = {};
+  const HINT_TABS = ['meter', 'tuner', 'find', 'gen'];
+  function hintsSync() { HINT_TABS.forEach(t => { const el = $('h-' + t); if (el) el.hidden = (HINTS[t] | 0) >= 3; }); }
+  function hintUse(t) { HINTS[t] = (HINTS[t] | 0) + 1; save('hints', HINTS); hintsSync(); }
+  // Polite announcements, at most one every 2.5 s, only when the text changed.
+  let annT = 0, annLast = '';
+  function announce(txt) { const n = performance.now(); if (!txt || txt === annLast || n - annT < 2500) return; annT = n; annLast = txt; $('srlive').textContent = txt; }
+  function topbarSync() { syncStatus(); $('status').setAttribute('aria-live', tab === 'gen' ? 'off' : 'polite'); }
+  function updateChip(db) { // on SOUND the status shows the live level while listening
+    if (db !== null && tab === 'gen' && ctx) { $('statl').textContent = db.toFixed(0) + ' ' + $('unit').textContent; $('statl').style.color = colorFor(db); }
+    else if (db === null) topbarSync();
   }
   function setTab(t, persist) {
-    tab = t;
-    $('view-meter').hidden = t !== 'meter'; $('view-tuner').hidden = t !== 'tuner'; $('view-gen').hidden = t !== 'gen';
+    const prev = tab; tab = t;
+    $('view-meter').hidden = t !== 'meter'; $('view-tuner').hidden = t !== 'tuner'; $('view-find').hidden = t !== 'find'; $('view-gen').hidden = t !== 'gen';
     document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    if (persist) save('tab', t);
-    topbarSync(); syncStatus(); window.scrollTo(0, 0); redraw(); kickGen(); tunerKick();
+    if (persist) save('tab', TAB_OUT[t]);
+    if (prev === 'find' && t !== 'find') findLeave();
+    if (t !== 'gen') npClose();
+    topbarSync(); window.scrollTo(0, 0); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
 
@@ -1270,7 +1422,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     clearTimeout(suspendT);
     suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
   }
-  $('gplay').onclick = () => playing ? stopAll() : play();
+  $('gplay').onclick = () => { if (playing) stopAll(); else { hintUse('gen'); play(); } };
   // Used by the meter's Target view: noise voice only, pink at 50%, at the current master volume.
   function genPinkOnly() {
     tones().forEach(L => { L.mute = true; applyTone(L, 'level'); });
@@ -1316,7 +1468,7 @@ input[type=range]:focus-visible{outline-offset:4px}
       $('dvoice').innerHTML = '<b>N</b>  ' + esc(n.color.toUpperCase()) + (n.on ? '' : '  MUTED');
       $('dfv').textContent = Math.round(n.level); $('dhz').textContent = '%'; $('dfreq').disabled = true;
       $('dfreq').setAttribute('aria-label', 'Noise level ' + Math.round(n.level) + ' percent');
-      $('dnote').hidden = true; $('dsnap').hidden = true;
+      $('dnote').hidden = true;
       $('dtune').className = 'tune'; $('dtune').textContent = 'Noise level · ' + (n.on ? 'on' : 'off');
     } else {
       const i = noteInfo(L.freq), off = i.inRange && Math.abs(i.cents) > 5, ok = i.inRange && !off;
@@ -1328,9 +1480,7 @@ input[type=range]:focus-visible{outline-offset:4px}
       const c = Math.round(i.cents);
       $('dtune').className = 'tune' + (ok ? ' ok' : '');
       $('dtune').textContent = !i.inRange ? 'Out of range' : ok ? 'In tune' : cstr(i.cents) + ' c';
-      $('dsnap').hidden = !(i.inRange && Math.abs(i.cents) > 0.5);
-      $('dnote').setAttribute('aria-label', 'Voice ' + (sel + 1) + ' note ' + (i.inRange ? i.name + (i.alt ? ' or ' + i.alt : '') : 'none') + ', ' + $('dtune').textContent + '. Open note picker');
-      $('dsnap').setAttribute('aria-label', 'Snap to ' + i.name + ', ' + i.hz.toFixed(2) + ' hertz');
+      $('dnote').setAttribute('aria-label', 'Voice ' + (sel + 1) + ' note ' + (i.inRange ? i.name + (i.alt ? ' or ' + i.alt : '') : 'none') + ', ' + $('dtune').textContent + '. Open note menu');
     }
     updateSound();
   }
@@ -1345,9 +1495,14 @@ input[type=range]:focus-visible{outline-offset:4px}
     }
     padsEl.innerHTML = h;
   }
+  // Pads 1 to 4 and N show by default; voices 5 to 8 open with MORE VOICES, or automatically when one of them holds a voice.
+  let moreV = false;
+  const hasHigh = () => G.slots.slice(4, GMAX).some(Boolean), showMore = () => moreV || hasHigh();
   function syncPads() {
+    const km = $('kmore'); km.hidden = hasHigh(); km.textContent = moreV ? 'Fewer voices' : '+ More voices'; km.setAttribute('aria-expanded', String(showMore()));
     padsEl.querySelectorAll('.padw').forEach(w => {
       const k = w.dataset.i === 'n' ? 'n' : +w.dataset.i, pad = w.firstElementChild, led = w.lastElementChild;
+      w.hidden = k !== 'n' && k >= 4 && !showMore();
       const isN = k === 'n', L = isN ? null : G.slots[k], sounding = isN ? G.noise.on : !!L && !L.mute;
       if (!isN && !L) {
         pad.className = 'pad empty'; pad.setAttribute('aria-pressed', 'false'); pad.setAttribute('aria-label', 'Add voice ' + (k + 1));
@@ -1394,6 +1549,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     selectVoice(k);
   });
   function selectVoice(k) { sel = k; disarm(); changed(); }
+  $('kmore').onclick = () => { moreV = !moreV; syncPads(); };
 
   // ---- ruler: one touch-native scrubber, used for frequency (log) and meter target (linear dB) ----
   const RL = [], RH = 62;
@@ -1605,8 +1761,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   function syncKeys() {
     const L = curL(), isN = sel === 'n', muted = isN ? !G.noise.on : !!L && L.mute;
     $('kmute').setAttribute('aria-pressed', String(muted)); $('kmute').setAttribute('aria-label', muted ? 'Unmute selected voice' : 'Mute selected voice');
-    ['kclear', 'kdn1', 'kup1', 'kdst', 'kust', 'khalf', 'kdbl', 'kzoom'].forEach(id => { $(id).disabled = isN; });
-    $('ksnap').disabled = isN || !(L && noteInfo(L.freq).inRange);
+    ['kclear', 'kdst', 'kust', 'khalf', 'kdbl', 'kzoom'].forEach(id => { $(id).disabled = isN; });
   }
   $('kmute').onclick = () => toggleMute(sel);
   $('kclear').onclick = () => {
@@ -1617,13 +1772,24 @@ input[type=range]:focus-visible{outline-offset:4px}
     }, 'clear voice ' + (i + 1));
   };
   const nudge = f => () => { const L = curL(); if (!L) return; L.freq = clamp(+f(L.freq).toFixed(2), FMIN, FMAX); applyTone(L, 'freq'); changed(); };
-  $('kdn1').onclick = nudge(x => x - 1); $('kup1').onclick = nudge(x => x + 1);
   $('kdst').onclick = nudge(x => x / ST); $('kust').onclick = nudge(x => x * ST);
   $('khalf').onclick = nudge(x => x / 2); $('kdbl').onclick = nudge(x => x * 2);
   function snapSel() { const L = curL(); if (!L) return; const i = noteInfo(L.freq); L.freq = clamp(+i.hz.toFixed(2), FMIN, FMAX); applyTone(L, 'freq'); changed(); }
-  $('ksnap').onclick = snapSel; $('dsnap').onclick = snapSel;
+  // The note badge opens a small menu: snap to the nearest note, or choose a note.
+  function npClose(focus) { const p = $('npop'); if (p.hidden) return; p.hidden = true; $('dnote').setAttribute('aria-expanded', 'false'); if (focus) $('dnote').focus(); }
+  $('dnote').onclick = () => {
+    const L = curL(); if (!L) return;
+    if (!$('npop').hidden) { npClose(); return; }
+    const i = noteInfo(L.freq);
+    $('nsnap').textContent = 'Snap to ' + (i.inRange ? i.name : 'note'); $('nsnap').disabled = !i.inRange || Math.abs(i.cents) <= 0.5;
+    $('npop').hidden = false; $('dnote').setAttribute('aria-expanded', 'true');
+    ($('nsnap').disabled ? $('npick') : $('nsnap')).focus();
+  };
+  $('nsnap').onclick = () => { snapSel(); npClose(true); };
+  $('npick').onclick = () => { npClose(); openPicker($('dnote')); };
+  document.addEventListener('pointerdown', e => { if (!$('npop').hidden && !$('npop').contains(e.target) && !$('dnote').contains(e.target)) npClose(); });
 
-  function changed() { syncDisplay(); syncCtl(); syncPads(); syncKeys(); kickGen(); saveGen(); }
+  function changed() { npClose(); syncDisplay(); syncCtl(); syncPads(); syncKeys(); kickGen(); saveGen(); }
 
   // ---- frequency entry ----
   $('dfreq').onclick = e => { const L = curL(); if (!L) return; $('fin').value = fmtHz(L.freq); openSheet('fsheet', e.currentTarget, $('fin')); $('fin').select(); };
@@ -1649,11 +1815,11 @@ input[type=range]:focus-visible{outline-offset:4px}
     }).join('');
     $('pinfo').textContent = 'Octave ' + pk.oct + ' · ' + midiHz(12 * (pk.oct + 1)).toFixed(2) + ' to ' + midiHz(12 * (pk.oct + 1) + 11).toFixed(2) + ' Hz';
   }
-  $('dnote').onclick = e => {
+  function openPicker(opener) {
     const L = curL(); if (!L) return; const i = noteInfo(L.freq);
     pk = { id: L.id, oct: i.inRange ? i.oct : 4 };
     $('pickt').textContent = 'Pick a note for voice ' + (sel + 1);
-    drawPick(); $('pick').hidden = false; sheetOpener = e.currentTarget;
+    drawPick(); $('pick').hidden = false; sheetOpener = opener;
     (pickBtns().find(b => b.getAttribute('aria-pressed') === 'true') || pickBtns().find(b => !b.disabled) || $('pickx')).focus();
   };
   $('pgrid').addEventListener('click', e => {
@@ -1835,6 +2001,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     let hum = 0; if (tonal) for (const h of [60, 120, 180]) if (Math.abs(f - h) <= 2) hum = 60;
     dom = tot > 30 ? { f, tonal, hum } : null;
     humScore += ((hum ? 1 : 0) - humScore) * (1 - Math.exp(-dts / 3)); tonalScore += (((dom && tonal) ? 1 : 0) - tonalScore) * (1 - Math.exp(-dts / 3));
+    findFeed();
     if (!held && tab === 'meter' && view === 'analyze') { drawSpec(); domText(); }
   }
   function domText() {
@@ -1842,7 +2009,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     const n = noteInfo(dom.f);
     $('dom-f').textContent = (dom.f >= 1000 ? (dom.f / 1000).toFixed(2) + ' kHz' : dom.f.toFixed(dom.f < 100 ? 1 : 0) + ' Hz');
     const cc = Math.round(n.cents); $('dom-n').textContent = n.inRange ? n.name + ' ' + (cc >= 0 ? '+' : '-') + Math.abs(cc) + ' c' : 'out of note range';
-    $('dom-flags').innerHTML = (dom.tonal ? '<span class="flag">Tonal</span>' : '') + (dom.hum ? '<span class="flag">Mains hum ' + dom.hum + ' Hz</span>' : '');
+    $('dom-flags').innerHTML = (dom.tonal ? '<span class="flag">Single tone</span>' : '') + (dom.hum ? '<span class="flag">Electrical hum ' + dom.hum + ' Hz</span>' : '');
   }
   const BN = ['Rumble', 'Hum', 'Bass', 'Voice', 'Speech', 'Clarity', 'Presence', 'Hiss'];
   const BHZ = ['63 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz'];
@@ -1864,7 +2031,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   function bandUI() {
     const c = curBand(); if (c === shownBand) return; shownBand = c;
     $('bands').querySelectorAll('button').forEach((bt, i) => bt.setAttribute('aria-pressed', String(i === c)));
-    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = 'Start the meter, or tap a bar, to read what lives in that range.'; }
+    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = 'Tap LISTEN, or tap a bar, to read what lives in that range.'; }
     else { $('bdt').textContent = BHZ[c] + ' · ' + BN[c]; $('bdp').textContent = BD[c]; }
   }
   function drawSpec() {
@@ -1910,7 +2077,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   function shapeUI() {
     const m = matchShape(); if (m === shownShape) return; shownShape = m;
     SHAPES.forEach(sh => { const el = $('shp-' + sh.k), on = sh.k === m; el.classList.toggle('on', on); el.querySelector('.flag').hidden = !on; if (on) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
-    $('shmsg').textContent = m === undefined ? 'Start the meter to see which pattern fits.' : m === null ? 'Mixed, no single pattern.' : '';
+    $('shmsg').textContent = m === undefined ? 'Tap LISTEN to see which pattern fits.' : m === null ? 'Mixed, no single pattern.' : '';
     $('shmsg').hidden = m !== undefined && m !== null && true;
   }
 
@@ -1942,14 +2109,14 @@ input[type=range]:focus-visible{outline-offset:4px}
     roomRender();
   }
   const TYPICAL = {
-    'Low rumble': ['low rumble', 'typical of ventilation or traffic'], 'Mains hum': ['mains hum', 'often from electrical equipment or lighting'],
+    'Low rumble': ['low rumble', 'typical of ventilation or traffic'], 'Mains hum': ['electrical hum', 'often from electrical equipment or lighting'],
     'Voices / speech': ['voices or speech', 'typical of people talking nearby'], 'Broadband hiss': ['broadband hiss', 'typical of fans, air handling or running water'],
     'Tonal': ['tone', 'typical of a whistle, alarm or motor'], 'Mixed': ['broadband sound', 'with no single source standing out']
   };
   function roomRender() {
-    $('tag-t').textContent = rc.temporal; $('tag-s').textContent = rc.spectral;
+    $('tag-t').textContent = rc.temporal; $('tag-s').textContent = ({ 'Tonal': 'Single tone', 'Mains hum': 'Electrical hum' })[rc.spectral] || rc.spectral;
     if (rc.temporal === '--') {
-      $('sent').textContent = ctx ? 'Collecting data. Keep the meter running.' : 'Start the meter and keep it running for about 10 s.';
+      $('sent').textContent = ctx ? 'Collecting data. Keep listening.' : 'Tap LISTEN and keep going for about 10 s.';
       $('ncv').textContent = 'NC --'; $('ncuse').textContent = ''; $('nc-lim').textContent = '--'; drawNc(); return;
     }
     const [noun, why] = TYPICAL[rc.spectral];
@@ -2048,11 +2215,11 @@ input[type=range]:focus-visible{outline-offset:4px}
     else if (E.state === 'done' && r) {
       if (!r.ok) { $('rtv').textContent = '--'; $('rtd').textContent = r.msg; $('rtb').textContent = ''; }
       else {
-        $('rtv').textContent = 'RT60 ' + r.rt.toFixed(2) + ' s'; $('rtd').textContent = rtWords(r.rt) + (r.estimate ? ' (estimate, clap louder)' : '');
+        $('rtv').textContent = r.rt.toFixed(2) + ' s'; $('rtd').textContent = rtWords(r.rt) + (r.estimate ? ' (estimate, clap louder)' : '');
         const t = k => r.bands[k].rt > 0 ? r.bands[k].rt.toFixed(2) + ' s' : 'n/a';
         $('rtb').textContent = '500 Hz ' + t(500) + '  ·  1 kHz ' + t(1000);
       }
-    } else if (E.state === 'idle') { if (!r || E.msg) { $('rtd').textContent = E.msg || 'Clap once in the room to measure reverberation.'; } }
+    } else if (E.state === 'idle') { if (!r || E.msg) { $('rtd').textContent = E.msg || 'Clap once in the room to measure the echo.'; } }
     drawEcho();
   }
   function drawEcho() {
@@ -2078,7 +2245,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
   async function echoArm() {
     if (E.state === 'armed' || E.state === 'capturing') { echoCancel('Cancelled.'); return; }
-    if (!ctx) { toast('Press Start first'); return; }
+    if (!ctx) { toast('Tap LISTEN first'); return; }
     try {
       if (!E.url) E.url = URL.createObjectURL(new Blob([WK], { type: 'text/javascript' }));
       if (E.loaded !== ctx) { await ctx.audioWorklet.addModule(E.url); E.loaded = ctx; }
@@ -2126,7 +2293,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
   function tgtText() {
     const d = $('tg-d'), a = $('tg-a');
-    if (!ctx || lastDb === null) { d.textContent = '--'; d.className = 'tgd'; a.textContent = ctx ? 'Listening' : 'Start the meter'; $('tg-st').textContent = 'Waiting'; $('tg-ringw').classList.remove('on'); $('tg-ring').style.strokeDashoffset = '163.4'; return; }
+    if (!ctx || lastDb === null) { d.textContent = '--'; d.className = 'tgd'; a.textContent = ctx ? 'Listening' : 'Tap LISTEN'; $('tg-st').textContent = 'Waiting'; $('tg-ringw').classList.remove('on'); $('tg-ring').style.strokeDashoffset = '163.4'; return; }
     const diff = lastDb - TG.t, on = Math.abs(diff) <= TG.tol;
     d.textContent = on ? 'ON TARGET' : (diff > 0 ? '+' : '-') + Math.abs(diff).toFixed(1) + ' dB'; d.className = 'tgd ' + (on ? 'on' : 'off');
     a.textContent = on ? (tgtT >= 3 ? 'Steady. Leave it there.' : 'Hold it there') : diff > 0 ? '▲ Turn down' : '▼ Turn up';
@@ -2378,12 +2545,8 @@ input[type=range]:focus-visible{outline-offset:4px}
 
   async function tunerStart() {
     if (tn.on || tn.starting) return;
-    tn.starting = true; $('tn-err').hidden = true;
-    try { await micAcquire('tuner'); }
-    catch (e) {
-      tn.starting = false;
-      $('tn-err').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap Start again.'; $('tn-err').hidden = false; return;
-    }
+    tn.starting = true;
+    try { await micAcquire('tuner'); } catch (e) { tn.starting = false; showErr(); return; }
     const c = MIC.ctx;
     try {
       if (!tn.url) tn.url = URL.createObjectURL(new Blob([TWK], { type: 'text/javascript' }));
@@ -2397,7 +2560,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     }
     tn.starting = false; tn.on = true; tn.wp = 0; tn.last = performance.now(); tn.away = false;
     tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.lastRun = tnAvail(); tn.cLast = 0;
-    syncTunerUI(); syncStatus(); renderNote(null); renderChord();
+    syncTunerUI(); renderNote(null); renderChord();
     tn.raf = requestAnimationFrame(tunerLoop);
   }
   function tunerStop() {
@@ -2408,7 +2571,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     tn.node = null; tn.mute = null; tn.an = null;
     micRelease('tuner');
     tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.cres = null; tn.chroma.fill(0); tn.hold = false; tn.frozen = null; tn.pt = null;
-    renderNote(null); renderChord(); renderParts(); syncTunerUI(); syncStatus(); tunerDraw(0);
+    renderNote(null); renderChord(); renderParts(); syncTunerUI(); tunerDraw(0);
   }
   function tnResetNote() {
     tn.est = []; tn.sm = null; tn.sdBuf = []; tn.stableSince = 0; tn.lastF = 0; tn.lastOk = 0; tn.disp = null; tn.snapStable = null;
@@ -2470,12 +2633,13 @@ input[type=range]:focus-visible{outline-offset:4px}
     const i = nmInfo(m);
     $('tn-l').textContent = i.base[0]; $('tn-s').textContent = i.base.slice(1); $('tn-o').textContent = i.oct; $('tn-alt').textContent = i.alt;
     $('tn-sr').textContent = i.base[0] + (i.base.length > 1 ? ' sharp ' : ' ') + i.oct;
+    if (tab === 'tuner') announce('Note ' + $('tn-sr').textContent);
   }
   function renderNote(d, force) {
     const strs = $('tn-strings');
     if (!d) {
       setName(null); $('tn-f').textContent = '--'; $('tn-c').textContent = '-- c'; $('tn-c').className = 'tcent'; $('tn-sd').textContent = '± -- c';
-      $('tn-msg').textContent = tn.on ? 'Listening. Play a note.' : 'Tap Start, then play a note.';
+      $('tn-msg').textContent = tn.on ? 'Listening. Play a note.' : 'Not listening';
       $('tn-stable').classList.remove('on'); $('tn-pad').setAttribute('aria-label', 'Tuner reading, no note. Press to hold');
       strs.querySelectorAll('button').forEach(b => b.classList.remove('near'));
       return;
@@ -2505,7 +2669,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (!tn.on || tn.mode !== 'note') return;
     if (!tn.hold) { const s = tn.snapStable || tn.disp; if (!s) return; tn.hold = true; tn.frozen = s; renderNote(s, true); }
     else { tn.hold = false; tn.frozen = null; if (tn.disp) renderNote(tn.disp, true); }
-    syncTunerUI(); syncStatus();
+    syncTunerUI();
   }
   $('tn-pad').addEventListener('click', tnToggleHold);
   $('tn-pad').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tnToggleHold(); } });
@@ -2593,7 +2757,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (!pt) {
       for (let n = 1; n <= 8; n++) h += row(n, '--', '--', '--', '--');
       body.innerHTML = h; $('tp-title').textContent = 'Partials'; $('tp-sub').textContent = '';
-      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its partials.') : 'Tap Start, then play a note.';
+      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its partials.') : 'Tap LISTEN, then play a note.';
       tn.ptv = null; drawParts(); return;
     }
     const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= 8), mx = Math.max(1e-12, ...sh.map(p => p.amp)), vals = [];
@@ -2605,7 +2769,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     }
     body.innerHTML = h; tn.ptv = vals;
     $('tp-title').textContent = 'Partials · ' + nmInfo(pt.m).name; $('tp-sub').textContent = f0.toFixed(2) + ' Hz';
-    $('tp-b').textContent = pt.parts.length < 3 ? 'B needs 3 or more clear partials' : pt.B < 0.00005 ? 'Harmonic' : 'B ' + pt.B.toFixed(5) + ', ' + (pt.B < 0.0002 ? 'slightly stretched' : 'stretched, piano-like');
+    $('tp-b').textContent = pt.parts.length < 3 ? 'Needs 3 or more clear partials' : pt.B < 0.00005 ? 'Pure overtones' : 'Stretch (B) ' + pt.B.toFixed(5) + ', ' + (pt.B < 0.0002 ? 'slightly stretched' : 'stretched, piano-like');
     drawParts();
   }
   function drawParts() {
@@ -2751,7 +2915,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (v === 'chord' && tn.hold) { tn.hold = false; tn.frozen = null; }
     tn.mode = v; if (persist) save('tunerMode', v);
     tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.cLast = 0; tn.ptLast = 0; tn.pt = null; tn.cDirty = true;
-    renderNote(null); renderChord(); renderParts(); syncTunerUI(); syncStatus(); refUpdate(); tunerDraw(0);
+    renderNote(null); renderChord(); renderParts(); syncTunerUI(); refUpdate(); tunerDraw(0);
   }
   const syncMode = seg('tmode', tn.mode, v => setMode(v, true));
   function syncTunerUI() {
@@ -2762,15 +2926,12 @@ input[type=range]:focus-visible{outline-offset:4px}
     $('tn-ref').textContent = ref; $('tc-ref').textContent = ref; $('a4v').textContent = A4.toFixed(1) + ' Hz';
     $('a4chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === A4)));
     syncTr(TR); syncIn(INS); a4Rul.sync();
-    $('tn-go').textContent = tn.on ? 'Stop' : 'Start'; $('tn-go').setAttribute('aria-pressed', String(tn.on));
-    $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held, tap to resume' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
+    $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
     $('tn-part').setAttribute('aria-pressed', String(tn.partsOn)); $('tp-screen').hidden = !tn.partsOn;
     $('tn-refbtn').setAttribute('aria-pressed', String(!!refTone));
     $('tn-refbtn').setAttribute('aria-label', refTone ? 'Stop the reference tone' : 'Play the reference tone for the current note');
     $('tn-strings').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(tn.pin === i)));
   }
-  $('tn-go').onclick = () => tn.on ? tunerStop() : tunerStart();
-  $('tn-set').onclick = e => openSheet('tsheet', e.currentTarget);
   $('tn-part').onclick = () => { tn.partsOn = !tn.partsOn; tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
   window.addEventListener('resize', () => tunerDraw(0));
   window.__tuner = { // test hook
@@ -2783,10 +2944,398 @@ input[type=range]:focus-visible{outline-offset:4px}
       };
     }
   };
+  // ===================== Find =====================
+  // Direction from a turn: the phone is held against the chest and turned slowly; band level is binned by heading (72 bins of 5 degrees).
+  const NB = 72, BIN = 5, FOV = 66;
+  const FB = { all: [20, 16000], low: [20, 250], mid: [250, 2000], high: [2000, 16000] };
+  const FB_LAB = { all: 'All', low: 'Low', mid: 'Mid', high: 'High', tone: 'Tone' };
+  const FHINT = {
+    radar: 'Tap LISTEN, then SCAN, and turn slowly in a full circle.',
+    camera: 'Tap LISTEN, then point the camera around. Bright columns show where the sound is.',
+    closer: 'Walk slowly. Every 6 dB louder is roughly half the distance outdoors; indoors echoes flatten this.'
+  };
+  const PTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const rad = Math.PI / 180, mod = a => ((a % 360) + 360) % 360, sd180 = a => { a = mod(a); return a > 180 ? a - 360 : a; };
+  const vib = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} };
+  const vecPush = (v, deg, k) => { const x = Math.cos(deg * rad), y = Math.sin(deg * rad); if (!v.n) { v.x = x; v.y = y; v.n = 1; } else { v.x += (x - v.x) * k; v.y += (y - v.y) * k; } };
+  const vecDeg = v => v.n ? mod(Math.atan2(v.y, v.x) / rad) : 0;
+  const fm0 = load('findMode', 'radar'), fb0 = load('findBand', 'high');
+  const fd = {
+    mode: ['radar', 'camera', 'closer'].includes(fm0) ? fm0 : 'radar',
+    band: ['all', 'low', 'mid', 'high', 'tone'].includes(fb0) ? fb0 : 'high',
+    toneF: 0, motion: 'idle', compass: 'idle', stereo: 'idle', camera: 'idle', needPerm: false, sensInit: false, checksOpen: false,
+    rel: { x: 0, y: 0, n: 0 }, abs: { x: 0, y: 0, n: 0 }, off: { x: 0, y: 0, n: 0 }, simH: 0, h: 0,
+    accP: 0, accN: 0, lvl: null, ls: 0, raf: 0,
+    sum: new Float64Array(NB), cnt: new Uint16Array(NB), mx: new Float64Array(NB).fill(-Infinity), h0: null, pr: null, pl: 0,
+    scanning: false, res: null, live: null, liveT: 0, aligned: false, lastVib: 0,
+    series: [], ref: null, refPending: true, pulseT: 0, st: null, lrPos: 0, lrT: 0, cam: null, camBusy: false, on: false
+  };
+  const setT = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+
+  // heading: azimuth, clockwise, of the way the back of the phone faces (or the top edge when it lies flat)
+  function headingFrom(e) {
+    const A = e.alpha * rad, B = e.beta * rad, G = e.gamma * rad, sA = Math.sin(A), cA = Math.cos(A), sB = Math.sin(B), cB = Math.cos(B), sG = Math.sin(G), cG = Math.cos(G);
+    let E = -(cG * sA * sB + cA * sG), N = -(sA * sG - cA * cG * sB);
+    if (Math.hypot(E, N) < 0.35) { E = -cB * sA; N = cA * cB; }
+    return mod(Math.atan2(E, N) / rad);
+  }
+  const okAngles = e => e && e.alpha != null && e.beta != null && e.gamma != null;
+  function onOri(e) {
+    if (!okAngles(e)) return;
+    fd.motion = 'ok'; const h = headingFrom(e); vecPush(fd.rel, h, 0.25);
+    if (e.absolute === true) { fd.compass = 'ok'; vecPush(fd.abs, h, 0.25); }
+  }
+  function onAbs(e) { if (!okAngles(e)) return; fd.compass = 'ok'; vecPush(fd.abs, headingFrom(e), 0.25); }
+  function sensorsAttach() {
+    window.addEventListener('deviceorientation', onOri);
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onAbs);
+    fd.motion = fd.motion === 'ok' ? 'ok' : 'wait'; fd.compass = fd.compass === 'ok' ? 'ok' : 'wait'; chkSync();
+    setTimeout(() => { if (fd.motion !== 'ok') fd.motion = 'none'; if (fd.compass !== 'ok') fd.compass = 'none'; chkSync(); }, 2000);
+  }
+  function sensorsInit() {
+    if (fd.sensInit) return; fd.sensInit = true;
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') { fd.needPerm = true; fd.motion = 'ask'; chkSync(); }
+    else if (D || 'ondeviceorientation' in window) sensorsAttach();
+    else { fd.motion = 'none'; fd.compass = 'none'; chkSync(); }
+  }
+  $('c-allow').onclick = async () => {
+    try { const r = await window.DeviceOrientationEvent.requestPermission(); if (r === 'granted') { fd.needPerm = false; sensorsAttach(); } else { fd.motion = 'none'; fd.compass = 'none'; } }
+    catch { fd.motion = 'none'; fd.compass = 'none'; }
+    chkSync();
+  };
+  const curH = () => fd.motion === 'ok' ? vecDeg(fd.rel) : fd.simH;
+  const compassAt = b => (fd.motion === 'ok' && fd.compass === 'ok' && fd.h0 !== null) ? PTS[Math.round(mod(fd.h0 + vecDeg(fd.off) + b) / 45) % 8] : '';
+
+  // pointer drag to simulate a turn when there is no motion sensor
+  { let dx0 = null; const cv = $('f-cv');
+    cv.addEventListener('pointerdown', e => { if (fd.motion === 'ok' || fd.mode === 'closer') return; dx0 = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch {} });
+    cv.addEventListener('pointermove', e => { if (dx0 === null) return; fd.simH = mod(fd.simH + (e.clientX - dx0) * 1.2); dx0 = e.clientX; });
+    const up = () => { dx0 = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  }
+
+  // ---- band level, fed from the same unweighted FFT tap the spectrum uses ----
+  const bandHz = () => fd.band === 'tone' ? (fd.toneF ? [fd.toneF / Math.pow(2, 1 / 3), fd.toneF * Math.pow(2, 1 / 3)] : null) : FB[fd.band];
+  function findFeed() {
+    if (tab !== 'find' || !fd.on) return;
+    if (fd.band === 'tone' && !fd.toneF && dom) fd.toneF = dom.f;
+    const b = bandHz(); if (!b) return;
+    const k0 = Math.max(1, Math.ceil(b[0] / binHz)), k1 = Math.min(fbuf.length - 1, Math.floor(b[1] / binHz)); if (k1 < k0) return;
+    let t = 0; for (let k = k0; k <= k1; k++) { const v = fbuf[k]; if (v > -200) t += Math.pow(10, v / 10); }
+    fd.accP += t; fd.accN++;
+  }
+
+  // ---- scan bins ----
+  function binsReset() { fd.sum.fill(0); fd.cnt.fill(0); fd.mx.fill(-Infinity); fd.h0 = null; fd.pr = null; fd.res = null; fd.live = null; fd.aligned = false; }
+  function addBin(r, L) { const i = Math.floor(mod(r) / BIN) % NB; fd.sum[i] += L; fd.cnt[i]++; if (L > fd.mx[i]) fd.mx[i] = L; }
+  function collect(h, L) {
+    if (fd.h0 === null) fd.h0 = h;
+    const r = mod(h - fd.h0);
+    if (fd.pr !== null) { // fill the bins crossed since the last sample so a quick turn leaves no gaps
+      const d = sd180(r - fd.pr);
+      if (Math.abs(d) <= 60) { const n = Math.max(1, Math.ceil(Math.abs(d) / BIN)); for (let k = 1; k <= n; k++) addBin(fd.pr + d * k / n, fd.pl + (L - fd.pl) * k / n); }
+      else addBin(r, L);
+    } else addBin(r, L);
+    fd.pr = r; fd.pl = L;
+  }
+  const covered = () => { let n = 0; for (let i = 0; i < NB; i++) if (fd.cnt[i] > 0) n++; return n * BIN; };
+  function meanBins() {
+    const m = new Array(NB).fill(NaN), v = []; for (let i = 0; i < NB; i++) if (fd.cnt[i] > 0) { m[i] = fd.sum[i] / fd.cnt[i]; v.push(i); }
+    if (!v.length) return null;
+    const out = m.slice(); // fill gaps by circular linear interpolation
+    for (let i = 0; i < NB; i++) if (isNaN(m[i])) {
+      let a = 1; while (isNaN(m[(i - a + NB) % NB])) a++; let b = 1; while (isNaN(m[(i + b) % NB])) b++;
+      out[i] = (m[(i - a + NB) % NB] * b + m[(i + b) % NB] * a) / (a + b);
+    }
+    return { m, f: out };
+  }
+  function computeResult() {
+    const cov = covered() / BIN; if (cov < 6) return null;
+    const mb = meanBins(), f = mb.f, s = f.map((_, i) => (f[(i + NB - 1) % NB] + 2 * f[i] + f[(i + 1) % NB]) / 4);
+    let pi = 0; for (let i = 1; i < NB; i++) if (s[i] > s[pi]) pi = i;
+    const contrast = s[pi] - median(s);
+    return { bearing: (pi + 0.5) * BIN, conf: contrast >= 6 ? 'HIGH' : contrast >= 3 ? 'MEDIUM' : 'LOW', contrast };
+  }
+  function normBins() { // 0 to 1 per bin, with the strongest bin at 1
+    const mb = meanBins(); if (!mb) return null;
+    let hi = -Infinity, lo = Infinity; mb.m.forEach(v => { if (!isNaN(v)) { if (v > hi) hi = v; if (v < lo) lo = v; } });
+    const span = Math.max(hi - lo, 6), nv = mb.m.map(v => isNaN(v) ? NaN : (v - (hi - span)) / span);
+    const nx = Array.from(fd.mx, v => v === -Infinity ? NaN : Math.max(0, (v - (hi - span)) / span));
+    return { nv, nx };
+  }
+  function scanStart() {
+    if (!listening) return; binsReset(); fd.h0 = curH(); fd.scanning = true; findKeys();
+  }
+  function scanDone() {
+    fd.scanning = false; const r = computeResult();
+    if (!r) { toast('Not enough turn. Try SCAN again.'); binsReset(); } else { fd.res = r; announce('Sound is ' + dirText(r.bearing).toLowerCase() + ', ' + r.conf.toLowerCase() + ' confidence'); }
+    findKeys();
+  }
+  function dirText(b) {
+    const d = sd180(b), a = Math.round(Math.abs(d));
+    return a <= 2 ? 'AHEAD' : a >= 178 ? 'BEHIND' : a + '° ' + (d > 0 ? 'RIGHT' : 'LEFT');
+  }
+
+  // ---- stereo test and left/right strip (only when the phone gives two real channels) ----
+  function stereoInit() {
+    stereoStop();
+    if (!MIC.chs || MIC.chan === 1) { fd.stereo = 'none'; chkSync(); return; }
+    const c = MIC.ctx, mk = () => { const a = c.createAnalyser(); a.fftSize = 4096; a.smoothingTimeConstant = 0; return a; };
+    const aL = mk(), aR = mk(); MIC.chs.connect(aL, 0); MIC.chs.connect(aR, 1);
+    const f = () => new Float64Array(4096);
+    fd.st = { aL, aR, bL: new Float32Array(4096), bR: new Float32Array(4096), sxx: 0, syy: 0, sxy: 0, t: 0, last: 0, done: false, xr: f(), xi: f(), yr: f(), yi: f() };
+    chkSync();
+  }
+  function stereoStop() { const s = fd.st; if (!s) return; try { MIC.chs.disconnect(s.aL); MIC.chs.disconnect(s.aR); } catch {} fd.st = null; }
+  function stereoStep(now) {
+    const s = fd.st; if (!s || now - s.last < 40) return; s.last = now;
+    s.aL.getFloatTimeDomainData(s.bL); s.aR.getFloatTimeDomainData(s.bR);
+    let xx = 0, yy = 0, xy = 0; for (let i = 0; i < 4096; i++) { const a = s.bL[i], b = s.bR[i]; xx += a * a; yy += b * b; xy += a * b; }
+    if (!s.done && 10 * Math.log10(Math.max(xx, yy) / 4096 + 1e-12) > -55) {
+      s.sxx += xx; s.syy += yy; s.sxy += xy; s.t += 0.04;
+      if (s.t >= 2) { // near identical channels mean the phone is faking stereo
+        const corr = s.sxy / Math.sqrt(s.sxx * s.syy + 1e-30), ld = 10 * Math.log10((s.sxx + 1e-30) / (s.syy + 1e-30));
+        fd.stereo = (s.syy < s.sxx * 1e-6 || (corr > 0.995 && Math.abs(ld) < 0.2)) ? 'none' : 'ok'; s.done = true; chkSync();
+      }
+    }
+    if (fd.stereo === 'ok' && fd.mode !== 'closer' && now - fd.lrT >= 100) { fd.lrT = now; gccStep(); }
+  }
+  // GCC-PHAT between the channels, limited to the chosen band. A positive lag means the right channel heard it first.
+  function gccStep() {
+    const s = fd.st, b = bandHz(); if (!s || !b) return;
+    const N = 4096, w = hann(N), bh = MIC.ctx.sampleRate / N, k0 = Math.max(1, Math.ceil(b[0] / bh)), k1 = Math.min(N / 2 - 1, Math.floor(b[1] / bh));
+    for (let i = 0; i < N; i++) { s.xr[i] = s.bL[i] * w[i]; s.xi[i] = 0; s.yr[i] = s.bR[i] * w[i]; s.yi[i] = 0; }
+    fft(s.xr, s.xi); fft(s.yr, s.yi);
+    const cr = s.xr.map(() => 0), ci = s.xi.map(() => 0);
+    for (let k = k0; k <= k1; k++) {
+      let re = s.xr[k] * s.yr[k] + s.xi[k] * s.yi[k], im = s.xi[k] * s.yr[k] - s.xr[k] * s.yi[k]; const m = Math.hypot(re, im);
+      if (m < 1e-12) continue; re /= m; im /= m; cr[k] = re; ci[k] = im; cr[N - k] = re; ci[N - k] = -im;
+    }
+    for (let i = 0; i < N; i++) ci[i] = -ci[i];
+    fft(cr, ci);
+    let bt = 0, bv = -Infinity; for (let t = -24; t <= 24; t++) { const v = cr[(t + N) % N] / N; if (v > bv) { bv = v; bt = t; } }
+    const tgt = bv > 0.08 ? Math.max(-1, Math.min(1, bt / 21)) : 0;
+    fd.lrPos += (tgt - fd.lrPos) * 0.25;
+  }
+
+  // ---- camera ----
+  async function camStart() {
+    if (fd.cam || fd.camBusy) return; fd.camBusy = true; fd.camera = 'wait'; chkSync();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      if (fd.mode !== 'camera' || tab !== 'find') { st.getTracks().forEach(t => t.stop()); fd.camera = 'off'; }
+      else { fd.cam = st; const v = $('f-vid'); v.srcObject = st; v.muted = true; try { await v.play(); } catch {} fd.camera = 'ok'; }
+    } catch { fd.camera = 'none'; }
+    fd.camBusy = false; chkSync();
+  }
+  function camStop() {
+    if (fd.cam) { fd.cam.getTracks().forEach(t => t.stop()); fd.cam = null; if (fd.camera === 'ok') fd.camera = 'off'; }
+    const v = $('f-vid'); try { v.pause(); } catch {} v.srcObject = null; chkSync();
+  }
+
+  // ---- UI state ----
+  const findSeg = {};
+  function chkSync() {
+    const L = listening, T = {
+      motion: { idle: 'Not checked yet', ask: 'Needs your permission', wait: 'Checking...', ok: 'Working', none: 'No motion sensor. Drag on the plot to simulate a turn.' },
+      compass: { idle: 'Not checked yet', wait: 'Checking...', ok: 'Available. Shows N, E, S, W', none: 'Not available. Turns are measured from where you start' },
+      stereo: { idle: L ? 'Testing. Make some sound' : 'Tap LISTEN to test', wait: 'Testing. Make some sound', ok: 'Two real microphones. Left/right strip is on', none: 'Not available on this phone' },
+      camera: { idle: 'Asked when you open CAMERA', wait: 'Starting...', ok: 'Working', off: 'Ready', none: 'Blocked or no camera' }
+    }, S = { motion: fd.motion, compass: fd.compass, stereo: fd.st && !fd.st.done && fd.stereo === 'idle' ? 'wait' : fd.stereo, camera: fd.camera };
+    for (const k of ['motion', 'compass', 'stereo', 'camera']) {
+      setT($('c-' + k + '-t'), T[k][S[k]] || ''); const led = $('c-' + k + '-l');
+      led.classList.toggle('ok', S[k] === 'ok'); led.classList.toggle('no', S[k] === 'none');
+    }
+    $('c-allow').hidden = !(fd.needPerm && fd.motion === 'ask');
+    const passed = fd.motion === 'ok' && (fd.stereo === 'ok' || fd.stereo === 'none'), open = fd.checksOpen || !passed;
+    $('f-chk').hidden = !open; $('f-chkbtn').textContent = open ? 'Hide' : 'Show'; $('f-chkbtn').setAttribute('aria-expanded', String(open));
+    $('f-chkbtn').hidden = !passed;
+  }
+  $('f-chkbtn').onclick = () => { const passed = fd.motion === 'ok' && (fd.stereo === 'ok' || fd.stereo === 'none'); if (!passed) return; fd.checksOpen = !fd.checksOpen; chkSync(); };
+  function findKeys() {
+    const sec = $('fd-sec'), show = listening; sec.hidden = !show; $('f-prow').classList.toggle('two', show);
+    if (fd.mode === 'closer') { sec.textContent = 'Set here'; sec.removeAttribute('aria-pressed'); }
+    else { sec.textContent = fd.scanning ? 'Done' : 'Scan'; sec.setAttribute('aria-pressed', String(fd.scanning)); }
+    setT($('h-find'), FHINT[fd.mode]);
+    const fv = $('f-vis'); fv.classList.toggle('cam', fd.mode === 'camera' && !!fd.cam);
+    setT($('f-bl'), FB_LAB[fd.band]);
+  }
+  function bandNote() {
+    let s = '';
+    if (fd.band === 'low') s = 'Low sounds bend around you, so direction will be vague.';
+    else if (fd.band === 'tone') { if (fd.toneF) { const n = noteInfo(fd.toneF); s = 'Locked to ' + Math.round(fd.toneF) + ' Hz' + (n.inRange ? ' (' + n.name + ')' : '') + '. Tap TONE again to lock to the sound now.'; } else s = 'Waiting for a steady tone to lock on to.'; }
+    else if (fd.band === 'high') s = 'Best for direction. Everything above 2 kHz.';
+    else if (fd.band === 'mid') s = 'Voices and most everyday sounds, 250 Hz to 2 kHz.';
+    else s = 'All pitches together. Loud low sounds can hide the direction.';
+    setT($('f-bnote'), s);
+  }
+  const syncFMode = seg('fmode', fd.mode, v => fdSetMode(v));
+  const syncFBand = seg('fband', fd.band, v => fdSetBand(v));
+  function fdSetMode(v) {
+    if (v === fd.mode) return;
+    fd.mode = v; save('findMode', v); fd.scanning = false;
+    if (v !== 'closer' && !fd.res) binsReset();
+    if (v === 'closer') { fd.ref = null; fd.refPending = true; }
+    if (v === 'camera') camStart(); else camStop();
+    findKeys(); bandNote(); chkSync();
+  }
+  function fdSetBand(v) {
+    fd.band = v; save('findBand', v); fd.scanning = false; binsReset(); fd.ref = null; fd.refPending = true; fd.series = [];
+    fd.toneF = v === 'tone' && dom ? dom.f : 0; fd.accP = 0; fd.accN = 0; fd.lvl = null;
+    findKeys(); bandNote();
+  }
+  $('fd-sec').onclick = () => {
+    if (fd.mode === 'closer') { setHere(); return; }
+    if (fd.scanning) scanDone(); else scanStart();
+  };
+  function setHere() { const c = closerCalc(performance.now()); if (c) { fd.ref = c.cur; fd.refPending = false; } else { fd.ref = null; fd.refPending = true; } }
+  function findStart() { fd.on = true; sensorsInit(); stereoInit(); fd.accP = 0; fd.accN = 0; fd.series = []; fd.refPending = true; fd.ref = null; findKeys(); chkSync(); findKick(); }
+  function findStop() { fd.on = false; stereoStop(); fd.scanning = false; fd.series = []; fd.lvl = null; fd.accP = 0; fd.accN = 0; findKeys(); chkSync(); }
+  function findEnter() { sensorsInit(); findKeys(); bandNote(); chkSync(); if (fd.mode === 'camera') camStart(); findKick(); }
+  function findLeave() { camStop(); }
+  function findKick() { if (tab === 'find' && !fd.raf) fd.raf = requestAnimationFrame(findLoop); }
+  function findInit() { findKeys(); bandNote(); chkSync(); syncFMode(fd.mode); syncFBand(fd.band); }
+
+  // ---- loop ----
+  function findLoop(now) {
+    fd.raf = 0; if (tab !== 'find' || document.hidden) return;
+    fd.raf = requestAnimationFrame(findLoop);
+    const h = curH(); fd.h = h;
+    if (fd.motion === 'ok' && fd.compass === 'ok') vecPush(fd.off, sd180(vecDeg(fd.abs) - vecDeg(fd.rel)), 0.05);
+    if (now - fd.ls >= 100) { // about 10 samples a second
+      fd.ls = now;
+      if (fd.accN) {
+        const L = bandDb(2 * (fd.accP / fd.accN) / BLK); fd.accP = 0; fd.accN = 0; fd.lvl = L;
+        fd.series.push([now, L]); while (fd.series.length && fd.series[0][0] < now - 20000) fd.series.shift();
+        if (fd.scanning || (fd.mode === 'camera' && !fd.res)) { collect(h, L); if (fd.scanning && covered() >= 330) scanDone(); }
+      }
+    }
+    if (fd.mode === 'camera' && !fd.res && !fd.scanning && now - fd.liveT > 500) { fd.liveT = now; fd.live = computeResult(); }
+    stereoStep(now);
+    findRender(now);
+  }
+  function closerCalc(now) {
+    const avg = a => a.reduce((x, p) => x + p[1], 0) / a.length;
+    const w3 = fd.series.filter(p => p[0] >= now - 3000); if (!w3.length) return null;
+    const a = fd.series.filter(p => p[0] >= now - 1500), b = fd.series.filter(p => p[0] < now - 1500 && p[0] >= now - 3000);
+    let trend = 0; if (a.length > 3 && b.length > 3) { const d = avg(a) - avg(b); trend = d > 0.5 ? 1 : d < -0.5 ? -1 : 0; }
+    return { cur: avg(w3), trend };
+  }
+
+  // ---- drawing ----
+  const hex3 = c => { c = c.trim(); if (c[0] === '#') { if (c.length === 4) c = '#' + [1, 2, 3].map(i => c[i] + c[i]).join(''); return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); } const m = c.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; };
+  const heat = t => { const a = hex3(T.ink), b = hex3(T.accent); return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; };
+  function findRender(now) {
+    if (tab !== 'find') return;
+    const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = 200; if (w <= 0) return;
+    const r = fd.h0 === null ? 0 : mod(fd.h - fd.h0), cam = fd.mode === 'camera';
+    let big = '--', dim = true, sub = '', turn = '', on = false, tb = null;
+    if (fd.mode === 'closer') {
+      const c = closerCalc(now);
+      if (fd.refPending && c && fd.series.length >= 12) { fd.ref = c.cur; fd.refPending = false; }
+      if (!listening) { turn = 'Tap LISTEN, then walk toward the sound.'; }
+      else if (c && fd.ref !== null) {
+        const dl = c.cur - fd.ref; dim = false;
+        big = (dl >= 0 ? '+' : '-') + Math.abs(dl).toFixed(1) + ' dB ' + (dl >= 0.5 ? 'WARMER' : dl <= -0.5 ? 'COLDER' : 'SAME');
+        sub = (c.trend > 0 ? '▲ rising' : c.trend < 0 ? '▼ falling' : '▬ steady') + '  ·  start ' + fd.ref.toFixed(1) + ' dB';
+        turn = dl >= 0.5 ? 'Warmer. Keep going.' : dl <= -0.5 ? 'Colder. Try another way.' : 'About the same as where you started.';
+        if (dl > 1 && c.trend > 0) { const per = Math.min(4, 0.7 + dl / 2.5); if (now - fd.pulseT > 1000 / per) { vib(18); fd.pulseT = now; } }
+        announce(big.toLowerCase());
+      } else turn = 'Hold still for a moment. Setting the starting level.';
+    } else {
+      tb = fd.res ? fd.res.bearing : (cam && fd.live) ? fd.live.bearing : null;
+      if (fd.scanning) { big = 'SCAN ' + Math.min(100, Math.round(covered() / 330 * 100)) + '%'; dim = false; turn = 'Turn slowly in a full circle.'; }
+      else if (fd.res) {
+        big = dirText(fd.res.bearing); dim = false; const cp = compassAt(fd.res.bearing);
+        sub = (cp ? cp + '  ·  ' : '') + fd.res.conf + ' confidence';
+      } else if (cam) { big = fd.lvl !== null ? fd.lvl.toFixed(0) + ' dB' : '--'; dim = fd.lvl === null; sub = FB_LAB[fd.band] + ' band'; turn = listening ? 'Pan slowly. Bright columns show where the sound is.' : 'Tap LISTEN to see sound on the camera.'; }
+      else turn = listening ? 'Tap SCAN, then turn slowly in a full circle.' : 'Tap LISTEN first.';
+      if (tb !== null && !fd.scanning) {
+        const diff = sd180(tb - r), al = Math.abs(diff) <= 10;
+        turn = al ? 'On it. The sound is straight ahead.' : (diff > 0 ? '→ Turn ' + Math.round(diff) + '° right' : '← Turn ' + Math.round(-diff) + '° left'); on = al;
+        if (al && !fd.aligned && now - fd.lastVib > 600) { vib(30); fd.lastVib = now; }
+        fd.aligned = al; if (al) announce('Aligned with the sound');
+      } else fd.aligned = false;
+    }
+    setT($('f-big'), big); $('f-big').classList.toggle('dim', dim); setT($('f-sub'), sub); setT($('f-turn'), turn); $('f-turn').classList.toggle('on', on);
+    $('f-inst').hidden = !(fd.mode === 'radar' && !fd.res && !fd.scanning);
+    { const sim = fd.mode !== 'closer' && (fd.motion === 'none' || fd.motion === 'ask'); $('f-sim').hidden = !sim;
+      if (sim) setT($('f-sim'), fd.motion === 'ask' ? 'Turning needs motion access. Tap ALLOW MOTION in the setup checks, or drag across the plot to simulate a turn.' : 'No motion sensor found. Drag across the plot to simulate a turn.'); }
+    $('f-adv').hidden = !(fd.res && fd.res.conf === 'LOW' && fd.mode !== 'closer');
+    $('f-lr').hidden = !(fd.stereo === 'ok' && fd.mode !== 'closer' && listening); $('f-lri').style.left = (50 + fd.lrPos * 48) + '%';
+    $('f-vis').classList.toggle('cam', cam && !!fd.cam);
+    cv.style.touchAction = (fd.motion !== 'ok' && fd.mode !== 'closer') ? 'none' : 'auto';
+    setT($('f-bl'), FB_LAB[fd.band]); bandNote();
+    const g = fitCanvas(cv, w, H);
+    if (fd.mode === 'closer') drawCloser(g, w, H, now); else if (cam) drawCam(g, w, H, r, tb, on); else drawRadar(g, w, H, r, tb, on);
+  }
+  function findDraw() { if (tab === 'find') findRender(performance.now()); }
+  function drawRadar(g, w, H, r, tb, al) {
+    const cx = w / 2, cy = H / 2, R = Math.min(cx, cy) - 12, nb = normBins();
+    g.lineWidth = 1; g.strokeStyle = T.line;
+    [1, 0.66, 0.33].forEach(k => { g.beginPath(); g.arc(cx, cy, R * k, 0, 7); g.stroke(); });
+    g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+    for (let i = 0; i < NB; i++) { // coverage ring
+      const a = (i + 0.5) * BIN * rad, s = Math.sin(a), c = Math.cos(a), done = fd.cnt[i] > 0;
+      g.strokeStyle = done ? (fd.scanning ? T.accent : T.ink) : T.line; g.lineWidth = done ? 3 : 1;
+      g.beginPath(); g.moveTo(cx + s * (R + 4), cy - c * (R + 4)); g.lineTo(cx + s * (R + 9), cy - c * (R + 9)); g.stroke();
+    }
+    g.font = '500 9px ' + T.mono; g.fillStyle = T.dim; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.textAlign = 'left'; g.fillText('START', cx + 6, cy - R + 8); g.textAlign = 'center'; g.fillText('R', cx + R - 8, cy + 8); g.fillText('L', cx - R + 8, cy + 8);
+    if (nb) {
+      const path = arr => { g.beginPath(); for (let i = 0; i <= NB; i++) { const k = i % NB, v = isNaN(arr[k]) ? 0 : arr[k], rr = R * (0.15 + 0.85 * v), a = (k + 0.5) * BIN * rad; const x = cx + Math.sin(a) * rr, y = cy - Math.cos(a) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+      path(nb.nx); g.strokeStyle = T.dim; g.lineWidth = 1; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]);
+      path(nb.nv); g.fillStyle = T.ink; g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 1; g.strokeStyle = T.ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+    }
+    if (tb !== null) { // strongest direction
+      const a = tb * rad, x = cx + Math.sin(a) * R, y = cy - Math.cos(a) * R, s = Math.sin(a), c = Math.cos(a);
+      g.strokeStyle = T.accent; g.fillStyle = T.accent; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x - s * 8, y + c * 8); g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - s * 12 - c * 6, y + c * 12 - s * 6); g.lineTo(x - s * 12 + c * 6, y + c * 12 + s * 6); g.closePath(); g.fill();
+    }
+    { const a = r * rad, x = cx + Math.sin(a) * R * 0.92, y = cy - Math.cos(a) * R * 0.92; // where the phone points now
+      g.strokeStyle = al ? T.accent : T.ink; g.lineWidth = al ? 3 : 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+      g.fillStyle = al ? T.accent : T.ink; g.beginPath(); g.arc(x, y, al ? 6 : 4, 0, 7); g.fill();
+      if (al) { g.strokeStyle = T.accent; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.stroke(); } }
+    g.fillStyle = T.ink; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
+  }
+  function drawCam(g, w, H, r, tb, al) {
+    g.font = '500 11px ' + T.mono; g.textBaseline = 'middle'; g.textAlign = 'center';
+    if (!fd.cam) { g.fillStyle = T.dim; g.fillText(fd.camera === 'none' ? 'CAMERA NOT AVAILABLE' : 'STARTING CAMERA', w / 2, H / 2 + 24); }
+    const nb = normBins();
+    if (nb && fd.h0 !== null) for (let x = 0; x < w; x += 2) {
+      const b = mod(r + (x + 1 - w / 2) / w * FOV), v = nb.nv[Math.floor(b / BIN) % NB]; if (!(v >= 0)) continue;
+      g.globalAlpha = 1; g.fillStyle = heat(v); g.fillRect(x, 0, 2, 8);
+      g.globalAlpha = 0.5 * v * v; g.fillRect(x, 8, 2, H - 8);
+    }
+    g.globalAlpha = 1;
+    if (tb !== null) { // the peak: a marker at its screen position, or an edge arrow when it is out of view
+      const d = sd180(tb - r), x = w / 2 + d / FOV * w;
+      g.fillStyle = T.accent; g.strokeStyle = T.accent;
+      if (x >= 6 && x <= w - 6) { g.lineWidth = 2; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H); g.stroke(); g.beginPath(); g.moveTo(x - 6, 9); g.lineTo(x + 6, 9); g.lineTo(x, 18); g.closePath(); g.fill(); }
+      else { g.textAlign = x < 6 ? 'left' : 'right'; g.font = '500 20px ' + T.mono; g.fillText(x < 6 ? '◀' : '▶', x < 6 ? 6 : w - 6, H / 2); }
+    }
+    const cx = w / 2, cy = H / 2; g.strokeStyle = al ? T.accent : T.ink; g.lineWidth = al ? 3 : 1.5;
+    g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.moveTo(cx - 28, cy); g.lineTo(cx - 8, cy); g.moveTo(cx + 8, cy); g.lineTo(cx + 28, cy); g.moveTo(cx, cy - 28); g.lineTo(cx, cy - 8); g.moveTo(cx, cy + 8); g.lineTo(cx, cy + 28); g.stroke();
+    if (fd.lvl !== null) { const t = fd.lvl.toFixed(0) + ' dB'; g.font = '500 12px ' + T.mono; g.textAlign = 'center'; const tw = g.measureText(t).width + 12; g.fillStyle = T.bg; g.globalAlpha = 0.75; g.fillRect(cx - tw / 2, cy + 32, tw, 18); g.globalAlpha = 1; g.fillStyle = al ? T.accent : T.ink; g.fillText(t, cx, cy + 41); }
+  }
+  function drawCloser(g, w, H, now) {
+    const pts = fd.series; g.font = '400 10px ' + T.mono; g.textBaseline = 'middle';
+    if (pts.length < 2) { g.fillStyle = T.dim; g.textAlign = 'center'; g.fillText(listening ? 'WAITING FOR SOUND' : 'NOT LISTENING', w / 2, H / 2); return; }
+    let lo = Infinity, hi = -Infinity; pts.forEach(p => { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; });
+    if (fd.ref !== null) { lo = Math.min(lo, fd.ref); hi = Math.max(hi, fd.ref); }
+    const mid = (hi + lo) / 2, span = Math.max(10, hi - lo); lo = mid - span / 2 - 1; hi = mid + span / 2 + 1;
+    const X = t => (t - (now - 20000)) / 20000 * w, Y = v => H - 16 - (H - 30) * (v - lo) / (hi - lo);
+    g.strokeStyle = T.line; g.lineWidth = 1; for (let i = 0; i <= 4; i++) { const y = Math.round(14 + (H - 30) * i / 4) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.beginPath(); g.moveTo(X(pts[0][0]), H - 16); pts.forEach(p => g.lineTo(X(p[0]), Y(p[1]))); g.lineTo(X(pts[pts.length - 1][0]), H - 16); g.closePath(); g.fillStyle = T.ink; g.globalAlpha = 0.15; g.fill(); g.globalAlpha = 1;
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.strokeStyle = T.ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+    if (fd.ref !== null) { g.strokeStyle = T.accent; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, Y(fd.ref)); g.lineTo(w, Y(fd.ref)); g.stroke(); g.setLineDash([]); g.fillStyle = T.accent; g.textAlign = 'right'; g.fillText('START', w - 4, Y(fd.ref) - 8); }
+    g.fillStyle = T.dim; g.textAlign = 'left'; g.fillText('-20 s', 2, H - 6); g.textAlign = 'right'; g.fillText('now', w - 2, H - 6);
+  }
+
   buildStrings(); syncTunerUI(); renderNote(null); renderChord(); renderParts();
 
   buildPads(); renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncKeys();
-  syncMore(); syncHold(); setView(view, false); tgtSync();
+  syncMore(); syncHold(); setView(view, false); tgtSync(); hintsSync(); findInit();
 
   // Install prompt
   let deferred = null;
@@ -2804,6 +3353,8 @@ input[type=range]:focus-visible{outline-offset:4px}
 
   setTab(tab, false);
   setNight(load('night', false) === true, false);
+  syncListen();
+  if (!load('welcomed', false)) openSheet('welcome', null, $('wgot'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
   if (document.fonts?.ready) document.fonts.ready.then(() => { drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); });
 })();
