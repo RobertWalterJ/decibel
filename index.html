@@ -8,21 +8,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#EEE6D2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F3F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/doto.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Decibel: a pocket instrument. Two tones (cream and ink), inverse display blocks, one orange accent for live state. */
+/* Decibel: a pocket instrument. Black and white, black display blocks, one orange accent for live state. */
 @font-face{font-family:"Doto";src:url("fonts/doto.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Space Grotesk";src:url("fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Space Mono";src:url("fonts/space-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Space Mono";src:url("fonts/space-mono-700.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{
-  --bg:#EEE6D2; --panel:#E3DAC3; --raised:#F6F0E1; --ink:#1C1A15; --ink-2:#4A453A; --ink-3:#7D7666; --label:#5E584A; --rule:#CFC5AC; --dot:#C9BEA3; --edge:#1C1A15;
-  --accent:#FF4F00; --accent-ink:#1C1A15; --on-bg:var(--ink); --on-ink:var(--bg);
-  --screen:#1C1A15; --screen-ink:#EEE6D2; --screen-dim:#A8A08C; --screen-line:#3A342A; --screen-dot:#2C2820; --screen-accent:#FF4F00; --screen-stop:#FF4A33; --go:#EEE6D2;
+  --bg:#F3F3F3; --panel:#E7E7E7; --raised:#FFFFFF; --ink:#111111; --ink-2:#444444; --ink-3:#777777; --label:#555555; --rule:#D4D4D4; --dot:#CCCCCC; --edge:#111111;
+  --accent:#FF4F00; --accent-ink:#111111; --on-bg:var(--ink); --on-ink:var(--bg);
+  --screen:#111111; --screen-ink:#FFFFFF; --screen-dim:#9A9A9A; --screen-line:#333333; --screen-dot:#262626; --screen-accent:#FF4F00; --screen-stop:#FF4A33; --go:#FFFFFF;
   --f-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
   --f-doto:"Doto","Space Grotesk",sans-serif;
@@ -30,14 +30,14 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#15130F; --panel:#201D17; --raised:#2A261E; --ink:#EEE6D2; --ink-2:#BDB4A0; --ink-3:#7F7867; --label:#A8A08C; --rule:#322D24; --dot:#3A342A; --edge:#EEE6D2;
-  --accent:#FF5A14; --accent-ink:#15130F;
-  --screen:#EEE6D2; --screen-ink:#1C1A15; --screen-dim:#5E584A; --screen-line:#CFC5AC; --screen-dot:#E0D7BF; --screen-accent:#BE3800; --screen-stop:#C2200E; --go:#1C1A15;
+  --bg:#0A0A0A; --panel:#161616; --raised:#1E1E1E; --ink:#F2F2F2; --ink-2:#B5B5B5; --ink-3:#767676; --label:#A0A0A0; --rule:#262626; --dot:#2C2C2C; --edge:#F2F2F2;
+  --accent:#FF5A14; --accent-ink:#0A0A0A;
+  --screen:#161616; --screen-ink:#F2F2F2; --screen-dim:#8A8A8A; --screen-line:#2E2E2E; --screen-dot:#222222; --screen-accent:#FF5A14; --screen-stop:#FF4A33; --go:#F2F2F2;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#15130F; --panel:#201D17; --raised:#2A261E; --ink:#EEE6D2; --ink-2:#BDB4A0; --ink-3:#7F7867; --label:#A8A08C; --rule:#322D24; --dot:#3A342A; --edge:#EEE6D2;
-  --accent:#FF5A14; --accent-ink:#15130F;
-  --screen:#EEE6D2; --screen-ink:#1C1A15; --screen-dim:#5E584A; --screen-line:#CFC5AC; --screen-dot:#E0D7BF; --screen-accent:#BE3800; --screen-stop:#C2200E; --go:#1C1A15;
+  --bg:#0A0A0A; --panel:#161616; --raised:#1E1E1E; --ink:#F2F2F2; --ink-2:#B5B5B5; --ink-3:#767676; --label:#A0A0A0; --rule:#262626; --dot:#2C2C2C; --edge:#F2F2F2;
+  --accent:#FF5A14; --accent-ink:#0A0A0A;
+  --screen:#161616; --screen-ink:#F2F2F2; --screen-dim:#8A8A8A; --screen-line:#2E2E2E; --screen-dot:#222222; --screen-accent:#FF5A14; --screen-stop:#FF4A33; --go:#F2F2F2;
   color-scheme:dark}
 /* night vision: red on black, same structure */
 :root.night{--bg:#060302; --panel:#0C0605; --raised:#130A08; --ink:#E07A6A; --ink-2:#C46E5A; --ink-3:#7A3F32; --label:#C06A56; --rule:#2A1512; --dot:#2A1512; --edge:#7A3F32;
@@ -1134,7 +1134,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   let theme = load('theme', 'auto'); if (!['auto', 'light', 'dark'].includes(theme)) theme = 'auto';
   if (theme !== 'auto') document.documentElement.setAttribute('data-theme', theme);
   const metas = [...document.querySelectorAll('meta[name="theme-color"]')], metaOrig = metas.map(m => m.content);
-  const META_COL = { light: '#EEE6D2', dark: '#15130F', night: '#060302' };
+  const META_COL = { light: '#F3F3F3', dark: '#0A0A0A', night: '#060302' };
   function syncMeta() {
     const night = document.documentElement.classList.contains('night');
     if (night || theme !== 'auto') { const c = night ? META_COL.night : META_COL[theme]; metas.forEach(m => m.content = c); }

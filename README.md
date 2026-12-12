@@ -1,6 +1,6 @@
 # Decibel
 
-A pocket instrument for sound, built as two tones (cream and ink) with inverse display blocks and one orange accent that only ever means "live". It has two tabs: **LISTEN** and **MAKE**.
+A pocket instrument for sound, in black and white with black display blocks and one orange accent that only ever means "live". It has two tabs: **LISTEN** and **MAKE**.
 
 Live: https://robertwalterj.github.io/decibel/
 
