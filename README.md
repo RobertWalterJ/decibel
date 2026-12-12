@@ -1,6 +1,6 @@
-# Decibel Meter
+# Decibel
 
-A pocket instrument for sound, built as a monochrome hardware panel with one orange accent and a near-black display. It has four tabs, named by what you want to do: **MEASURE**, **TUNE**, **FIND** and **SOUND**.
+A pocket instrument for sound, built as two tones (cream and ink) with inverse display blocks and one orange accent that only ever means "live". It has two tabs: **LISTEN** and **MAKE**.
 
 Live: https://robertwalterj.github.io/decibel/
 
@@ -10,65 +10,65 @@ Live: https://robertwalterj.github.io/decibel/
 2. Tap Install in the banner at the top, or use the Chrome menu and choose Install app (Add to Home screen).
 3. Allow the microphone the first time you tap LISTEN.
 
-## How every tab works
+The app icon changed in this version. To see the new icon, uninstall the app and install it again.
 
-Each tab reads the same way, top to bottom:
+## How every screen works
 
-1. **A display** with a plain question at the top and one big answer.
-2. **One big orange key.** LISTEN on MEASURE, TUNE and FIND (it turns into STOP LISTENING). PLAY on SOUND.
-3. **Up to three mode keys.**
-4. **Details** in plain words, with the technical term small beside it.
+Each screen reads the same way, top to bottom: a segmented switch that picks the question, one display with one big answer, one big key, then the details.
 
-A short hint sits under each display and disappears after you have used that tab three times. The first time you open the app a welcome sheet explains the four tabs in one line each.
+- **LISTEN** has three questions: HOW LOUD, WHAT NOTE and WHERE FROM. One LISTEN key turns the one microphone on for all three, so you can switch questions without stopping. The top bar shows a single light and the word LISTENING (or PLAYING while MAKE is making sound, or OFF).
+- **MAKE** has two choices: NOISE and TONE. One PLAY key, one volume, and STOP AFTER.
+- The gear in the top bar opens Settings. A short hint sits under each display and disappears after you have used that screen three times.
 
-**LISTEN is shared.** One LISTEN key turns the one microphone on for MEASURE, TUNE and FIND. The top bar shows a single light and the word LISTENING or OFF. The gear key in the top bar opens Settings.
+## LISTEN
 
-## MEASURE: how loud is it?
+### How loud
 
-The dial shows the level from 20 to 120 dB with a damped needle, a peak tick and a coloured zone band. **Tap the dial to hold** the reading. Under the dial are AVG, MAX and MIN, with MORE for Peaks (L10), Background (L90) and Spike (dBpk), and RESET to clear the session.
+A dial from 20 to 120 dB(A) with a damped needle, a peak tick and a plain description of the level ("City traffic"). Tap the dial to hold the reading. Under it:
 
-- **LIVE:** the last minute as a trace, plus how long you could stay at this level before it risks your hearing (NIOSH, A-weighting only) and how much of the daily limit you have used.
-- **TARGET:** pick a level and a give-or-take, then see in plain words how far off you are. A STEADY light comes on after 3 seconds on target. Presets set the weighting for speaker and cinema checks. One key opens SOUND with pink noise.
-- **ANALYZE:** what you are hearing (steady or changing, rumble, hum, voices, hiss or a single tone), the strongest pitch, sound by pitch in octave bands (tap a bar to read what lives there), which of five shapes fits, a room rating (NC) and an echo test (clap once, read RT60).
+- **Last minute:** a trace, plus how long you could stay at this level before it risks your hearing (NIOSH, 85 dB(A), 3 dB exchange rate) and how much of the daily limit you have used.
+- **Details:** average, highest, lowest, peaks (L10), background (L90) and spike, the listening time and RESET. **Aim for a level** is a switch here: it shows a target band on the dial and says in words how far off you are. A key plays pink noise to set it.
+- **What's in this sound:** sound by pitch in octave bands (tap a bar to read what lives in that range), one plain sentence that describes the sound (steady, fluctuating or sharp, and rumble, hum, voices, hiss or a single tone), which of five shapes fits, and **Test this room's echo** (clap once, read RT60).
 
-## TUNE: what note is this?
+The meter is fixed at A-weighting. Response (fast or slow) and a calibration offset are in Settings.
 
-The tuner reads the raw microphone signal (echo cancellation, noise suppression and automatic gain are off).
+### What note
 
-- **NOTE:** one note at high precision (McLeod pitch method, A0 to C8). A big note name, frequency to 0.01 Hz, cents error, a needle and a strobe. STABLE lights after a second under half a cent. Tap the display to hold the last stable note. With an instrument chosen in Settings, the nearest string is shown and you can tap one to pin it.
-- **CHORD:** several notes at once, shown as chips with a chord name, a pitch-class strip and a keyboard.
-- **PARTIALS (overtones):** a graph with frequency across the bottom (Hz, from 0 to about the 10th harmonic). Each detected part of the sound is a vertical line whose height is its level, with the first labelled Fundamental and the rest named by note where they land near one (for example E5). Dashed marks show where perfect whole-number harmonics would sit, so a line off its mark means the string is slightly stretched (normal on pianos). EXAGGERATE multiplies each line's drift from its mark by 10 so it is easy to see. NUMBERS shows the full table (measured, ideal, deviation in cents, level) and the stretch value B, hidden by default.
-- **REFERENCE TONE:** plays the exact pitch of the current note (or pinned string) through the SOUND output.
+The tuner reads the raw microphone signal (echo cancellation, noise suppression and automatic gain are off). It shows the note, a needle, the exact frequency to 0.01 Hz and the cents error. STABLE lights after a second under half a cent. Tap the display to hold the last stable note. With an instrument chosen in Settings, the nearest string is shown and you can tap one to pin it.
 
-## FIND: where is it coming from?
+- **Several notes** is one switch. It estimates several notes at once (for example a C-E-G chord reads C MAJOR) and shows them as chips. Tap a chip to see its overtones.
+- **Details:** the overtones graph (frequency across the bottom, one vertical line per detected part of the sound, dashed marks where perfect whole-number harmonics would sit; EXAGGERATE multiplies each line's drift by 10, NUMBERS shows the table and the stretch value B), and **Play this note**, which plays the exact pitch of the current note through the MAKE output.
+- A4 reference, transpose and instrument are in Settings.
 
-FIND estimates a direction by having you turn with the phone. It is approximate. It works best for high or tonal sounds; echoes indoors blur it. Sound from behind is about 8 dB quieter when the phone is held against your chest, which is what makes the turn work.
+### Where from
 
-- **Setup checks** show motion, compass, stereo and camera, each with a light and a plain result. The card hides itself once the checks pass and can be reopened. The camera is only asked for when you first open CAMERA. With no motion sensor (a desktop, for example) you can drag across the plot to simulate a turn.
-- **Listen for:** ALL, LOW (under 250 Hz), MID (250 Hz to 2 kHz), HIGH (over 2 kHz, the default) or TONE (locks onto the strongest pitch, plus or minus a third of an octave). Low sounds bend around you, so direction is vague for LOW.
-- **RADAR:** hold the phone flat against your chest, screen facing you. Tap SCAN and turn slowly in a full circle. A polar plot fills in and the answer reads like "40° RIGHT" (from where you started), with a compass letter if the phone has a compass and a confidence of HIGH, MEDIUM or LOW. After a scan, the screen tells you how far to turn, and the phone buzzes once when you face the sound.
-- **CAMERA:** the rear camera with a heat band and columns drawn where the sound is strongest. A crosshair lights up when you are aligned. Without a scan it builds up as you pan.
-- **CLOSER:** hot and cold. Walk toward the sound and watch the change in dB against where you started (SET HERE resets it), a 20 second graph, and buzzes that speed up as it gets louder.
-- On a phone with two real microphones, a LEFT and RIGHT strip also appears. It is left and right only.
+An estimate of direction, made by turning with the phone. It is approximate, and works best for high or tonal sounds. The phone's body blocks sound from behind, so the loudest direction is where you were facing.
+
+- **Radar:** hold the phone flat against your chest, tap SCAN and turn slowly in a full circle. The plot is a polar instrument:
+  - Rings are relative level: 0, -6, -12 and -18 dB from the peak. A 360 degree tick ring has minor ticks every 5 degrees and major ticks every 30, with FRONT, RIGHT, BEHIND and LEFT (or N, E, S and W when the phone has a compass and the Compass directions switch is on).
+  - Samples go into 72 bins of 5 degrees, averaged in linear power. Gaps of 15 degrees or less are filled by circular interpolation. Larger gaps are shown as hatched, unscanned sectors. The result is smoothed with a circular Gaussian (sigma 7.5 degrees) and drawn as one closed curve with a light fill. An arc outside the rings shows which bearings were scanned.
+  - At least 300 degrees must be covered before there is a result. Until then the screen says "Keep turning, 210° of 360° scanned".
+  - The bearing is the power-weighted circular mean of the top lobe (bins within 3 dB of the peak), not the single loudest bin. The orange wedge is the half-width of the lobe at -3 dB. The headline is the bearing relative to where the phone points now ("33° LEFT"), with the confidence, the width (±18°) and the coverage under it. The small triangle on the outer ring is where the phone points now, so "Turn 33° left" is visible as an angle.
+  - Confidence is HIGH when the peak stands 6 dB or more above the median and the lobe is 60 degrees wide or less, MEDIUM at 3 dB or more, otherwise LOW, which says "No clear direction. The sound may be all around you or reflecting." A second lobe within 3 dB of the peak and more than 90 degrees away is flagged as "Two possible directions" and drawn too.
+  - The phone buzzes once when you face the sound. With no motion sensor (a desktop, for example) you can drag across the plot to simulate a turn.
+- **Hotter / colder:** walk toward the sound and watch the change in dB against where you started (SET START LEVEL resets it), a 20 second graph, and buzzes that speed up as it gets louder.
+- **Pitch** chooses what to listen for: LOW (under 250 Hz), MID (250 Hz to 2 kHz) or HIGH (over 2 kHz, the default and best for direction). On a phone with two real microphones, a left and right strip also appears.
+- A setup card appears only when something needs attention, such as motion permission.
 
 Feedback is by vibration only, so nothing you hear pollutes the microphone.
 
-## SOUND: make a sound
+## MAKE
 
 One mixer. The meter keeps running while you play.
 
-- **Display:** scope of the mixed output above, spectrum below. The big number is the frequency of the selected voice (tap to type one). **Tap the note badge** for a small menu: snap to the nearest note, or choose a note.
-- **Voices:** pads 1 to 4 and N (noise: white, pink or brown). MORE VOICES shows 5 to 8, and opens by itself if one of those holds a voice. Tap a pad to select it, tap an empty pad to add a voice. The light shows state: orange sounding, solid grey armed, outline muted. Tap the light or long-press a pad to mute.
-- **Voice controls:** wave keys (SINE, SQUARE, TRI, SAW) with drawn glyphs, a frequency ruler, and step keys (minus and plus one semitone, divide and multiply by 2).
-  - **Ruler:** a tuning tape under a fixed orange hairline, log scale from 20 Hz to 20 kHz. Drag to scrub: slow drags move about 1 cent per pixel, fast drags up to a semitone per 10 pixels, and a flick keeps gliding. Pinch, or tap ZOOM, to switch between WIDE and NARROW (one octave with note names). Keyboard: arrow keys are 1 Hz below 1 kHz and 10 Hz above, Shift is a semitone, PageUp and PageDown an octave, Home and End the limits.
-  - **Level fader:** double-tap the cap to reset to 50%. MUTE and CLEAR (two taps) sit beside it.
-- **Master volume** (always 30% on launch), PRESETS (six built in, up to 6 of your own) and RESET (two taps).
-- **ADAPTIVE:** under PLAY. One key opens a panel where the noise sets its own level from the microphone on the same phone. It uses noise only (tones are silent while it runs) and starts LISTEN for you, so the microphone is needed. It first runs a 3 second test that plays the noise at a known level and learns how loud the speaker sounds to the microphone. If the test fails (too quiet, too loud or no microphone) it says so and the noise stays at a fixed level. To avoid hearing itself it combines two background estimates and uses the lower one: the heard level minus the level the speaker is predicted to add, and the energy inside three narrow notches (near 1.2, 2.5 and 4.5 kHz) cut into the noise.
-  - **MATCH ROOM** keeps the noise 0 to +15 dB above the room (default +6). **HOLD LEVEL** aims for a set level of 30 to 70 dB(A), shown as estimated.
-  - **DAY** follows the room within a few seconds. **NIGHT** follows only the quiet background (the level the room stays above 90% of the time, over 2 minutes), ignores spikes such as a door or a cough, changes by about 2 dB per minute up and 1 dB per minute down, fades in over 30 seconds, uses pink noise by default (brown is offered) and dims the screen with the night theme.
-  - **Safety:** LOUDEST ALLOWED defaults to 70 dB(A) and raising it past 70 needs a second tap. Master volume is also a limit. If the room is too loud to reach the target under those limits, it shows "Can't keep up, room too loud" instead of climbing. In the fixed-level fallback the noise gain is capped.
-  - While it runs the display shows the room level, the noise level and the mode, with a 10 minute history line of both. Settings are saved.
-- **SLEEP:** under PLAY. A sheet offers 15, 30, 45, 60 or 90 minutes, a custom number of minutes, or an UNTIL clock time (a time that has passed means tomorrow), plus OFF. The master volume fades smoothly to zero over the last 60 seconds (or the last 20% of a short timer), then everything stops. The fade is scheduled on the audio clock, with a normal timer as a backup, and the time left is recalculated when the app returns to the foreground. The display shows SLEEP with the time left, plus +15 and CANCEL. Playback also shows on the phone's lock screen with play and stop controls. The last duration is remembered.
+- **Noise:** WHITE, PINK or BROWN, and one volume. **Adapt to the room** is a switch: the noise sets its own level from the microphone on the same phone. It starts LISTEN for you, so the microphone is needed. It first runs a 3 second test that plays the noise at a known level and learns how loud the speaker sounds to the microphone. If the test fails (too quiet, too loud or no microphone) it says so and the noise stays at a fixed level. To avoid hearing itself it combines two background estimates and uses the lower one: the heard level minus the level the speaker is predicted to add, and the energy inside three narrow notches (near 1.2, 2.5 and 4.5 kHz) cut into the noise.
+  - **Room level** keeps the noise 0 to +15 dB above the room (default +6). **Fixed level** aims for a set level of 30 to 70 dB(A), shown as estimated.
+  - **Day** follows the room within a few seconds. **Night** follows only the quiet background (the level the room stays above 90% of the time, over 2 minutes), ignores spikes such as a door or a cough, changes by about 2 dB per minute up and 1 dB per minute down, fades in over 30 seconds and dims the screen with the night theme. It uses pink noise by default (brown is offered).
+  - **Safety:** LOUDEST ALLOWED defaults to 70 dB(A) and raising it past 70 needs a second tap. Volume is also a limit. If the room is too loud to reach the target under those limits, it shows "Can't keep up, room too loud" instead of climbing. In the fixed-level fallback the noise gain is capped.
+- **Tone:** a big frequency (tap to type one), the note (tap it to pick a note, or snap to the nearest), a frequency ruler, octave keys (divide and multiply by 2), and four wave shapes. **Add a tone** layers up to four, shown as chips with a mute and a remove key each. PRESETS holds six built in and up to six of your own, and RESET.
+  - **Ruler:** a tuning tape under a fixed orange hairline, log scale from 20 Hz to 20 kHz. Drag to scrub: slow drags move about 1 cent per pixel, fast drags up to a semitone per 10 pixels, and a flick keeps gliding. Pinch, or tap ZOOM, to switch between wide and narrow (one octave with note names). Keyboard: arrow keys are 1 Hz below 1 kHz and 10 Hz above, Shift is a semitone, PageUp and PageDown an octave, Home and End the limits.
+- **Volume** always starts at 30%.
+- **Stop after:** OFF, 15, 30, 60 or 90 minutes, or MORE for a custom number of minutes or a clock time (a time that has passed means tomorrow). It applies to everything MAKE plays, including the tuner's reference note. The volume fades smoothly to zero over the last 60 seconds (or the last 20% of a short timer), then everything stops. The fade is scheduled on the audio clock, with a normal timer as a backup, and the time left is recalculated when the app returns to the foreground. While it runs the screen shows the time left, plus +15 and CANCEL. Playback also shows on the phone's lock screen with play and stop controls.
 
 Start quiet. High frequencies and square or saw waves can sound much louder than they read. Audio keeps playing when the app is in the background.
 
@@ -76,10 +76,14 @@ Start quiet. High frequencies and square or saw waves can sound much louder than
 
 The gear key opens one sheet.
 
-- **Microphone:** weighting (A for ears, C for bass, Z for flat), response (fast or slow), calibration offset, Export session CSV, and one accuracy note.
-- **Tuning:** A4 reference (415.0 to 466.0 Hz, with 432, 440, 442 and 443 shortcuts), transpose (C, B flat, E flat, F: names only) and instrument.
-- **Display:** night vision (a red-shifted mode for the dark) and Show welcome again.
+- **Look:** theme (Auto, Light or Dark) and night vision (a red-on-black mode for the dark), and Show welcome again.
+- **Microphone:** response (fast or slow), calibration offset, Export session CSV, and one accuracy note.
+- **Notes:** A4 reference (415.0 to 466.0 Hz, with 432, 440, 442 and 443 shortcuts), transpose (C, B flat, E flat, F: names only) and instrument.
 
 ## Calibration
 
 Phone microphones are not calibrated, so readings are estimates, typically within a few dB. Play a known level next to a real sound level meter and adjust the calibration offset in Settings until the two match. The offset is saved on the device.
+
+## For developers
+
+Everything is in `index.html` (no build step), with `sw.js`, `manifest.webmanifest`, the icons and `fonts/` (Doto, Space Grotesk and Space Mono, all OFL, copied from the Bloom app and precached by the service worker). Storage keys all start with `decibel:` and the service worker cache is `decibel-v13`, as the shared-origin rules in `CLAUDE.md` require. Test hooks: `window.__decibel` (RT60, bands, adaptive noise and sleep timer), `window.__tuner` (tuner state) and `window.__find` (run a synthetic scan through the radar analysis), plus `window.__decibelGenRms`.
