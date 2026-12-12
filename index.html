@@ -93,8 +93,8 @@ main{max-width:560px;margin:0 auto;padding:0 0 calc(65px + 8px + env(safe-area-i
 .install .x{font-size:20px}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line2);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tab{min-height:48px;justify-content:flex-start;padding:0 16px}
+.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tab{min-height:48px;justify-content:flex-start;padding:0 10px;gap:6px;letter-spacing:.08em}
 .tab .led{width:8px;height:8px}
 .tab[aria-current="page"]{background:var(--panel);border-color:var(--ink)}
 .tab[aria-current="page"] .led{background:var(--accent);border-color:var(--accent)}
@@ -293,6 +293,55 @@ input[type=range]:focus-visible{outline-offset:4px}
 .fentry{display:grid;grid-template-columns:1fr auto;gap:8px}
 .fentry input{min-height:56px;font:500 28px/1 var(--f-mono);background:var(--screen);color:var(--screen-ink);border:1px solid var(--line2);border-radius:4px;padding:0 16px;width:100%;-webkit-user-select:text;user-select:text;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;font:500 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;max-width:calc(100% - 32px)}
+/* ---- tuner ---- */
+.tscr{padding:8px}
+.tpad{cursor:pointer;margin:0 -8px;padding:0 8px;border-radius:4px}
+.tpad:focus-visible{outline-offset:-2px}
+.tmain{display:flex;align-items:center;gap:8px;min-height:112px}
+.tname{flex:1;min-width:0;display:flex;align-items:flex-start;font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--screen-ink);white-space:nowrap}
+.tname .tl{font:500 96px/104px var(--f-mono);letter-spacing:-.05em}
+.tname .ts{font:500 44px/44px var(--f-mono);margin-top:10px;margin-left:2px;color:var(--screen-accent)}
+.tname .to{font:500 26px/26px var(--f-mono);align-self:flex-end;margin-bottom:14px;margin-left:2px;color:var(--screen-dim)}
+.tright{flex:none;width:170px;display:flex;flex-direction:column;align-items:flex-end;gap:0;min-width:0}
+.talt{font:500 14px/18px var(--f-mono);color:var(--screen-dim);min-height:18px;letter-spacing:.04em}
+.tfreq{font:500 30px/36px var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--screen-ink);white-space:nowrap}
+.tfreq small{font:500 12px/16px var(--f-mono);letter-spacing:.12em;color:var(--screen-dim);margin-left:4px}
+.tcent{font:500 24px/30px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--screen-ink);white-space:nowrap}
+.tcent.in{color:var(--go)}
+.tsd{font:500 12px/18px var(--f-mono);letter-spacing:.06em;color:var(--screen-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscr .mtop .hcap{flex:none;gap:6px}
+.tstable .led{width:6px;height:6px}
+.tstable.on{color:var(--screen-ink)}
+.tstable.on .led{background:var(--go);border-color:var(--go)}
+.tpad canvas{margin-top:4px}
+.tmsg{margin:4px 0 0;font:400 14px/20px var(--f-ui);color:var(--screen-ink);min-height:20px}
+.tstr{display:flex;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--screen-line)}
+.tstr button{flex:1;min-width:0;min-height:44px;border:1px solid var(--screen-line);border-radius:4px;background:transparent;color:var(--screen-dim);font:500 14px/1 var(--f-mono);cursor:pointer;padding:0 2px}
+.tstr button.near{border-color:var(--screen-accent);color:var(--screen-ink)}
+.tstr button[aria-pressed="true"]{background:var(--screen-ink);color:var(--screen);border-color:var(--screen-ink)}
+.tkeys{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.tkeys2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc-name{font:500 36px/44px var(--f-mono);letter-spacing:-.02em;color:var(--screen-ink);min-height:44px;margin-top:4px;text-transform:uppercase;overflow-wrap:anywhere}
+.nchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;min-height:84px}
+.nchip{position:relative;min-height:84px;border:1px solid var(--screen-line);border-radius:4px;background:transparent;color:var(--screen-ink);padding:6px 8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:opacity 120ms}
+.nchip[aria-pressed="true"]{border-color:var(--screen-accent)}
+.nchip.fade{opacity:.45}
+.nchip .cn{font:500 24px/28px var(--f-mono);letter-spacing:-.02em;white-space:nowrap}
+.nchip .cn b{font-weight:500;color:var(--screen-dim);font-size:14px;margin-left:2px}
+.nchip .cc{font:500 11px/16px var(--f-mono);letter-spacing:.04em;color:var(--screen-dim);white-space:nowrap}
+.nchip .cb{position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--screen-line)}
+.nchip .cb i{display:block;height:100%;background:var(--screen-accent)}
+.tp-tab{width:100%;border-collapse:collapse;margin-top:8px;font:500 12px/16px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--screen-ink)}
+.tp-tab th{font:500 10px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--screen-dim);text-align:right;padding:4px 2px;border-bottom:1px solid var(--screen-line);font-weight:500}
+.tp-tab th:first-child,.tp-tab td:first-child{text-align:left}
+.tp-tab td{text-align:right;padding:4px 2px;border-bottom:1px solid var(--screen-line)}
+.tp-tab td.dim{color:var(--screen-dim)}
+.tp-b{font:500 14px/20px var(--f-mono);color:var(--screen-accent);margin-top:8px;letter-spacing:.02em}
+.tsetnote{color:var(--muted)}
+.igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.igrid .key{font-size:10px;letter-spacing:.06em;padding:0 2px}
+.chips4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tnote{padding:0 2px}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -427,6 +476,63 @@ input[type=range]:focus-visible{outline-offset:4px}
     </div>
   </div>
 
+  <div class="view" id="view-tuner" hidden>
+    <div class="kbar k2" id="tmode" role="group" aria-label="Tuner mode">
+      <button type="button" class="key" data-v="note" aria-pressed="true">Note</button>
+      <button type="button" class="key" data-v="chord" aria-pressed="false">Chord</button>
+    </div>
+
+    <section class="screen tscr" id="tn-screen" aria-label="Note tuner display">
+      <div class="mtop"><span class="lab" id="tn-ref">A4 = 440.0 Hz</span><span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
+      <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
+        <div class="tmain">
+          <div class="tname" id="tn-name" aria-live="polite" aria-atomic="true"><span class="sr" id="tn-sr">No note</span><span class="tl" id="tn-l" aria-hidden="true">--</span><span class="ts" id="tn-s" aria-hidden="true"></span><span class="to" id="tn-o" aria-hidden="true"></span></div>
+          <div class="tright">
+            <div class="talt" id="tn-alt"></div>
+            <div class="tfreq"><span id="tn-f">--</span><small>Hz</small></div>
+            <div class="tcent" id="tn-c">-- c</div>
+            <div class="tsd" id="tn-sd">&plusmn; -- c</div>
+          </div>
+        </div>
+        <canvas id="tn-needle" aria-hidden="true"></canvas>
+        <canvas id="tn-strobe" aria-hidden="true"></canvas>
+      </div>
+      <p class="tmsg" id="tn-msg">Tap Start, then play a note.</p>
+      <div class="tstr" id="tn-strings" role="group" aria-label="String targets" hidden></div>
+    </section>
+
+    <section class="screen vscr" id="tc-screen" aria-label="Chord display" hidden>
+      <div class="mtop"><span class="lab" id="tc-ref">A4 = 440.0 Hz</span><span class="lab" id="tc-st">Idle</span></div>
+      <div class="tc-name" id="tc-name" role="status" aria-live="polite">--</div>
+      <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for the partials view."></div>
+      <div class="mtop" style="margin-top:8px"><span class="lab">Chroma</span></div>
+      <canvas id="tc-chroma" role="img" aria-label="Energy in each of the twelve pitch classes"></canvas>
+      <div class="mtop" style="margin-top:8px"><span class="lab">Keys C1 to C8</span></div>
+      <canvas id="tc-keys" role="img" aria-label="Keyboard with the detected notes lit"></canvas>
+    </section>
+
+    <div class="tkeys">
+      <button id="tn-go" class="key go big" type="button">Start</button>
+      <button id="tn-set" class="key big" type="button" aria-haspopup="dialog">Setup</button>
+    </div>
+    <div class="tkeys2">
+      <button id="tn-part" class="key" type="button" aria-pressed="false" aria-controls="tp-screen">Partials</button>
+      <button id="tn-refbtn" class="key" type="button" aria-pressed="false">Play reference</button>
+    </div>
+    <p id="tn-err" class="err" role="alert" hidden></p>
+    <p class="note" id="tc-note" hidden>Chord mode estimates several notes at once. Clean, sustained notes work best; fast passages, drums and voices can confuse it.</p>
+
+    <section class="screen vscr" id="tp-screen" aria-label="Partials" hidden>
+      <div class="mtop"><span class="lab" id="tp-title">Partials</span><span class="lab" id="tp-sub"></span></div>
+      <canvas id="tp-chart" role="img" aria-label="Level of partials 1 to 8"></canvas>
+      <table class="tp-tab" id="tp-tab"><caption class="sr">Partials 1 to 8: measured frequency, ideal harmonic frequency, deviation and level</caption>
+        <thead><tr><th scope="col">N</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Dev c</th><th scope="col">Level dB</th></tr></thead>
+        <tbody id="tp-body"></tbody></table>
+      <div class="tp-b" id="tp-b" aria-live="polite">--</div>
+      <p class="shmsg">Real strings vibrate at several frequencies at once. Partials above the first are overtones; on pianos they run slightly sharp, which is why pianos are stretch tuned.</p>
+    </section>
+  </div>
+
   <div class="view" id="view-gen" hidden>
     <section class="screen gdisp" aria-label="Generator display">
       <canvas id="gdisp" role="img" aria-label="Oscilloscope and spectrum of the mixed output"></canvas>
@@ -530,11 +636,26 @@ input[type=range]:focus-visible{outline-offset:4px}
   </div>
 </div>
 
+<div class="scrim" id="tsheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tst">
+    <div class="sh"><div class="lab" id="tst">Tuner setup</div><button type="button" class="key" id="tsx" aria-label="Close tuner setup">&times;</button></div>
+    <div class="grp"><div class="rlab"><span class="lab" id="a4l">A4 reference</span><output class="kv" id="a4v"></output></div>
+      <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
+      <div class="chips4" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" class="key" data-v="432" aria-pressed="false">432</button><button type="button" class="key" data-v="440" aria-pressed="true">440</button><button type="button" class="key" data-v="442" aria-pressed="false">442</button><button type="button" class="key" data-v="443" aria-pressed="false">443</button></div></div>
+    <div class="grp"><span class="lab" id="trl">Transpose</span>
+      <div class="rowk" id="trseg" role="group" aria-labelledby="trl"><button type="button" class="key" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" class="key" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" class="key" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" class="key" data-v="F" aria-pressed="false">F</button></div></div>
+    <div class="grp"><span class="lab" id="inl">Instrument</span>
+      <div class="igrid" id="inseg" role="group" aria-labelledby="inl"><button type="button" class="key" data-v="chromatic" aria-pressed="true">Chromatic</button><button type="button" class="key" data-v="guitar" aria-pressed="false">Guitar</button><button type="button" class="key" data-v="bass" aria-pressed="false">Bass</button><button type="button" class="key" data-v="ukulele" aria-pressed="false">Ukulele</button><button type="button" class="key" data-v="violin" aria-pressed="false">Violin</button><button type="button" class="key" data-v="viola" aria-pressed="false">Viola</button><button type="button" class="key" data-v="cello" aria-pressed="false">Cello</button></div></div>
+    <p class="note">Precision depends on a steady, clean note. A phone's clock is accurate to about 0.1 cent; room noise and vibrato usually matter more.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabs">
     <button type="button" class="key tab" data-tab="meter" aria-current="page"><i class="led"></i><span>Meter</span></button>
+    <button type="button" class="key tab" data-tab="tuner"><i class="led"></i><span>Tuner</span></button>
     <button type="button" class="key tab" data-tab="gen"><i class="led"></i><span>Generator</span></button>
   </div>
 </nav>
@@ -567,7 +688,31 @@ input[type=range]:focus-visible{outline-offset:4px}
   const REFS = [[30,'Whisper'],[40,'Quiet library'],[50,'Quiet office'],[60,'Conversation'],[70,'Busy restaurant'],[80,'City traffic'],[85,'Hearing risk with long exposure'],[95,'Motorcycle'],[105,'Concert'],[115,'Very loud, limit exposure']];
   const describe = db => { let t = 'Near silence'; for (const [lv, s] of REFS) if (db >= lv - 5) t = s; return t; };
 
-  let ctx, stream, src, analyser, anZ, chain = [], buf, fbuf, raf, wakeLock;
+  // One microphone stream and one AudioContext, shared by the meter and the tuner (echo cancellation, noise suppression and AGC off).
+  const MIC = { ctx: null, stream: null, src: null, users: new Set(), pending: null, wake: null };
+  async function micAcquire(who) {
+    if (!MIC.ctx) {
+      if (!MIC.pending) MIC.pending = (async () => {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        const c = new (window.AudioContext || window.webkitAudioContext)();
+        MIC.stream = st; MIC.ctx = c; MIC.src = c.createMediaStreamSource(st);
+        try { if (c.state === 'suspended') c.resume(); } catch {}
+      })();
+      try { await MIC.pending; } finally { MIC.pending = null; }
+    }
+    MIC.users.add(who);
+    if (!MIC.wake) { try { MIC.wake = await navigator.wakeLock?.request('screen'); } catch {} }
+    return MIC;
+  }
+  function micRelease(who) {
+    MIC.users.delete(who);
+    if (MIC.users.size || !MIC.ctx) return;
+    MIC.stream.getTracks().forEach(t => t.stop());
+    try { MIC.ctx.close(); } catch {}
+    MIC.ctx = null; MIC.src = null; MIC.stream = null;
+    try { MIC.wake?.release?.(); } catch {} MIC.wake = null;
+  }
+  let ctx, stream, src, analyser, anZ, chain = [], buf, fbuf, raf, meterHead = null;
   let level = null, fastLv = null, sumEnergy = 0, count = 0, min = Infinity, max = -Infinity, t0 = 0, elapsed = 0, peakAbs = 0;
   const HB = 1400;
   let hist = new Uint32Array(HB + 1), histN = 0;
@@ -580,7 +725,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   const unitText = () => 'dB(' + weighting + ')';
   const modeText = () => ({ A: 'A-weighted', C: 'C-weighted', Z: 'Z-weighted (flat)' }[weighting]) + ' · ' + response;
   function buildChain() {
-    chain.forEach(n => n.disconnect()); src.disconnect(); chain = [];
+    chain.forEach(n => n.disconnect()); if (meterHead) { try { src.disconnect(meterHead); } catch {} } chain = [];
     const f = (type, freq) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = 0.7071; return b; };
     if (weighting === 'A') {
       // Biquad approximation of IEC 61672 A-weighting
@@ -591,6 +736,7 @@ input[type=range]:focus-visible{outline-offset:4px}
       chain = [f('highpass',20.6), f('highpass',20.6), f('lowpass',12194), f('lowpass',12194)];
     }
     let node = src; for (const n of chain) { node.connect(n); node = n; } node.connect(analyser);
+    meterHead = chain.length ? chain[0] : analyser;
     src.connect(anZ);                 // flat tap for the spectrum
     if (E.node) src.connect(E.node);  // raw tap for the echo test
     $('unit').textContent = unitText();
@@ -598,14 +744,12 @@ input[type=range]:focus-visible{outline-offset:4px}
 
   async function start() {
     $('err').hidden = true;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    } catch (e) {
+    try { await micAcquire('meter'); }
+    catch (e) {
       $('err').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap Start again.';
       $('err').hidden = false; return;
     }
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    src = ctx.createMediaStreamSource(stream);
+    ctx = MIC.ctx; stream = MIC.stream; src = MIC.src;
     analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
     buf = new Float32Array(analyser.fftSize);
     anZ = ctx.createAnalyser(); anZ.fftSize = 8192; anZ.smoothingTimeConstant = 0;
@@ -614,7 +758,6 @@ input[type=range]:focus-visible{outline-offset:4px}
     buildChain();
     if (!count) wall0 = Date.now();
     t0 = performance.now() - elapsed * 1000;
-    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
     $('go').textContent = 'Stop'; $('go').setAttribute('aria-pressed', 'true');
     syncStatus();
     let last = performance.now(); const settle = last + 500;
@@ -642,9 +785,10 @@ input[type=range]:focus-visible{outline-offset:4px}
   function stop() {
     cancelAnimationFrame(raf);
     echoCancel();
-    stream?.getTracks().forEach(t => t.stop());
-    ctx?.close(); ctx = null; level = null; fastLv = null;
-    wakeLock?.release?.(); wakeLock = null;
+    try { if (src && meterHead) src.disconnect(meterHead); if (src && anZ) src.disconnect(anZ); } catch {}
+    chain.forEach(n => { try { n.disconnect(); } catch {} }); chain = []; meterHead = null;
+    ctx = null; src = null; stream = null; level = null; fastLv = null;
+    micRelease('meter');
     $('go').textContent = 'Start'; $('go').removeAttribute('aria-pressed');
     syncStatus(); tgtIdle();
     updateChip(null);
@@ -691,9 +835,9 @@ input[type=range]:focus-visible{outline-offset:4px}
   const pct = p => { if (!histN) return null; const need = p * histN; let c = 0; for (let i = 0; i <= HB; i++) { c += hist[i]; if (c >= need) return i / 10; } return HB / 10; };
 
   function syncStatus() {
-    const st = $('status');
-    $('statl').textContent = held ? 'HOLD' : ctx ? 'LIVE' : 'PAUSED';
-    st.classList.toggle('on', !!ctx && !held); st.classList.toggle('hold', held);
+    const st = $('status'), tt = tab === 'tuner', live = tt ? tn.on : !!ctx, hd = tt ? tn.hold : held;
+    $('statl').textContent = hd ? 'HOLD' : live ? 'LIVE' : 'PAUSED';
+    st.classList.toggle('on', live && !hd); st.classList.toggle('hold', hd);
   }
 
   // ---- dial ----
@@ -888,7 +1032,7 @@ input[type=range]:focus-visible{outline-offset:4px}
 
   // Night-vision mode
   const metas = [...document.querySelectorAll('meta[name="theme-color"]')], metaOrig = metas.map(m => m.content);
-  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); };
+  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); };
   function setNight(on, persist) {
     document.documentElement.classList.toggle('night', on);
     $('nightbtn').setAttribute('aria-pressed', on);
@@ -902,13 +1046,13 @@ input[type=range]:focus-visible{outline-offset:4px}
   $('go').onclick = () => ctx ? stop() : start();
   $('reset').onclick = reset;
   document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState === 'visible' && ctx && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {} }
-    if (document.visibilityState === 'hidden') wakeLock = null;
+    if (document.visibilityState === 'visible' && MIC.ctx && !MIC.wake) { try { MIC.wake = await navigator.wakeLock?.request('screen'); } catch {} }
+    if (document.visibilityState === 'hidden') MIC.wake = null;
   });
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); });
 
   // ===================== Sheets =====================
-  const SHEETS = ['pick', 'fsheet', 'psheet', 'setsheet'];
+  const SHEETS = ['pick', 'fsheet', 'psheet', 'setsheet', 'tsheet'];
   let sheetOpener = null;
   const openSheet = (id, opener, focusEl) => {
     $(id).hidden = false; sheetOpener = opener || null;
@@ -922,12 +1066,12 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (refocus && o && o.isConnected) o.focus();
   }
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
-  ['pickx', 'fshx', 'psx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
+  ['pickx', 'fshx', 'psx', 'setx', 'tsx'].forEach(id => $(id).onclick = () => closeSheets());
   document.addEventListener('keydown', e => {
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }
     else if (e.key === 'Tab') {
-      const f = [...$(open).querySelectorAll('button:not(:disabled),input')], i = f.indexOf(document.activeElement);
+      const f = [...$(open).querySelectorAll('button:not(:disabled),input,[tabindex="0"]')], i = f.indexOf(document.activeElement);
       if (!f.length) return;
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -936,7 +1080,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   $('setbtn').onclick = e => openSheet('setsheet', e.currentTarget);
 
   // ===================== Tabs =====================
-  let tab = load('tab', 'meter') === 'gen' ? 'gen' : 'meter';
+  let tab = (t0 => t0 === 'gen' || t0 === 'tuner' ? t0 : 'meter')(load('tab', 'meter'));
   function topbarSync() {
     const show = tab === 'gen' && !!ctx;
     $('chip').hidden = !show; $('status').hidden = show;
@@ -949,10 +1093,10 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
   function setTab(t, persist) {
     tab = t;
-    $('view-meter').hidden = t !== 'meter'; $('view-gen').hidden = t !== 'gen';
+    $('view-meter').hidden = t !== 'meter'; $('view-tuner').hidden = t !== 'tuner'; $('view-gen').hidden = t !== 'gen';
     document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (persist) save('tab', t);
-    topbarSync(); window.scrollTo(0, 0); redraw(); kickGen();
+    topbarSync(); syncStatus(); window.scrollTo(0, 0); redraw(); kickGen(); tunerKick();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
 
@@ -1038,6 +1182,8 @@ input[type=range]:focus-visible{outline-offset:4px}
   const ampTone = L => L.mute ? 0 : L.level / 100 * 0.5;
   const ampNoise = () => G.noise.level / 100;
   const volGain = () => G.vol / 100;
+  let refTone = null; // the tuner's reference tone, played through this same output path
+  const idleMaster = () => refTone ? volGain() : 0;
 
   // Soft limiter: linear up to 0.6, then saturating toward 1. Input is pre-scaled by 0.25 so sums up to 4 stay smooth.
   function limiterCurve() {
@@ -1118,11 +1264,11 @@ input[type=range]:focus-visible{outline-offset:4px}
   function stopAll() {
     seq++; playing = false; syncPlayKey();
     if (!A) return;
-    rampMaster(0);
+    rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
     if (nvoice) { retire(nvoice); nvoice = null; }
     clearTimeout(suspendT);
-    suspendT = setTimeout(() => { if (!playing && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
+    suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
   }
   $('gplay').onclick = () => playing ? stopAll() : play();
   // Used by the meter's Target view: noise voice only, pink at 50%, at the current master volume.
@@ -1154,7 +1300,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   // ---- master ----
   const dbfs = p => p <= 0 ? '-inf' : (20 * Math.log10(p / 100)).toFixed(1);
   function syncVol() { $('gvolv').textContent = G.vol + '% · ' + dbfs(G.vol) + ' dBFS'; $('gvol').value = G.vol; fillRange($('gvol')); $('dmaster').textContent = 'Master ' + G.vol + '%'; }
-  $('gvol').addEventListener('input', e => { G.vol = +e.target.value; syncVol(); if (playing) glide(A.master.gain, volGain()); saveGen(); });
+  $('gvol').addEventListener('input', e => { G.vol = +e.target.value; syncVol(); if (playing || refTone) glide(A.master.gain, volGain()); saveGen(); });
 
   // ---- display ----
   const two = n => String(n).padStart(2, '0');
@@ -1299,10 +1445,11 @@ input[type=range]:focus-visible{outline-offset:4px}
           }
         }
       } else { // linear: 0.5 minor, 1 mid, 5 major, labelled every 10
-        for (let k = Math.ceil((uc - sp / 2) * 2); k <= Math.floor((uc + sp / 2) * 2); k++) {
-          const v = k / 2; if (v < o.min - 1e-9 || v > o.max + 1e-9) continue;
-          const x = X(v), five = k % 10 === 0; tick(x, five ? 30 : k % 2 === 0 ? 16 : 8, five ? T.ink : T.dim);
-          if (k % 20 === 0) lab(String(v), x, false);
+        const tk = o.tick || { u: 0.5, maj: 10, mid: 2, lab: 20 }, iu = 1 / tk.u;
+        for (let k = Math.ceil((uc - sp / 2) * iu); k <= Math.floor((uc + sp / 2) * iu); k++) {
+          const v = Math.round(k * tk.u * 1000) / 1000; if (v < o.min - 1e-9 || v > o.max + 1e-9) continue;
+          const x = X(v), five = k % tk.maj === 0; tick(x, five ? 30 : k % tk.mid === 0 ? 16 : 8, five ? T.ink : T.dim);
+          if (k % tk.lab === 0) lab(String(v), x, false);
         }
       }
       const cx = Math.round(w / 2) + .5; // fixed centre hairline
@@ -1523,7 +1670,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); };
   $('grst').onclick = () => twoTap($('grst'), 'Reset', 'Tap again', () => {
     closeSheets(false);
-    if (playing) stopAll(); else if (A) rampMaster(0);
+    if (playing) stopAll(); else if (A) rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
     G.slots = slotsFrom([{ wave: 'sine', freq: 440, level: 50 }]); G.noise = mkNoise({ on: false, color: 'white' }); G.vol = 30; sel = 0;
     if (A) glide(A.nGain.gain, ampNoise());
@@ -1994,6 +2141,649 @@ input[type=range]:focus-visible{outline-offset:4px}
     setTarget(+b.dataset.t); toast(b.dataset.t + ' dB ' + b.dataset.w + (b.dataset.r ? ', ' + b.dataset.r : ''));
   });
   $('tgen').onclick = () => { genPinkOnly(); };
+
+  // ===================== Tuner =====================
+  // Settings. Concert pitch, names transposed for display only.
+  const TN_INS = ['chromatic', 'guitar', 'bass', 'ukulele', 'violin', 'viola', 'cello'];
+  const INSTR = { chromatic: null, guitar: [40, 45, 50, 55, 59, 64], bass: [28, 33, 38, 43], ukulele: [67, 60, 64, 69], violin: [55, 62, 69, 76], viola: [48, 55, 62, 69], cello: [36, 43, 50, 57] };
+  const SHIFT = { C: 0, Bb: 2, Eb: 9, F: 7 }, TRL = { C: 'C', Bb: 'B♭', Eb: 'E♭', F: 'F' };
+  let A4 = Number(load('a4', 440)); A4 = Number.isFinite(A4) ? Math.min(466, Math.max(415, Math.round(A4 * 10) / 10)) : 440;
+  let TR = load('transpose', 'C'); if (!Object.prototype.hasOwnProperty.call(SHIFT, TR)) TR = 'C';
+  let INS = load('instrument', 'chromatic'); if (!TN_INS.includes(INS)) INS = 'chromatic';
+
+  const tn = {
+    on: false, starting: false, mode: load('tunerMode', 'note') === 'chord' ? 'chord' : 'note', hold: false, frozen: null,
+    node: null, mute: null, an: null, fb: null, url: null, loaded: null, raf: 0, ring: new Float32Array(65536), wp: 0, lastRun: 0, cLast: 0, ptLast: 0,
+    lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
+    nameKey: null, nameCand: null, nameCnt: 0, nc: null, ph: 0, last: 0, away: false, level: -120,
+    tracks: new Map(), hist: [], sel: null, selEff: null, chroma: new Float64Array(12), cres: null, cDirty: true,
+    pt: null, partsOn: false, pin: -1
+  };
+  const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
+  const midiOf = f => 69 + 12 * Math.log2(f / A4);
+  function nmInfo(m) {
+    const t = m + SHIFT[TR], pc = ((t % 12) + 12) % 12, oct = Math.floor(t / 12) - 1;
+    return { pc, oct, base: NS[pc], name: NS[pc] + oct, alt: NS[pc] !== NF[pc] ? NF[pc] + oct : '' };
+  }
+  const fmtC = c => { const s = Math.abs(c).toFixed(1); return (c < 0 && s !== '0.0' ? '-' : '+') + s; };
+  const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+
+  // ---- FFT (radix 2), Hann window, scratch buffers ----
+  const FFTT = new Map(), SCR = new Map(), HANN = new Map();
+  function fftTab(n) {
+    let t = FFTT.get(n); if (t) return t;
+    const cs = new Float64Array(n >> 1), sn = new Float64Array(n >> 1), rev = new Uint32Array(n), bits = Math.round(Math.log2(n));
+    for (let i = 0; i < n >> 1; i++) { const a = -2 * Math.PI * i / n; cs[i] = Math.cos(a); sn[i] = Math.sin(a); }
+    for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+    t = { cs, sn, rev }; FFTT.set(n, t); return t;
+  }
+  function fft(re, im) {
+    const n = re.length, { cs, sn, rev } = fftTab(n);
+    for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let i = 0; i < n; i += size) {
+        for (let j = i, k = 0; j < i + half; j++, k += step) {
+          const l = j + half, tr = re[l] * cs[k] - im[l] * sn[k], ti = re[l] * sn[k] + im[l] * cs[k];
+          re[l] = re[j] - tr; im[l] = im[j] - ti; re[j] += tr; im[j] += ti;
+        }
+      }
+    }
+  }
+  const scratch = n => { let s = SCR.get(n); if (!s) { s = { re: new Float64Array(n), im: new Float64Array(n) }; SCR.set(n, s); } return s; };
+  const hann = n => { let w = HANN.get(n); if (!w) { w = new Float64Array(n); for (let i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n); HANN.set(n, w); } return w; };
+  function spectrum(x, sr, pad) {
+    const N = x.length, S = pad || N, { re, im } = scratch(S), w = hann(N);
+    re.fill(0); im.fill(0);
+    for (let i = 0; i < N; i++) re[i] = x[i] * w[i];
+    fft(re, im);
+    const K = S >> 1, mag = new Float64Array(K);
+    for (let k = 0; k < K; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+    return { mag, binHz: sr / S };
+  }
+
+  // ---- McLeod pitch method: NSDF by FFT autocorrelation ----
+  function mpm(x, sr) {
+    const N = x.length, S = N * 2, { re, im } = scratch(S);
+    re.fill(0); im.fill(0); for (let i = 0; i < N; i++) re[i] = x[i];
+    fft(re, im);
+    for (let i = 0; i < S; i++) { re[i] = re[i] * re[i] + im[i] * im[i]; im[i] = 0; }
+    fft(re, im); // power spectrum is real and even, so a forward transform gives the autocorrelation (times S)
+    const tauMax = Math.min(N - 2, Math.floor(sr / 27.5) + 2), cs = new Float64Array(N + 1);
+    for (let i = 0; i < N; i++) cs[i + 1] = cs[i] + x[i] * x[i];
+    const nsdf = new Float64Array(tauMax + 1);
+    for (let t = 0; t <= tauMax; t++) { const m = cs[N - t] + cs[N] - cs[t]; nsdf[t] = m > 1e-12 ? 2 * (re[t] / S) / m : 0; }
+    let pos = 0;
+    while (pos < tauMax - 1 && nsdf[pos] > 0) pos++;
+    while (pos < tauMax - 1 && nsdf[pos] <= 0) pos++;
+    if (pos < 1) pos = 1;
+    const maxima = []; let cur = 0;
+    while (pos < tauMax - 1) {
+      if (nsdf[pos] > nsdf[pos - 1] && nsdf[pos] >= nsdf[pos + 1] && (cur === 0 || nsdf[pos] > nsdf[cur])) cur = pos;
+      pos++;
+      if (pos < tauMax - 1 && nsdf[pos] <= 0) { if (cur > 0) { maxima.push(cur); cur = 0; } while (pos < tauMax - 1 && nsdf[pos] <= 0) pos++; }
+    }
+    if (cur > 0) maxima.push(cur);
+    if (!maxima.length) return null;
+    let nmax = 0; for (const t of maxima) if (nsdf[t] > nmax) nmax = nsdf[t];
+    const t0 = maxima.find(t => nsdf[t] >= 0.9 * nmax); if (t0 === undefined || t0 < 2) return null;
+    const a = nsdf[t0 - 1], b = nsdf[t0], c = nsdf[t0 + 1], den = a - 2 * b + c;
+    const del = den < 0 ? clamp(0.5 * (a - c) / den, -1, 1) : 0, tau = t0 + del, clarity = b - 0.25 * (a - c) * del;
+    return { f: sr / tau, clarity };
+  }
+
+  // ---- partial peaks and the inharmonicity fit: f_n = n f0 sqrt(1 + B n^2) ----
+  const mtmp = new Float64Array(81);
+  function locMed(mag, k) {
+    let n = 0; for (let j = Math.max(1, k - 40), e = Math.min(mag.length - 1, k + 40); j <= e; j++) mtmp[n++] = mag[j];
+    return mtmp.subarray(0, n).sort()[n >> 1];
+  }
+  function lsFit(parts) {
+    if (parts.length < 3) { let sw = 0, sf = 0; parts.forEach(q => { const w = q.n; sw += w; sf += w * q.f / q.n; }); return { f0: sf / sw, B: 0 }; }
+    let Sw = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+    parts.forEach(q => { const x = q.n * q.n, w = q.n, y = (q.f / q.n) * (q.f / q.n); Sw += w; Sx += w * x; Sy += w * y; Sxx += w * x * x; Sxy += w * x * y; });
+    const den = Sw * Sxx - Sx * Sx; let a = Sy / Sw, B = 0;
+    if (den > 0) { const b = (Sw * Sxy - Sx * Sy) / den; a = (Sy - b * Sx) / Sw; B = a > 0 ? b / a : 0; }
+    if (!(B > 0)) { B = 0; a = Sy / Sw; }
+    else if (B > 0.002) {
+      B = 0.002; let num = 0, dn = 0;
+      parts.forEach(q => { const w = q.n, g = 1 + B * q.n * q.n, y = (q.f / q.n) * (q.f / q.n); num += w * y * g; dn += w * g * g; });
+      a = num / dn;
+    }
+    return { f0: Math.sqrt(a), B };
+  }
+  function peakIn(mag, binHz, lo, hi, snr) {
+    const k0 = Math.max(2, Math.floor(lo / binHz)), k1 = Math.min(mag.length - 2, Math.ceil(hi / binHz));
+    if (k1 < k0) return null;
+    let km = k0; for (let k = k0; k <= k1; k++) if (mag[k] > mag[km]) km = k;
+    if (mag[km] < mag[km - 1] || mag[km] < mag[km + 1] || mag[km] < snr * locMed(mag, km)) return null;
+    const la = Math.log(mag[km - 1] + 1e-12), lb = Math.log(mag[km] + 1e-12), lc = Math.log(mag[km + 1] + 1e-12), den = la - 2 * lb + lc;
+    const del = den < 0 ? clamp(0.5 * (la - lc) / den, -0.5, 0.5) : 0;
+    return { f: (km + del) * binHz, amp: Math.exp(lb - 0.25 * (la - lc) * del) };
+  }
+  // Track partials upward from a rough f0. With fewer than three partials the stretch B is unknown, so the search window opens up to B = 0.002.
+  function fitPartials(mag, binHz, f0g, fmax, maxN, snr) {
+    let f0 = f0g, B = 0, parts = [];
+    for (let pass = 0; pass < 2; pass++) {
+      parts = [];
+      for (let n = 1; n <= maxN; n++) {
+        let lo, hi;
+        if (pass === 0 && parts.length < 3) { const p0 = n * f0, mg = parts.length ? 25 : 50; lo = p0 * Math.pow(2, -mg / 1200); hi = p0 * Math.sqrt(1 + 0.002 * n * n) * Math.pow(2, mg / 1200); }
+        else { const p = n * f0 * Math.sqrt(1 + B * n * n), tol = (pass === 0 ? 9 + 0.5 * n : 6 + 0.3 * n) / 1200; lo = p * Math.pow(2, -tol); hi = p * Math.pow(2, tol); }
+        if (lo > fmax) break;
+        const q = peakIn(mag, binHz, lo, Math.min(hi, fmax), snr); if (!q) continue;
+        parts.push({ n, f: q.f, amp: q.amp });
+        const r = lsFit(parts); f0 = r.f0; B = r.B;
+      }
+      if (!parts.length) break;
+      for (let rep = 0; rep < 4 && parts.length >= 4; rep++) { // leave-one-out: drop the partial that the others disagree with most
+        let wi = -1, we = 0;
+        parts.forEach((q, i) => {
+          const r = lsFit(parts.filter((_, j) => j !== i)), e = Math.abs(1200 * Math.log2(q.f / (q.n * r.f0 * Math.sqrt(1 + r.B * q.n * q.n))));
+          if (e > we) { we = e; wi = i; }
+        });
+        if (we <= 8) break;
+        parts.splice(wi, 1);
+      }
+      { const r = lsFit(parts); f0 = r.f0; B = r.B; }
+    }
+    return { f0, B, parts };
+  }
+
+  // ---- chord mode: whitened spectrum, salience, iterative estimation and cancellation ----
+  const CHG = { key: '', c: [] };
+  function chordGrid(binHz, K) {
+    const key = A4 + '|' + binHz.toFixed(4) + '|' + K; if (CHG.key === key) return CHG.c;
+    const c = [];
+    for (let i = 0; i <= 68 * 3; i++) {
+      const f0 = a4f(28 + i / 3), lo = [], hi = [], w = [];
+      for (let h = 1; h <= 20; h++) { const l = Math.ceil(h * f0 * 0.97 / binHz), u = Math.floor(h * f0 * 1.03 / binHz); if (u > K) break; lo.push(l); hi.push(u); w.push((f0 + 52) / (h * f0 + 320)); }
+      if (lo.length) c.push({ f0, lo, hi, w });
+    }
+    CHG.key = key; CHG.c = c; return c;
+  }
+  function salience(R, c) {
+    let s = 0;
+    for (let j = 0; j < c.lo.length; j++) { let mx = 0; for (let k = c.lo[j], e = c.hi[j]; k <= e; k++) if (R[k] > mx) mx = R[k]; s += c.w[j] * mx; }
+    return s;
+  }
+  function cancelPartials(R, binHz, K, f0, B) {
+    for (let n = 1; n <= 20; n++) {
+      const p = n * f0 * Math.sqrt(1 + B * n * n), kc = Math.round(p / binHz); if (kc > K) break;
+      const d = n <= 4 ? 0.9 : Math.max(0.3, 0.9 - 0.08 * (n - 4)), hw = Math.max(3, Math.ceil(0.006 * p / binHz));
+      for (let k = Math.max(1, kc - hw), e = Math.min(K, kc + hw); k <= e; k++) R[k] *= 1 - d;
+    }
+  }
+  function chordAnalyze(x, sr) {
+    const { mag, binHz } = spectrum(x, sr), K = Math.min(mag.length - 3, Math.floor(Math.min(0.45 * sr, 8000) / binHz)), kHz = K * binHz;
+    const ps = new Float64Array(K + 2); for (let k = 0; k <= K; k++) ps[k + 1] = ps[k] + mag[k];
+    const xw = new Float64Array(K + 2), R = new Float64Array(K + 2);
+    for (let k = 1; k <= K; k++) { // divide by a one-third-octave moving average, then compress
+      const lo = Math.max(1, Math.min(k - 3, Math.floor(k / 1.1225))), hi = Math.min(K, Math.max(k + 3, Math.ceil(k * 1.1225)));
+      xw[k] = Math.pow(mag[k] / ((ps[hi + 1] - ps[lo]) / (hi - lo + 1) + 1e-9), 0.33);
+    }
+    const samp = []; for (let k = Math.ceil(60 / binHz); k <= K; k += 2) samp.push(xw[k]);
+    const thr = median(samp) + 0.3; // noise floor, so empty bins count as zero
+    for (let k = 1; k <= K; k++) R[k] = Math.max(0, xw[k] - thr);
+    const chroma = new Float64Array(12);
+    for (let k = Math.ceil(70 / binHz), e = Math.min(K, Math.floor(2100 / binHz)); k <= e; k++) if (R[k] > 0) { const pc = ((Math.round(midiOf(k * binHz)) % 12) + 12) % 12; chroma[pc] += R[k] * R[k]; }
+    const cand = chordGrid(binHz, K), notes = []; let s1 = 0, guard = 0;
+    while (notes.length < 6 && guard < 10) {
+      guard++;
+      let best = null, bs = 0; for (const c of cand) { const s = salience(R, c); if (s > bs) { bs = s; best = c; } }
+      if (!best) break;
+      { // octave guard: when the octave below explains almost as much, the note is really the lower one
+        let lw = null, ls = 0; for (const c of cand) if (Math.abs(1200 * Math.log2(c.f0 * 2 / best.f0)) < 20) { const q = salience(R, c); if (q > ls) { ls = q; lw = c; } }
+        if (lw && ls >= 0.9 * bs) { best = lw; bs = ls; }
+      }
+      if (guard === 1) { s1 = bs; if (bs < 1.0) break; } else if (bs < 0.35 * s1) break;
+      const fit = fitPartials(mag, binHz, best.f0, kHz, 20, 6), ok = fit.parts.length > 0;
+      cancelPartials(R, binHz, K, ok ? fit.f0 : best.f0, ok ? fit.B : 0);
+      if (!ok || (notes.length && fit.parts.length < 2)) continue;
+      const maxAmp = Math.max(...fit.parts.map(p => p.amp));
+      let rej = false;
+      for (const o of notes) { // an exact octave, twelfth or double octave of a found note needs its own strong fundamental
+        const r = fit.f0 / o.f0;
+        for (const mm of [2, 3, 4]) if (Math.abs(1200 * Math.log2(r / mm)) < 30) { const p1 = fit.parts.find(p => p.n === 1); if (!p1 || p1.amp < 0.25 * o.maxAmp) rej = true; }
+      }
+      if (rej || notes.some(o => Math.abs(1200 * Math.log2(fit.f0 / o.f0)) < 40)) continue;
+      let exp = 0; for (let n = 1; n <= 8; n++) if (n * fit.f0 <= kHz) exp++;
+      const found = fit.parts.filter(p => p.n <= 8).length;
+      notes.push({ f0: fit.f0, B: fit.B, parts: fit.parts, s: bs, maxAmp, found, conf: clamp(found / Math.max(1, exp), 0, 1) * (0.5 + 0.5 * Math.min(1, bs / s1)) });
+    }
+    // a note whose fundamental carries no more energy than the lower note's own partial at that spot is that partial, not a new note
+    const keep = notes.filter(x => !notes.some(y => {
+      if (y === x || x.f0 <= y.f0) return false;
+      const r = x.f0 / y.f0;
+      for (const mm of [2, 3, 4]) if (Math.abs(1200 * Math.log2(r / mm)) < 30) { const py = y.parts.find(p => p.n === mm), px = x.parts.find(p => p.n === 1); if (py && (!px || px.amp < 1.5 * py.amp)) return true; }
+      return false;
+    }));
+    return { notes: keep, mag, binHz, chroma, s1 };
+  }
+
+  // ---- microphone tap: an AudioWorklet hands over contiguous blocks, the ring keeps the last 65536 samples ----
+  const TWK = "class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}" +
+    "process(i){const x=i[0]&&i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1024){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(1024);this.n=0}}return true}}" +
+    "registerProcessor('dbl-tun',P)";
+  const RM = 65535;
+  function ringPush(c) { const r = tn.ring; let w = tn.wp & RM; for (let i = 0; i < c.length; i++) { r[w] = c[i]; w = (w + 1) & RM; } tn.wp += c.length; }
+  const tnAvail = () => tn.node ? tn.wp : Math.floor(MIC.ctx.currentTime * MIC.ctx.sampleRate);
+  function tnLatest(n) {
+    const out = new Float32Array(n);
+    if (tn.node) { let w = (tn.wp - n) & RM; for (let i = 0; i < n; i++) { out[i] = tn.ring[w]; w = (w + 1) & RM; } }
+    else { tn.an.getFloatTimeDomainData(tn.fb); out.set(tn.fb.subarray(tn.fb.length - n)); }
+    return out;
+  }
+  const rmsDb = x => { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i]; return 20 * Math.log10(Math.sqrt(s / x.length) + 1e-12); };
+
+  async function tunerStart() {
+    if (tn.on || tn.starting) return;
+    tn.starting = true; $('tn-err').hidden = true;
+    try { await micAcquire('tuner'); }
+    catch (e) {
+      tn.starting = false;
+      $('tn-err').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap Start again.'; $('tn-err').hidden = false; return;
+    }
+    const c = MIC.ctx;
+    try {
+      if (!tn.url) tn.url = URL.createObjectURL(new Blob([TWK], { type: 'text/javascript' }));
+      if (tn.loaded !== c) { await c.audioWorklet.addModule(tn.url); tn.loaded = c; }
+      tn.node = new AudioWorkletNode(c, 'dbl-tun', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+      tn.mute = c.createGain(); tn.mute.gain.value = 0; tn.node.connect(tn.mute); tn.mute.connect(c.destination);
+      tn.node.port.onmessage = ev => ringPush(ev.data);
+      MIC.src.connect(tn.node);
+    } catch (e) { // no worklet: read the newest 32768 samples from an analyser instead
+      tn.node = null; tn.an = c.createAnalyser(); tn.an.fftSize = 32768; tn.an.smoothingTimeConstant = 0; tn.fb = new Float32Array(32768); MIC.src.connect(tn.an);
+    }
+    tn.starting = false; tn.on = true; tn.wp = 0; tn.last = performance.now(); tn.away = false;
+    tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.lastRun = tnAvail(); tn.cLast = 0;
+    syncTunerUI(); syncStatus(); renderNote(null); renderChord();
+    tn.raf = requestAnimationFrame(tunerLoop);
+  }
+  function tunerStop() {
+    cancelAnimationFrame(tn.raf); tn.raf = 0; tn.on = false; tn.starting = false;
+    refStop();
+    try { if (MIC.src) { if (tn.node) MIC.src.disconnect(tn.node); if (tn.an) MIC.src.disconnect(tn.an); } } catch {}
+    try { if (tn.node) { tn.node.port.onmessage = null; tn.node.disconnect(); } if (tn.mute) tn.mute.disconnect(); } catch {}
+    tn.node = null; tn.mute = null; tn.an = null;
+    micRelease('tuner');
+    tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.cres = null; tn.chroma.fill(0); tn.hold = false; tn.frozen = null; tn.pt = null;
+    renderNote(null); renderChord(); renderParts(); syncTunerUI(); syncStatus(); tunerDraw(0);
+  }
+  function tnResetNote() {
+    tn.est = []; tn.sm = null; tn.sdBuf = []; tn.stableSince = 0; tn.lastF = 0; tn.lastOk = 0; tn.disp = null; tn.snapStable = null;
+    tn.nameKey = null; tn.nameCand = null; tn.nameCnt = 0; tn.nc = null;
+  }
+  function tunerKick() { if (tab === 'tuner') tunerDraw(0); }
+  function tunerLoop(now) {
+    tn.raf = requestAnimationFrame(tunerLoop);
+    if (!tn.on) return;
+    if (tab !== 'tuner' || document.hidden) { tn.away = true; return; }
+    if (tn.away) { tn.away = false; tnResetNote(); tn.hist = []; tn.tracks.clear(); tn.lastRun = tnAvail(); tn.last = now; }
+    const dt = clamp((now - tn.last) / 1000, 0.001, 0.1); tn.last = now;
+    if (tn.mode === 'note') noteStep(now); else chordStep(now);
+    partsStep(now);
+    tunerDraw(dt);
+  }
+
+  // ---- NOTE mode ----
+  function tnTarget(f) {
+    const x = midiOf(f), strs = INSTR[INS];
+    if (!strs) { const m = Math.round(x); return { m, idx: -1, cents: (x - m) * 100 }; }
+    let bi = 0, bd = Infinity;
+    if (tn.pin >= 0 && tn.pin < strs.length) bi = tn.pin; else strs.forEach((m, i) => { const d = Math.abs(x - m); if (d < bd) { bd = d; bi = i; } });
+    return { m: strs[bi], idx: bi, cents: (x - strs[bi]) * 100 };
+  }
+  function noteStep(now) {
+    const sr = MIC.ctx.sampleRate, W = tn.lastF && tn.lastF < 80 ? 8192 : 4096, av = tnAvail();
+    if (av < W || av - tn.lastRun < W / 2) return;
+    tn.lastRun = av;
+    const x = tnLatest(W), db = rmsDb(x); tn.level = db;
+    let res = null;
+    if (db > -55) { res = mpm(x, sr); if (res && (res.clarity < 0.85 || res.f < 27.5 || res.f > 4186)) res = null; }
+    if (res) noteAccept(res.f, now); else noteMiss(now);
+  }
+  function noteMiss(now) {
+    if (!tn.lastOk) { if (tn.lastF && now - tn.gone > 1500) tn.lastF = 0; return; }
+    if (now - tn.lastOk < 600) return;
+    tn.est = []; tn.sm = null; tn.sdBuf = []; tn.stableSince = 0; tn.disp = null; tn.nameCand = null; tn.nameCnt = 0; tn.gone = tn.lastOk; tn.lastOk = 0;
+    if (!tn.hold) { tn.nameKey = null; renderNote(null); }
+  }
+  function noteAccept(f, now) {
+    const lf = Math.log2(f);
+    if (tn.sm !== null && Math.abs(1200 * (lf - tn.sm)) > 50) { tn.est = []; tn.sdBuf = []; tn.sm = null; tn.stableSince = 0; } // a new note: start over at once
+    tn.est.push(lf); if (tn.est.length > 5) tn.est.shift();
+    const med = median(tn.est);
+    tn.sm = tn.sm === null ? med : tn.sm + 0.3 * (med - tn.sm);
+    tn.sdBuf.push([now, med]); while (now - tn.sdBuf[0][0] > 500) tn.sdBuf.shift();
+    let sd = NaN;
+    if (tn.sdBuf.length >= 4) { const v = tn.sdBuf.map(p => p[1]), mu = v.reduce((a, b) => a + b, 0) / v.length; sd = 1200 * Math.sqrt(v.reduce((a, b) => a + (b - mu) * (b - mu), 0) / v.length); }
+    if (sd < 0.5) { if (!tn.stableSince) tn.stableSince = now; } else tn.stableSince = 0;
+    const stable = !!tn.stableSince && now - tn.stableSince >= 1000;
+    tn.lastF = Math.pow(2, tn.sm); tn.lastOk = now;
+    const t = tnTarget(tn.lastF), d = { f: tn.lastF, m: t.m, idx: t.idx, cents: t.cents, sd, stable };
+    tn.disp = d; tn.lastD = d; if (stable) tn.snapStable = d;
+    if (!tn.hold) renderNote(d);
+  }
+  function setName(m) {
+    if (m === null) { $('tn-l').textContent = '--'; $('tn-s').textContent = ''; $('tn-o').textContent = ''; $('tn-alt').textContent = ''; $('tn-sr').textContent = 'No note'; return; }
+    const i = nmInfo(m);
+    $('tn-l').textContent = i.base[0]; $('tn-s').textContent = i.base.slice(1); $('tn-o').textContent = i.oct; $('tn-alt').textContent = i.alt;
+    $('tn-sr').textContent = i.base[0] + (i.base.length > 1 ? ' sharp ' : ' ') + i.oct;
+  }
+  function renderNote(d, force) {
+    const strs = $('tn-strings');
+    if (!d) {
+      setName(null); $('tn-f').textContent = '--'; $('tn-c').textContent = '-- c'; $('tn-c').className = 'tcent'; $('tn-sd').textContent = '± -- c';
+      $('tn-msg').textContent = tn.on ? 'Listening. Play a note.' : 'Tap Start, then play a note.';
+      $('tn-stable').classList.remove('on'); $('tn-pad').setAttribute('aria-label', 'Tuner reading, no note. Press to hold');
+      strs.querySelectorAll('button').forEach(b => b.classList.remove('near'));
+      return;
+    }
+    const key = String(d.m);
+    if (force || key === tn.nameKey) { if (force) { setName(d.m); tn.nameKey = key; } }
+    else {
+      if (key === tn.nameCand) tn.nameCnt++; else { tn.nameCand = key; tn.nameCnt = 1; }
+      if (tn.nameCnt >= 3 || tn.nameKey === null && tn.nameCnt >= 2) { setName(d.m); tn.nameKey = key; }
+    }
+    $('tn-f').textContent = d.f.toFixed(2);
+    const inTune = Math.abs(d.cents) <= 2;
+    $('tn-c').textContent = fmtC(d.cents) + ' c'; $('tn-c').className = 'tcent' + (inTune ? ' in' : '');
+    $('tn-sd').textContent = '± ' + (Number.isFinite(d.sd) ? d.sd.toFixed(1) : '--') + ' c';
+    $('tn-stable').classList.toggle('on', !!d.stable);
+    $('tn-msg').textContent = inTune ? 'In tune' : d.cents < 0 ? 'Flat. Tune up.' : 'Sharp. Tune down.';
+    strs.querySelectorAll('button').forEach((b, i) => b.classList.toggle('near', i === d.idx));
+    const i = nmInfo(d.m);
+    $('tn-pad').setAttribute('aria-label', 'Tuner reading, ' + i.name + ', ' + d.f.toFixed(2) + ' hertz, ' + fmtC(d.cents) + ' cents' + (tn.hold ? '. Held. Press to resume' : '. Press to hold'));
+  }
+  function refreshNote() { // after a settings change, show the same pitch against the new names or reference
+    if (tn.mode === 'note' && tn.lastF) { const t = tnTarget(tn.lastF); if (tn.disp) { tn.disp = Object.assign({}, tn.disp, { m: t.m, idx: t.idx, cents: t.cents }); if (!tn.hold) renderNote(tn.disp, true); } }
+    else if (tn.mode === 'note' && !tn.disp) renderNote(null);
+    renderChord(); if (tn.partsOn) { tn.ptLast = 0; } tunerDraw(0);
+  }
+  function tnToggleHold() {
+    if (!tn.on || tn.mode !== 'note') return;
+    if (!tn.hold) { const s = tn.snapStable || tn.disp; if (!s) return; tn.hold = true; tn.frozen = s; renderNote(s, true); }
+    else { tn.hold = false; tn.frozen = null; if (tn.disp) renderNote(tn.disp, true); }
+    syncTunerUI(); syncStatus();
+  }
+  $('tn-pad').addEventListener('click', tnToggleHold);
+  $('tn-pad').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tnToggleHold(); } });
+
+  // strings
+  function buildStrings() {
+    const strs = INSTR[INS], el = $('tn-strings'); el.hidden = !strs;
+    el.innerHTML = strs ? strs.map((m, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (tn.pin === i) + '" aria-label="String ' + (i + 1) + ', ' + nmInfo(m).name + '. Tap to pin as the target">' + nmInfo(m).name + '</button>').join('') : '';
+  }
+  $('tn-strings').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+    tn.pin = tn.pin === i ? -1 : i; buildStrings(); refreshNote(); refUpdate();
+  });
+
+  // ---- CHORD mode ----
+  function shownNotes() { return [...tn.tracks.values()].filter(t => t.shown).sort((a, b) => a.d.lf - b.d.lf); }
+  function chordStep(now) {
+    if (now - tn.cLast < 250 || tnAvail() < 16384) return;
+    tn.cLast = now;
+    const sr = MIC.ctx.sampleRate, x = tnLatest(16384), db = rmsDb(x); tn.level = db;
+    const res = db > -55 ? chordAnalyze(x, sr) : null; tn.cres = res;
+    const det = new Map();
+    if (res) res.notes.forEach(n => { const key = Math.round(midiOf(n.f0)), p = det.get(key); if (!p || n.s > p.s) det.set(key, n); });
+    tn.hist.push(new Set(det.keys())); if (tn.hist.length > 3) tn.hist.shift();
+    for (const [key, n] of det) {
+      let t = tn.tracks.get(key); if (!t) { t = { key, shown: false, miss: 0, d: null }; tn.tracks.set(key, t); }
+      t.miss = 0; const lf = Math.log2(n.f0);
+      t.d = Object.assign({}, n, { lf: t.d ? t.d.lf + 0.5 * (lf - t.d.lf) : lf });
+    }
+    for (const [key, t] of tn.tracks) {
+      if (!det.has(key)) t.miss++;
+      const app = tn.hist.filter(h => h.has(key)).length;
+      if (!t.shown && app >= 2) t.shown = true;
+      if (t.shown ? t.miss >= 2 : app === 0) tn.tracks.delete(key);
+    }
+    const scale = res ? res.chroma : null;
+    for (let i = 0; i < 12; i++) tn.chroma[i] += ((scale ? Math.sqrt(scale[i]) : 0) - tn.chroma[i]) * 0.5;
+    tn.cDirty = true; renderChord(); tn.ptLast = 0;
+  }
+  function renderChord() {
+    const list = shownNotes(), el = $('tc-chips');
+    tn.selEff = list.some(t => t.key === tn.sel) ? tn.sel : list[0] ? list[0].key : null;
+    const have = new Map([...el.children].map(b => [b.dataset.k, b]));
+    list.forEach((t, i) => {
+      const k = String(t.key); let b = have.get(k);
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'nchip'; b.dataset.k = k; b.innerHTML = '<span class="cn"></span><span class="cc c1"></span><span class="cc c2"></span><span class="cb"><i></i></span>'; }
+      have.delete(k);
+      const f = Math.pow(2, t.d.lf), x = midiOf(f), m = Math.round(x), cents = (x - m) * 100, info = nmInfo(m);
+      b.children[0].innerHTML = info.base + '<b>' + info.oct + '</b>'; b.children[1].textContent = fmtC(cents) + ' c'; b.children[2].textContent = f.toFixed(1) + ' Hz';
+      b.children[3].firstChild.style.width = Math.round(t.d.conf * 100) + '%';
+      b.setAttribute('aria-pressed', String(t.key === tn.selEff)); b.classList.toggle('fade', t.miss > 0);
+      b.setAttribute('aria-label', info.name + ', ' + fmtC(cents) + ' cents, ' + f.toFixed(1) + ' hertz, confidence ' + Math.round(t.d.conf * 100) + ' percent. Show its partials');
+      if (el.children[i] !== b) el.insertBefore(b, el.children[i] || null);
+    });
+    have.forEach(b => b.remove());
+    const nl = list.map(t => { const m = Math.round(midiOf(Math.pow(2, t.d.lf))), i = nmInfo(m); return { pc: i.pc, m, name: i.base }; });
+    let nm = '--';
+    if (nl.length === 1) nm = nmInfo(nl[0].m).name;
+    else if (nl.length > 1) nm = chordName(nl).toUpperCase() || nl.map(n => n.name).join(' ');
+    if ($('tc-name').textContent !== nm) $('tc-name').textContent = nm;
+    $('tc-st').textContent = !tn.on ? 'Idle' : list.length ? list.length + (list.length === 1 ? ' note' : ' notes') : 'Listening';
+  }
+  $('tc-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tn.sel = +b.dataset.k; renderChord(); tn.ptLast = 0; if (tn.partsOn) partsStep(performance.now() + 1); });
+
+  // ---- PARTIALS ----
+  function partsStep(now) {
+    if (!tn.partsOn || now - tn.ptLast < 250) return;
+    tn.ptLast = now;
+    if (tn.mode === 'note') {
+      if (tn.hold) return;
+      const d = tn.disp;
+      if (!d || tnAvail() < 16384) { tn.pt = null; renderParts(); return; }
+      const sr = MIC.ctx.sampleRate, sp = spectrum(tnLatest(16384), sr, 32768), fit = fitPartials(sp.mag, sp.binHz, d.f, Math.min(0.45 * sr, 12000), 16, 6);
+      tn.pt = fit.parts.length ? Object.assign(fit, { m: d.m }) : null;
+    } else {
+      const t = tn.tracks.get(tn.selEff);
+      tn.pt = t && t.shown ? { f0: t.d.f0, B: t.d.B, parts: t.d.parts, m: Math.round(midiOf(t.d.f0)) } : null;
+    }
+    renderParts();
+  }
+  function renderParts() {
+    if (!tn.partsOn) return;
+    const pt = tn.pt, body = $('tp-body'); let h = '';
+    const row = (n, a, b, c, d) => '<tr><td>' + n + '</td><td' + (a === '--' ? ' class="dim"' : '') + '>' + a + '</td><td>' + b + '</td><td' + (c === '--' ? ' class="dim"' : '') + '>' + c + '</td><td' + (d === '--' ? ' class="dim"' : '') + '>' + d + '</td></tr>';
+    if (!pt) {
+      for (let n = 1; n <= 8; n++) h += row(n, '--', '--', '--', '--');
+      body.innerHTML = h; $('tp-title').textContent = 'Partials'; $('tp-sub').textContent = '';
+      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its partials.') : 'Tap Start, then play a note.';
+      tn.ptv = null; drawParts(); return;
+    }
+    const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= 8), mx = Math.max(1e-12, ...sh.map(p => p.amp)), vals = [];
+    for (let n = 1; n <= 8; n++) {
+      const p = sh.find(q => q.n === n), ideal = n * f0;
+      if (!p) { h += row(n, '--', ideal.toFixed(1), '--', '--'); vals.push(null); continue; }
+      const dev = 1200 * Math.log2(p.f / ideal), lv = 20 * Math.log10(p.amp / mx);
+      h += row(n, p.f.toFixed(1), ideal.toFixed(1), fmtC(dev), lv.toFixed(1)); vals.push(lv);
+    }
+    body.innerHTML = h; tn.ptv = vals;
+    $('tp-title').textContent = 'Partials · ' + nmInfo(pt.m).name; $('tp-sub').textContent = f0.toFixed(2) + ' Hz';
+    $('tp-b').textContent = pt.parts.length < 3 ? 'B needs 3 or more clear partials' : pt.B < 0.00005 ? 'Harmonic' : 'B ' + pt.B.toFixed(5) + ', ' + (pt.B < 0.0002 ? 'slightly stretched' : 'stretched, piano-like');
+    drawParts();
+  }
+  function drawParts() {
+    if (!tn.partsOn || tab !== 'tuner') return;
+    const c = $('tp-chart'), w = c.clientWidth; if (!w) return;
+    const H = 84, g = fitCanvas(c, w, H), base = H - 18, top = 6, slot = w / 8, v = tn.ptv || [];
+    g.font = '400 10px ' + T.mono; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.lineWidth = 1;
+    g.strokeStyle = T.line; for (const lv of [0, -20, -40, -60]) { const y = Math.round(top + (base - top) * (-lv / 60)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let i = 0; i < 8; i++) {
+      const x = i * slot, bw = slot * 0.5;
+      g.fillStyle = T.dim; g.fillText(String(i + 1), x + slot / 2, H - 4);
+      if (v[i] === null || v[i] === undefined) { g.fillStyle = T.line; g.fillRect(x + (slot - bw) / 2, base - 2, bw, 2); continue; }
+      const hh = (base - top) * (clamp(v[i], -60, 0) + 60) / 60;
+      g.fillStyle = i === 0 ? T.accent : T.ink; g.fillRect(x + (slot - bw) / 2, base - hh, bw, Math.max(2, hh));
+    }
+  }
+
+  // ---- drawing ----
+  function tunerDraw(dt) {
+    if (tab !== 'tuner') return;
+    if (tn.mode === 'note') { drawNeedle(dt); drawStrobe(dt); }
+    else if (tn.cDirty || !dt) { drawChroma(); drawKeys(); tn.cDirty = false; }
+    if (!dt) drawParts();
+  }
+  function drawNeedle(dt) {
+    const c = $('tn-needle'), w = c.clientWidth; if (!w) return;
+    const H = 64, g = fitCanvas(c, w, H), d = tn.hold ? tn.frozen : tn.disp, pad = 14, X = v => pad + (v + 50) / 100 * (w - 2 * pad);
+    const tgt = d ? clamp(d.cents, -50, 50) : null;
+    if (tgt === null) tn.nc = null; else if (tn.nc === null || reduced.matches) tn.nc = tgt; else if (dt) tn.nc += (tgt - tn.nc) * (1 - Math.exp(-dt / 0.07));
+    g.fillStyle = T.go; g.globalAlpha = 0.2; g.fillRect(X(-2), 6, X(2) - X(-2), 28); g.globalAlpha = 0.7;
+    g.strokeStyle = T.go; g.lineWidth = 1; for (const v of [-2, 2]) { const x = Math.round(X(v)) + .5; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 34); g.stroke(); }
+    g.globalAlpha = 1; g.strokeStyle = T.line; g.beginPath(); g.moveTo(pad, 34.5); g.lineTo(w - pad, 34.5); g.stroke();
+    g.font = '500 10px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    for (let v = -50; v <= 50; v++) {
+      const major = v % 10 === 0, mid = v % 5 === 0, x = Math.round(X(v)) + .5;
+      g.strokeStyle = major ? T.ink : T.dim; g.globalAlpha = major ? 1 : mid ? 0.8 : 0.55;
+      g.beginPath(); g.moveTo(x, 35); g.lineTo(x, 35 + (major ? 12 : mid ? 8 : 4)); g.stroke();
+      if (major) { g.globalAlpha = 1; g.fillStyle = v === 0 ? T.ink : T.dim; g.fillText(v > 0 ? '+' + v : String(v), X(v), H - 4); }
+    }
+    g.globalAlpha = 1; g.fillStyle = T.dim; g.font = '500 14px ' + T.mono; g.textAlign = 'left'; g.fillText('♭', pad, 20); g.textAlign = 'right'; g.fillText('♯', w - pad, 20);
+    const x0 = Math.round(X(0)) + .5;
+    if (tn.nc === null) { g.globalAlpha = 0.35; g.strokeStyle = T.accent; g.beginPath(); g.moveTo(x0, 4); g.lineTo(x0, 47); g.stroke(); g.globalAlpha = 1; return; }
+    const x = X(tn.nc);
+    g.strokeStyle = T.accent; g.fillStyle = T.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 47); g.stroke();
+    g.beginPath(); g.moveTo(x - 6, 0); g.lineTo(x + 6, 0); g.lineTo(x, 8); g.closePath(); g.fill();
+  }
+  function drawStrobe(dt) {
+    const c = $('tn-strobe'), w = c.clientWidth; if (!w) return;
+    const H = 48, g = fitCanvas(c, w, H), d = tn.hold ? tn.frozen : tn.disp, cents = d ? clamp(tn.nc === null ? d.cents : tn.nc, -50, 50) : 0;
+    const col = !d ? T.dim : Math.abs(d.cents) <= 2 ? T.go : T.ink;
+    if (reduced.matches) { // static offset bar instead of moving stripes
+      g.strokeStyle = T.line; g.lineWidth = 1; g.strokeRect(.5, 14.5, w - 1, 18);
+      if (d) { const mid = w / 2, x = mid + cents / 50 * (w / 2 - 2); g.fillStyle = col; g.globalAlpha = 0.85; g.fillRect(Math.min(mid, x), 15, Math.abs(x - mid), 17); g.globalAlpha = 1; }
+      g.strokeStyle = T.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 8); g.lineTo(w / 2, 40); g.stroke(); return;
+    }
+    if (d && !tn.hold && dt) tn.ph += cents * 4 * dt; // flat drifts left, sharp drifts right; 1 cent is 4 px per second
+    const rows = [[48, 2, 1], [24, 18, 0.65], [12, 34, 0.4]];
+    g.fillStyle = col;
+    for (const [P, y, a] of rows) {
+      g.globalAlpha = d ? a : 0.18; const off = ((tn.ph % P) + P) % P;
+      for (let x = off - P; x < w; x += P) g.fillRect(Math.round(x), y, P / 2, 12);
+    }
+    g.globalAlpha = 1; g.strokeStyle = T.accent; g.lineWidth = 1; const cx = Math.round(w / 2) + .5; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, H); g.stroke();
+  }
+  function drawChroma() {
+    const c = $('tc-chroma'), w = c.clientWidth; if (!w) return;
+    const H = 64, g = fitCanvas(c, w, H), sh = SHIFT[TR], mx = Math.max(3, ...tn.chroma), slot = w / 12, lit = new Set(shownNotes().map(t => nmInfo(Math.round(midiOf(Math.pow(2, t.d.lf)))).pc));
+    g.font = '500 10px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.strokeStyle = T.line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, H - 15.5); g.lineTo(w, H - 15.5); g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const v = tn.chroma[((i - sh) % 12 + 12) % 12] / mx, bw = slot * 0.6, hh = Math.max(1, v * (H - 24));
+      g.fillStyle = lit.has(i) ? T.accent : T.ink; g.globalAlpha = lit.has(i) ? 1 : 0.55; g.fillRect(i * slot + (slot - bw) / 2, H - 16 - hh, bw, hh);
+      g.globalAlpha = 1; g.fillStyle = lit.has(i) ? T.ink : T.dim; g.fillText(NS[i], i * slot + slot / 2, H - 3);
+    }
+  }
+  function drawKeys() {
+    const c = $('tc-keys'), w = c.clientWidth; if (!w) return;
+    const H = 48, g = fitCanvas(c, w, H), W7 = [0, 2, 4, 5, 7, 9, 11], litM = new Set(shownNotes().map(t => Math.round(midiOf(Math.pow(2, t.d.lf)))));
+    let nw = 0; for (let m = 24; m <= 108; m++) if (W7.includes(m % 12)) nw++;
+    const kw = w / nw, pos = new Map(); let wi = 0;
+    g.lineWidth = 1;
+    for (let m = 24; m <= 108; m++) if (W7.includes(m % 12)) {
+      const x = wi * kw; pos.set(m, x); wi++;
+      g.fillStyle = litM.has(m) ? T.accent : T.ink; g.globalAlpha = litM.has(m) ? 1 : 0.14; g.fillRect(x + .5, 0, kw - 1, H); g.globalAlpha = 1;
+    }
+    for (let m = 24; m <= 108; m++) if (!W7.includes(m % 12)) {
+      const x = pos.get(m - 1) + kw * 0.68, bw = kw * 0.64;
+      g.fillStyle = T.bg; g.fillRect(x, 0, bw, H * 0.6);
+      g.fillStyle = litM.has(m) ? T.accent : T.ink; g.globalAlpha = litM.has(m) ? 1 : 0.4; g.fillRect(x + .5, .5, bw - 1, H * 0.6 - 1); g.globalAlpha = 1;
+    }
+    g.fillStyle = T.dim; g.font = '400 8px ' + T.mono; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    for (let o = 1; o <= 8; o++) { const x = pos.get(12 * (o + 1)); if (x !== undefined) { g.fillStyle = T.ink; g.fillText('C' + o, x + 1, H - 3); } }
+  }
+
+  // ---- reference tone, through the generator output at the current master volume ----
+  function refFreq() {
+    let m = null;
+    if (tn.mode === 'chord') { const l = shownNotes(), t = l.find(q => q.key === tn.sel) || l[0]; if (t) m = Math.round(midiOf(Math.pow(2, t.d.lf))); }
+    else if (INSTR[INS] && tn.pin >= 0) m = INSTR[INS][tn.pin];
+    else { const d = (tn.hold ? tn.frozen : tn.disp) || tn.lastD; if (d) m = d.m; }
+    return m === null ? A4 : a4f(m);
+  }
+  let refSeq = 0;
+  async function refStart() {
+    const mine = ++refSeq, a = ensureAudio(); clearTimeout(suspendT);
+    try { await a.ctx.resume(); } catch {}
+    if (mine !== refSeq) return;
+    const c = a.ctx, t = c.currentTime, osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sine'; osc.frequency.value = refFreq();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.03);
+    osc.connect(g); g.connect(a.mix); osc.start(t);
+    refTone = { osc, g }; if (!playing) rampMaster(volGain());
+    syncTunerUI();
+  }
+  function refStop() {
+    refSeq++; if (!refTone) { syncTunerUI(); return; }
+    const v = refTone; refTone = null;
+    if (A) { retire(v); if (!playing) { rampMaster(0); clearTimeout(suspendT); suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); }, 150); } }
+    syncTunerUI();
+  }
+  function refUpdate() { if (refTone && A) { const t = A.ctx.currentTime; refTone.osc.frequency.cancelScheduledValues(t); refTone.osc.frequency.setTargetAtTime(refFreq(), t, 0.02); } }
+  $('tn-refbtn').onclick = () => { if (refTone) refStop(); else refStart(); };
+
+  // ---- settings and shell ----
+  function setA4(v) {
+    A4 = clamp(Math.round(v * 10) / 10, 415, 466); save('a4', A4); CHG.key = ''; tn.tracks.clear(); tn.hist = [];
+    syncTunerUI(); refreshNote(); refUpdate();
+  }
+  const a4Rul = makeRuler({
+    cv: $('ra4'), mode: 'lin', min: 415, max: 466, span: 6, quant: 0.1, fine: 0.02, fast: 0.25, tick: { u: 0.1, maj: 10, mid: 5, lab: 10 },
+    get: () => A4, commit: v => { if (Math.round(v * 10) / 10 !== A4) setA4(v); }, vtext: v => v.toFixed(1) + ' hertz',
+    key: (e, v) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') return v + (e.shiftKey ? 1 : 0.1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') return v - (e.shiftKey ? 1 : 0.1);
+      if (e.key === 'PageUp') return v + 5; if (e.key === 'PageDown') return v - 5;
+      if (e.key === 'Home') return 415; if (e.key === 'End') return 466; return null;
+    }
+  });
+  $('a4chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setA4(+b.dataset.v); });
+  const syncTr = seg('trseg', TR, v => { TR = v; save('transpose', v); buildStrings(); syncTunerUI(); tn.nameKey = null; refreshNote(); });
+  const syncIn = seg('inseg', INS, v => { INS = v; save('instrument', v); tn.pin = -1; buildStrings(); syncTunerUI(); refreshNote(); refUpdate(); });
+  function setMode(v, persist) {
+    if (v === 'chord' && tn.hold) { tn.hold = false; tn.frozen = null; }
+    tn.mode = v; if (persist) save('tunerMode', v);
+    tnResetNote(); tn.tracks.clear(); tn.hist = []; tn.cLast = 0; tn.ptLast = 0; tn.pt = null; tn.cDirty = true;
+    renderNote(null); renderChord(); renderParts(); syncTunerUI(); syncStatus(); refUpdate(); tunerDraw(0);
+  }
+  const syncMode = seg('tmode', tn.mode, v => setMode(v, true));
+  function syncTunerUI() {
+    const note = tn.mode === 'note';
+    $('tn-screen').hidden = !note; $('tc-screen').hidden = note; $('tc-note').hidden = note;
+    syncMode(tn.mode);
+    const ref = 'A4 = ' + A4.toFixed(1) + ' Hz' + (TR !== 'C' ? ' · ' + TRL[TR] : '');
+    $('tn-ref').textContent = ref; $('tc-ref').textContent = ref; $('a4v').textContent = A4.toFixed(1) + ' Hz';
+    $('a4chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === A4)));
+    syncTr(TR); syncIn(INS); a4Rul.sync();
+    $('tn-go').textContent = tn.on ? 'Stop' : 'Start'; $('tn-go').setAttribute('aria-pressed', String(tn.on));
+    $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held, tap to resume' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
+    $('tn-part').setAttribute('aria-pressed', String(tn.partsOn)); $('tp-screen').hidden = !tn.partsOn;
+    $('tn-refbtn').setAttribute('aria-pressed', String(!!refTone));
+    $('tn-refbtn').setAttribute('aria-label', refTone ? 'Stop the reference tone' : 'Play the reference tone for the current note');
+    $('tn-strings').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(tn.pin === i)));
+  }
+  $('tn-go').onclick = () => tn.on ? tunerStop() : tunerStart();
+  $('tn-set').onclick = e => openSheet('tsheet', e.currentTarget);
+  $('tn-part').onclick = () => { tn.partsOn = !tn.partsOn; tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
+  window.addEventListener('resize', () => tunerDraw(0));
+  window.__tuner = { // test hook
+    state: () => {
+      const d = tn.disp;
+      return {
+        mode: tn.mode, on: tn.on, f: d && d.f, cents: d && d.cents, sd: d && d.sd, stable: d && d.stable, name: d ? nmInfo(d.m).name : null, idx: d ? d.idx : null, level: tn.level, a4: A4, sr: MIC.ctx && MIC.ctx.sampleRate,
+        notes: shownNotes().map(t => ({ name: nmInfo(Math.round(midiOf(Math.pow(2, t.d.lf)))).name, f0: Math.pow(2, t.d.lf), cents: (midiOf(Math.pow(2, t.d.lf)) - Math.round(midiOf(Math.pow(2, t.d.lf)))) * 100, B: t.d.B, conf: t.d.conf })),
+        chord: $('tc-name').textContent, pt: tn.pt && { f0: tn.pt.f0, B: tn.pt.B, n: tn.pt.parts.length }, worklet: !!tn.node
+      };
+    }
+  };
+  buildStrings(); syncTunerUI(); renderNote(null); renderChord(); renderParts();
 
   buildPads(); renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncKeys();
   syncMore(); syncHold(); setView(view, false); tgtSync();

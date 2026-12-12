@@ -1,6 +1,6 @@
 # Decibel Meter
 
-A precision pocket instrument for sound: a sound level meter and a tone and noise generator, built as a monochrome hardware panel with one orange signal accent and a near-black display.
+A precision pocket instrument for sound: a sound level meter, a tuner and a tone and noise generator, built as a monochrome hardware panel with one orange signal accent and a near-black display.
 
 Live: https://robertwalterj.github.io/decibel/
 
@@ -28,6 +28,18 @@ Under the dial, a strip shows AVG (Leq), MAX and MIN. The MORE key opens a secon
   - **What the shape means:** five spectrum shapes (sloping down, one tall spike, flat, middle hump, rising) with a small drawing and an example sources line. The one that best matches the current spectrum is marked MATCHES NOW.
   - **Room rating (NC):** an NC rating with the limiting band and a chart against the matching curve.
   - **Echo test:** tap Measure echo, clap once, and read RT60 from the decay (500 Hz and 1 kHz).
+
+## Tuner
+
+The Tuner tab shares one microphone stream with the Meter (echo cancellation, noise suppression and automatic gain are off). Its own START / STOP key starts the microphone if the Meter is not running. Stopping one never stops the other. The tuner reads the raw, unweighted signal. A NOTE | CHORD switch and the last tab are remembered.
+
+- **Note mode** (one note, maximum precision): McLeod pitch method on a 4096 sample frame (8192 below 80 Hz) with 50% overlap, fed by an AudioWorklet so no samples are dropped. The range is A0 to C8. The display shows a large note name (sharp spelling, flat spelling small), the frequency to 0.01 Hz, the error to 0.1 cent and a plus or minus figure (the standard deviation of the last half second). STABLE lights after one second under 0.5 cent. A cents needle (plus or minus 50, a tick every cent, a green zone at plus or minus 2) sits above a strobe band: stripes drift left when flat and right when sharp, faster with more error, and stand still when exactly in tune. With reduced motion the strobe becomes a static offset bar. **Tap the display to hold** the last stable note.
+- **Chord mode** (several notes): a 16384 point spectrum is whitened, scored for every candidate note and picked apart one note at a time, in the manner of Klapuri's multiple pitch estimation. Detected notes appear as chips (note, cents, frequency, confidence), with the chord name, a chroma strip and a C1 to C8 keyboard. Tap a chip to choose it for Partials. Clean, sustained notes work best.
+- **Partials** (both modes): harmonics 1 to 8 as a bar chart and a table (measured frequency, ideal harmonic, deviation in cents, level), plus the estimated inharmonicity B. B above 0.00005 means the partials run sharp, as on a piano.
+- **Setup:** A4 reference (415.0 to 466.0 Hz in 0.1 steps, with 432, 440, 442 and 443 shortcuts), transpose (C, B flat, E flat, F: names only, the frequency stays concert) and instrument (chromatic, guitar, bass, ukulele, violin, viola, cello). With an instrument chosen, the nearest string is highlighted and cents are measured against it. Tap a string to pin it as the target, and tap it again to release.
+- **Play reference** sounds the exact equal-tempered pitch of the current note (or pinned string) as a sine through the Generator output at the master volume. It never touches the saved Generator voices.
+
+The Generator keeps its own fixed A4 of 440 Hz.
 
 ## Generator
 
