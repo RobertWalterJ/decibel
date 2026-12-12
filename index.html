@@ -277,6 +277,7 @@ input[type=range]:focus-visible{outline-offset:4px}
 /* ---- sheets ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-bottom:0;border-radius:6px 6px 0 0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+.sheet > .screen{flex:none}
 .sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}
 .sheet .sh .lab{color:var(--ink)}
 .sheet .grp{display:flex;flex-direction:column;gap:8px}
@@ -385,6 +386,25 @@ input[type=range]:focus-visible{outline-offset:4px}
 .crow .led.ok{background:var(--go);border-color:var(--go)}
 .crow .led.no{border-color:var(--accent)}
 .cres{font:400 13px/18px var(--f-ui);color:var(--ink)}
+/* ---- sound helpers: status strip, adaptive, sleep ---- */
+.gstat{padding:0 8px;display:flex;flex-direction:column}
+.gsrow{display:flex;align-items:center;gap:8px;min-height:44px}
+.gsrow + .gsrow{border-top:1px solid var(--screen-line)}
+.gst{flex:1;min-width:0;font:500 12px/16px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--screen-ink);overflow-wrap:anywhere}
+.gst b{font-weight:600;color:var(--screen-accent)}
+.gst.warn{color:var(--screen-accent)}
+.key.sk{flex:none;min-width:64px;min-height:44px;padding:0 8px;background:transparent;color:var(--screen-ink);border-color:var(--screen-line);box-shadow:none}
+.key.sk:active:not(:disabled){background:var(--screen-line)}
+.slk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slk .key{padding:0}
+.slk .key[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.adnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.adn{font:500 36px/44px var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--screen-ink);white-space:nowrap}
+.adn small{font:500 11px/16px var(--f-mono);letter-spacing:.12em;color:var(--screen-dim);margin-left:4px}
+.adlg{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font:500 10px/16px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--screen-dim)}
+.adlg i{display:inline-block;width:12px;height:2px;margin:0 4px 3px 8px;vertical-align:middle;background:var(--screen-dim)}
+.adlg i.lg2{background:var(--screen-accent)}
+.nightdim{position:fixed;inset:0;z-index:60;background:#000;opacity:.5;pointer-events:none}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -561,20 +581,26 @@ input[type=range]:focus-visible{outline-offset:4px}
     </div>
 
     <div class="tkeys2">
-      <button id="tn-part" class="key two" type="button" aria-pressed="false" aria-controls="tp-screen"><span>Partials</span><small>overtones</small></button>
+      <button id="tn-part" class="key two" type="button" aria-pressed="false" aria-controls="tp-wrap"><span>Partials</span><small>overtones</small></button>
       <button id="tn-refbtn" class="key two" type="button" aria-pressed="false"><span>Reference tone</span><small>plays the note</small></button>
     </div>
     <p class="note" id="tc-note" hidden>Chord mode estimates several notes at once. Clean, sustained notes work best; fast passages, drums and voices can confuse it.</p>
 
-    <section class="screen vscr" id="tp-screen" aria-label="Partials" hidden>
-      <div class="mtop"><span class="lab" id="tp-title">Partials</span><span class="lab" id="tp-sub"></span></div>
-      <canvas id="tp-chart" role="img" aria-label="Level of partials 1 to 8"></canvas>
-      <table class="tp-tab" id="tp-tab"><caption class="sr">Partials 1 to 8: measured frequency, ideal harmonic frequency, deviation and level</caption>
-        <thead><tr><th scope="col">N</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Dev c</th><th scope="col">Level dB</th></tr></thead>
-        <tbody id="tp-body"></tbody></table>
-      <div class="tp-b" id="tp-b" aria-live="polite">--</div>
-      <p class="shmsg">Real strings vibrate at several frequencies at once. Partials above the first are overtones; on pianos they run slightly sharp, which is why pianos are stretch tuned.</p>
-    </section>
+    <div class="vpane" id="tp-wrap" hidden>
+      <section class="screen vscr" id="tp-screen" aria-label="Partials">
+        <div class="mtop"><span class="lab" id="tp-title">Partials</span><span class="lab" id="tp-sub"></span></div>
+        <canvas id="tp-chart" role="img" aria-label="Graph of the sound's partials. Each line is one part of the sound, drawn at its frequency."></canvas>
+        <p class="shmsg" id="tp-expl">Each line is one part of the sound. Lines off their dashed marks mean the string is slightly stretched (normal on pianos).</p>
+        <div class="tp-b" id="tp-b" aria-live="polite">--</div>
+        <table class="tp-tab" id="tp-tab" hidden><caption class="sr">Partials 1 to 10: measured frequency, ideal harmonic frequency, deviation and level</caption>
+          <thead><tr><th scope="col">N</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Dev c</th><th scope="col">Level dB</th></tr></thead>
+          <tbody id="tp-body"></tbody></table>
+      </section>
+      <div class="kbar k2" role="group" aria-label="Partials graph options">
+        <button id="tp-exag" class="key" type="button" aria-pressed="false">Exaggerate</button>
+        <button id="tp-num" class="key" type="button" aria-pressed="false" aria-controls="tp-tab">Numbers</button>
+      </div>
+    </div>
   </div>
 
   <!-- ============ FIND ============ -->
@@ -653,9 +679,18 @@ input[type=range]:focus-visible{outline-offset:4px}
         <button id="npick" class="key" type="button" role="menuitem">Choose note</button>
       </div>
     </section>
+    <section class="screen gstat" id="gstat" aria-label="Sleep timer and adaptive noise status" hidden>
+      <div class="gsrow" id="gsl" hidden><span class="gst" id="gslt">Sleep</span><button id="gsl15" class="key sk" type="button" aria-label="Add 15 minutes to the sleep timer">+15</button><button id="gslc" class="key sk" type="button" aria-label="Cancel the sleep timer">Cancel</button></div>
+      <div class="gsrow" id="gad" hidden><span class="gst" id="gadt">Adaptive</span></div>
+    </section>
     <p class="hint" id="h-gen">Pick a voice pad, set the pitch, then tap PLAY. Start quiet.</p>
 
     <div class="prow"><button id="gplay" class="key go big" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="gplayg" d="M3 2l11 6-11 6z"/></svg><span id="gplayl">Play</span></button></div>
+
+    <div class="kbar k2" id="gmodes" role="group" aria-label="Sound helpers">
+      <button id="gadapt" class="key two" type="button" aria-haspopup="dialog" aria-pressed="false"><span>Adaptive</span><small id="gadapts">noise follows the room</small></button>
+      <button id="gsleep" class="key two" type="button" aria-haspopup="dialog" aria-pressed="false"><span>Sleep</span><small id="gsleeps">stop after a while</small></button>
+    </div>
 
     <section class="pads" id="pads" aria-label="Voices"></section>
     <button id="kmore" class="key" type="button" aria-expanded="false">+ More voices</button>
@@ -723,6 +758,47 @@ input[type=range]:focus-visible{outline-offset:4px}
   </div>
 </div>
 
+<div class="scrim" id="slsheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="slt">
+    <div class="sh"><div class="lab" id="slt">Sleep timer</div><button type="button" class="key" id="slx" aria-label="Close sleep timer">&times;</button></div>
+    <p class="note" id="slnow">The sound fades out, then stops. Timer is off.</p>
+    <div class="grp"><span class="lab" id="sll">Stop after (minutes)</span>
+      <div class="slk" id="slpre" role="group" aria-labelledby="sll">
+        <button type="button" class="key" data-m="15" aria-pressed="false">15</button><button type="button" class="key" data-m="30" aria-pressed="false">30</button><button type="button" class="key" data-m="45" aria-pressed="false">45</button><button type="button" class="key" data-m="60" aria-pressed="false">60</button><button type="button" class="key" data-m="90" aria-pressed="false">90</button>
+      </div></div>
+    <div class="grp"><span class="lab" id="slcl">Custom (minutes)</span>
+      <div class="fentry"><input id="slcust" type="number" inputmode="numeric" min="1" max="720" step="1" aria-labelledby="slcl"><button type="button" class="key big" id="slcset">Start</button></div></div>
+    <div class="grp"><span class="lab" id="slul">Until (clock time)</span>
+      <div class="fentry"><input id="sluntil" type="time" aria-labelledby="slul"><button type="button" class="key big" id="sluset">Start</button></div></div>
+    <button type="button" class="key big" id="sloff">Off</button>
+  </div>
+</div>
+
+<div class="scrim" id="adsheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adt">
+    <div class="sh"><div class="lab" id="adt">Adaptive noise</div><button type="button" class="key" id="adx" aria-label="Close adaptive noise">&times;</button></div>
+    <section class="screen vscr" aria-label="Adaptive noise status">
+      <div class="mtop"><span class="lab" id="admode">Match room</span><span class="lab" id="adst">Off</span></div>
+      <div class="adnums"><div><div class="lab">Room</div><div class="adn"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
+      <p class="sent" id="adm" aria-live="polite">The noise sets its own level by listening to the room. It uses this phone's speaker and microphone.</p>
+      <canvas id="adh" role="img" aria-label="Room level and noise level over the last 10 minutes"></canvas>
+      <div class="adlg"><span>10 min ago</span><span><i></i>Room<i class="lg2"></i>Noise</span><span>Now</span></div>
+    </section>
+    <button id="adgo" class="key go big" type="button">Start</button>
+    <div class="grp"><span class="lab" id="admdl">Mode</span>
+      <div class="rowk" id="admseg" role="group" aria-labelledby="admdl"><button type="button" class="key" data-v="match" aria-pressed="true">Match room</button><button type="button" class="key" data-v="hold" aria-pressed="false">Hold level</button></div></div>
+    <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="15" step="1" value="6"></div>
+    <div class="fader" id="adtgw" hidden><div class="row"><label class="lab" for="adtg">Level (estimated)</label><output id="adtgv" for="adtg"></output></div><input id="adtg" type="range" min="30" max="70" step="1" value="50"></div>
+    <div class="grp"><span class="lab" id="adnl">Time of day</span>
+      <div class="rowk" id="adnseg" role="group" aria-labelledby="adnl"><button type="button" class="key" data-v="day" aria-pressed="true">Day</button><button type="button" class="key" data-v="night" aria-pressed="false">Night</button></div></div>
+    <div class="grp"><span class="lab" id="adcl">Noise</span>
+      <div class="rowk" id="adcseg" role="group" aria-labelledby="adcl"><button type="button" class="key" data-v="pink" aria-pressed="true">Pink</button><button type="button" class="key" data-v="brown" aria-pressed="false">Brown</button></div></div>
+    <div class="grp"><span class="lab" id="adel">Loudest allowed</span>
+      <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">70 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
+    <p class="note" id="adnote">Day follows the room within a few seconds. Night follows the quiet background only, ignores doors and coughs, changes very slowly, and dims the screen. Master volume is the limit. All levels are estimates.</p>
+  </div>
+</div>
+
 <div class="scrim" id="setsheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sett">
     <div class="sh"><div class="lab" id="sett">Settings</div><button type="button" class="key" id="setx" aria-label="Close settings">&times;</button></div>
@@ -773,6 +849,7 @@ input[type=range]:focus-visible{outline-offset:4px}
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="nightdim" id="nightdim" hidden></div>
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabs">
@@ -839,25 +916,29 @@ input[type=range]:focus-visible{outline-offset:4px}
     MIC.ctx = null; MIC.src = null; MIC.stream = null; MIC.raw = null; MIC.chs = null; MIC.chan = 0;
     try { MIC.wake?.release?.(); } catch {} MIC.wake = null;
   }
-  let ctx, stream, src, analyser, anZ, chain = [], buf, fbuf, raf, meterHead = null;
+  let ctx, stream, src, analyser, anZ, anR, chain = [], buf, fbuf, rbuf, raf, meterHead = null;
   let level = null, fastLv = null, sumEnergy = 0, count = 0, min = Infinity, max = -Infinity, t0 = 0, elapsed = 0, peakAbs = 0;
   const HB = 1400;
   let hist = new Uint32Array(HB + 1), histN = 0;
   let S = [], rows = [], sec = null, dose = 0, held = false, sampPk = 0, lastSamp = 0, wall0 = Date.now();
   const history = []; // [time, db]
-  let lastDb = null, peak = null, peakT = 0, lastText = 0;
+  let lastDb = null, peak = null, peakT = 0, lastText = 0, settleUntil = 0, gapSince = 0;
   const nd = { x: null, v: 0 }; // needle position and velocity
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
   const unitText = () => 'dB(' + weighting + ')';
   const modeText = () => ({ A: 'A-weighted', C: 'C-weighted', Z: 'Z-weighted (flat)' }[weighting]) + ' · ' + response;
+  // Biquad approximation of IEC 61672 A-weighting. The meter and adaptive noise both use it, so their dB(A) agree.
+  function aChain(c) {
+    const f = (type, freq) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = 0.7071; return b; };
+    const g = c.createGain(); g.gain.value = Math.pow(10, 2.0 / 20);
+    return [f('highpass',20.6), f('highpass',20.6), f('highpass',107.7), f('highpass',737.9), f('lowpass',12194), f('lowpass',12194), g];
+  }
   function buildChain() {
     chain.forEach(n => n.disconnect()); if (meterHead) { try { src.disconnect(meterHead); } catch {} } chain = [];
     const f = (type, freq) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = 0.7071; return b; };
     if (weighting === 'A') {
-      // Biquad approximation of IEC 61672 A-weighting
-      chain = [f('highpass',20.6), f('highpass',20.6), f('highpass',107.7), f('highpass',737.9), f('lowpass',12194), f('lowpass',12194)];
-      const g = ctx.createGain(); g.gain.value = Math.pow(10, 2.0 / 20); chain.push(g);
+      chain = aChain(ctx);
     } else if (weighting === 'C') {
       // C-weighting: the 20.6 Hz and 12194 Hz poles only, about 0 dB at 1 kHz
       chain = [f('highpass',20.6), f('highpass',20.6), f('lowpass',12194), f('lowpass',12194)];
@@ -867,6 +948,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     src.connect(anZ);                 // flat tap for the spectrum
     if (E.node) src.connect(E.node);  // raw tap for the echo test
     $('unit').textContent = unitText();
+    level = null; fastLv = null; settleUntil = performance.now() + 400; // a new chain starts from empty filters, and the old level belongs to the old weighting
   }
 
   async function start() {
@@ -876,23 +958,30 @@ input[type=range]:focus-visible{outline-offset:4px}
     buf = new Float32Array(analyser.fftSize);
     anZ = ctx.createAnalyser(); anZ.fftSize = 8192; anZ.smoothingTimeConstant = 0;
     fbuf = new Float32Array(anZ.frequencyBinCount);
+    anR = ctx.createAnalyser(); anR.fftSize = 256; rbuf = new Float32Array(256); src.connect(anR); // short raw tap, used only to spot dropouts
     specInit();
     buildChain();
     if (!count) wall0 = Date.now();
     t0 = performance.now() - elapsed * 1000;
     syncStatus();
-    let last = performance.now(); const settle = last + 500;
+    let last = performance.now(); settleUntil = last + 500; gapSince = 0;
     const tick = now => {
       const dt = Math.min(0.25, (now - last) / 1000); last = now;
       analyser.getFloatTimeDomainData(buf);
       let s = 0, pk = 0; for (let i = 0; i < buf.length; i++) { const v = buf[i]; s += v * v; const a = v < 0 ? -v : v; if (a > pk) pk = a; }
       const ms = s / buf.length;
+      // A real microphone is never digitally silent. A run of near-zero raw samples after a real signal is a dropout (stream starting up, muted by the system, audio output starting), not a quiet room. Hold the reading and keep it out of the statistics, then settle again once sound returns. The raw tap is used so the weighting filters' ring-down is not mistaken for sound.
+      anR.getFloatTimeDomainData(rbuf); let rpk = 0; for (let i = 0; i < rbuf.length; i++) { const a = rbuf[i] < 0 ? -rbuf[i] : rbuf[i]; if (a > rpk) rpk = a; }
+      if (rpk < 1e-5 && (level === null || 10 * Math.log10(level + 1e-12) + BASE + offset > 45)) {
+        if (!gapSince) gapSince = now;
+        if (now - gapSince < 4000) { elapsed = (now - t0) / 1000; raf = requestAnimationFrame(tick); return; }
+      } else if (gapSince) { gapSince = 0; level = null; fastLv = null; settleUntil = now + 400; }
       const a = 1 - Math.exp(-dt / (response === 'fast' ? 0.125 : 1.0));
       level = level === null ? ms : level + a * (ms - level);
       fastLv = fastLv === null ? ms : fastLv + (1 - Math.exp(-dt / 0.125)) * (ms - fastLv);
       const db = Math.max(MIN_DB, 10 * Math.log10(level + 1e-12) + BASE + offset);
       elapsed = (now - t0) / 1000;
-      if (now > settle) accumulate(now, db, ms, pk);
+      if (now > settleUntil) accumulate(now, db, ms, pk);
       history.push([elapsed, db]);
       while (history.length && history[0][0] < elapsed - 60) history.shift();
       specStep(now);
@@ -906,7 +995,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   function stop() {
     cancelAnimationFrame(raf);
     echoCancel();
-    try { if (src && meterHead) src.disconnect(meterHead); if (src && anZ) src.disconnect(anZ); } catch {}
+    try { if (src && meterHead) src.disconnect(meterHead); if (src && anZ) src.disconnect(anZ); if (src && anR) src.disconnect(anR); } catch {}
     chain.forEach(n => { try { n.disconnect(); } catch {} }); chain = []; meterHead = null;
     ctx = null; src = null; stream = null; level = null; fastLv = null;
     micRelease('meter');
@@ -976,6 +1065,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   }
   function listenStop() {
     if (!listening || listenBusy) return;
+    if (adActive()) adStop('Adaptive stopped because the microphone is off.');
     listening = false; findStop(); tunerStop(); stop(); micRelease('listen'); syncListen(); syncStatus();
   }
   document.querySelectorAll('.listen').forEach(b => b.addEventListener('click', () => listening ? listenStop() : listenStart()));
@@ -1191,7 +1281,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); });
 
   // ===================== Sheets =====================
-  const SHEETS = ['pick', 'fsheet', 'psheet', 'setsheet', 'welcome'];
+  const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'adsheet', 'setsheet', 'welcome'];
   let sheetOpener = null;
   const openSheet = (id, opener, focusEl) => {
     $(id).hidden = false; sheetOpener = opener || null;
@@ -1206,7 +1296,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (refocus && o && o.isConnected) o.focus();
   }
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
-  ['pickx', 'fshx', 'psx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
+  ['pickx', 'fshx', 'psx', 'slx', 'adx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
   $('wgot').onclick = () => closeSheets(false);
   $('welcomeagain').onclick = () => { closeSheets(false); openSheet('welcome', null, $('wgot')); };
   document.addEventListener('keydown', e => {
@@ -1237,8 +1327,8 @@ input[type=range]:focus-visible{outline-offset:4px}
   let annT = 0, annLast = '';
   function announce(txt) { const n = performance.now(); if (!txt || txt === annLast || n - annT < 2500) return; annT = n; annLast = txt; $('srlive').textContent = txt; }
   function topbarSync() { syncStatus(); $('status').setAttribute('aria-live', tab === 'gen' ? 'off' : 'polite'); }
-  function updateChip(db) { // on SOUND the status shows the live level while listening
-    if (db !== null && tab === 'gen' && ctx) { $('statl').textContent = db.toFixed(0) + ' ' + $('unit').textContent; $('statl').style.color = colorFor(db); }
+  function updateChip(db) { // on SOUND the status shows the live level while listening. Below 70 it keeps the normal text colour, because the screen ink is near white and vanishes on the light page.
+    if (db !== null && tab === 'gen' && ctx) { $('statl').textContent = db.toFixed(0) + ' ' + $('unit').textContent; $('statl').style.color = db >= 70 ? colorFor(db) : ''; }
     else if (db === null) topbarSync();
   }
   function setTab(t, persist) {
@@ -1318,6 +1408,20 @@ input[type=range]:focus-visible{outline-offset:4px}
     noise: mkNoise(savedGen && savedGen.noise),
     vol: 30 // always starts at 30% on launch, whatever was saved
   };
+  // Adaptive noise settings (saved) and run state (not saved). Sleep timer state.
+  const adLoad = o => {
+    o = o && typeof o === 'object' ? o : {}; const n = (v, a, b, d) => v !== null && v !== undefined && Number.isFinite(+v) ? clamp(Math.round(+v), a, b) : d;
+    return { mode: o.mode === 'hold' ? 'hold' : 'match', off: n(o.off, 0, 15, 6), target: n(o.target, 30, 70, 50), night: o.night === true, ceil: n(o.ceil, 40, 80, 70), color: o.color === 'brown' ? 'brown' : 'pink' };
+  };
+  const ad = Object.assign(adLoad(load('adaptive', null)), {
+    phase: 'off', msg: '', note: '', ts: 1, k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, Lout: 20, v: 0, tRun: 0, cant: false,
+    bgHist: [], hist: [], histT: 0, gh: [], timer: 0, last: 0, cal: null, mic: null, test: null, nightSet: false, busy: false
+  });
+  const sl = { on: false, end: 0, fade: 60, fading: false, timer: 0 };
+  let slLast = load('sleep', null); slLast = slLast && typeof slLast === 'object' ? slLast : {};
+  const adCtl = () => ad.phase === 'cal' || ad.phase === 'run';  // the adaptive gain is in charge of the noise level
+  const adActive = () => ad.phase !== 'off';
+  const FIXCAP = 0.25; // when adaptive falls back to a fixed level, the noise gain (after master) never goes above this
   const tones = () => G.slots.filter(Boolean);
   const plainOf = ({ wave, freq, level, mute }) => ({ wave, freq, level, mute });
   const plainLayers = () => tones().map(plainOf);
@@ -1331,9 +1435,9 @@ input[type=range]:focus-visible{outline-offset:4px}
   // ---- audio engine ----
   let A = null, playing = false, seq = 0, suspendT = 0, nvoice = null;
   const voices = new Map(), noiseBufs = {};
-  const ampTone = L => L.mute ? 0 : L.level / 100 * 0.5;
-  const ampNoise = () => G.noise.level / 100;
+  const ampTone = L => L.mute || adActive() ? 0 : L.level / 100 * 0.5; // adaptive is noise only
   const volGain = () => G.vol / 100;
+  const ampNoise = () => adCtl() ? 1 : Math.min(G.noise.level / 100, ad.phase === 'fixed' ? FIXCAP / Math.max(volGain(), 0.05) : 1);
   let refTone = null; // the tuner's reference tone, played through this same output path
   const idleMaster = () => refTone ? volGain() : 0;
 
@@ -1347,14 +1451,22 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (A) return A;
     const c = new (window.AudioContext || window.webkitAudioContext)();
     const mix = c.createGain();
-    const nGain = c.createGain(); nGain.gain.value = ampNoise(); nGain.connect(mix);
+    // Noise path: pad level, then either straight through or through three narrow notches (adaptive sensing), then the adaptive gain.
+    const nGain = c.createGain(); nGain.gain.value = ampNoise();
+    const adg = c.createGain(), dry = c.createGain(), wet = c.createGain(), nn = makeNotches(c); wet.gain.value = 0;
+    nGain.connect(dry); dry.connect(adg); nGain.connect(nn.in); nn.out.connect(wet); wet.connect(adg); adg.connect(mix);
     const master = c.createGain(); master.gain.value = 0;
     const pre = c.createGain(); pre.gain.value = 0.25;
     const shaper = c.createWaveShaper(); shaper.curve = limiterCurve(); shaper.oversample = '2x';
     const an = c.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.6; an.minDecibels = -100; an.maxDecibels = -10;
     mix.connect(master); master.connect(pre); pre.connect(shaper); shaper.connect(c.destination); shaper.connect(an);
-    A = { ctx: c, mix, nGain, master, an, tbuf: new Float32Array(an.fftSize), fbuf: new Uint8Array(an.frequencyBinCount) };
+    A = { ctx: c, mix, nGain, adg, dry, wet, master, an, tbuf: new Float32Array(an.fftSize), fbuf: new Uint8Array(an.frequencyBinCount) };
     return A;
+  }
+  function makeNotches(c) { // two cascaded notches at each frequency: deep and narrow, so the hole is easy to read and hard to hear
+    const inp = c.createGain(); let node = inp;
+    AD_NOTCH.forEach(f => { for (let j = 0; j < 2; j++) { const b = c.createBiquadFilter(); b.type = 'notch'; b.frequency.value = f; b.Q.value = 5; node.connect(b); node = b; } });
+    return { in: inp, out: node };
   }
   function glide(p, v, tc) {
     const t = A.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(v, t, tc || 0.015);
@@ -1411,10 +1523,11 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (mine !== seq || !playing) return;
     tones().forEach(L => { if (!voices.has(L.id)) spawnTone(L); });
     if (G.noise.on && !nvoice) nvoice = spawnNoise();
-    rampMaster(volGain());
+    rampMaster(volGain()); slSchedule(); msSync(); msSilence(true);
   }
   function stopAll() {
     seq++; playing = false; syncPlayKey();
+    if (adActive()) adStop(); msSync(); msSilence(false);
     if (!A) return;
     rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
@@ -1452,7 +1565,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   // ---- master ----
   const dbfs = p => p <= 0 ? '-inf' : (20 * Math.log10(p / 100)).toFixed(1);
   function syncVol() { $('gvolv').textContent = G.vol + '% · ' + dbfs(G.vol) + ' dBFS'; $('gvol').value = G.vol; fillRange($('gvol')); $('dmaster').textContent = 'Master ' + G.vol + '%'; }
-  $('gvol').addEventListener('input', e => { G.vol = +e.target.value; syncVol(); if (playing || refTone) glide(A.master.gain, volGain()); saveGen(); });
+  $('gvol').addEventListener('input', e => { G.vol = +e.target.value; syncVol(); if (playing || refTone) { glide(A.master.gain, volGain()); slSchedule(); } if (A && ad.phase === 'fixed') glide(A.nGain.gain, ampNoise()); saveGen(); });
 
   // ---- display ----
   const two = n => String(n).padStart(2, '0');
@@ -1466,10 +1579,11 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (!L) { // noise voice
       const n = G.noise;
       $('dvoice').innerHTML = '<b>N</b>  ' + esc(n.color.toUpperCase()) + (n.on ? '' : '  MUTED');
-      $('dfv').textContent = Math.round(n.level); $('dhz').textContent = '%'; $('dfreq').disabled = true;
-      $('dfreq').setAttribute('aria-label', 'Noise level ' + Math.round(n.level) + ' percent');
+      const auto = adCtl();
+      $('dfv').textContent = auto ? 'Auto' : Math.round(n.level); $('dhz').textContent = auto ? '' : '%'; $('dfreq').disabled = true;
+      $('dfreq').setAttribute('aria-label', auto ? 'Noise level is set by adaptive mode' : 'Noise level ' + Math.round(n.level) + ' percent');
       $('dnote').hidden = true;
-      $('dtune').className = 'tune'; $('dtune').textContent = 'Noise level · ' + (n.on ? 'on' : 'off');
+      $('dtune').className = 'tune'; $('dtune').textContent = adCtl() ? 'Adaptive · follows the room' : 'Noise level · ' + (n.on ? 'on' : 'off');
     } else {
       const i = noteInfo(L.freq), off = i.inRange && Math.abs(i.cents) > 5, ok = i.inRange && !off;
       $('dvoice').innerHTML = '<b>' + two(sel + 1) + '</b>  ' + esc(WAVE_LABEL[L.wave].toUpperCase()) + (L.mute ? '  MUTED' : '');
@@ -1526,7 +1640,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     G.slots[i] = L; if (playing) spawnTone(L);
   }
   function toggleMute(k) {
-    if (k === 'n') { G.noise.on = !G.noise.on; respawnNoise(); }
+    if (k === 'n') { G.noise.on = !G.noise.on; respawnNoise(); if (!G.noise.on && adActive()) adStop('Adaptive stopped because the noise was muted.'); }
     else { const L = G.slots[k]; if (!L) return; L.mute = !L.mute; applyTone(L, 'level'); }
     changed();
   }
@@ -1715,7 +1829,11 @@ input[type=range]:focus-visible{outline-offset:4px}
   function pickWave(v) {
     const L = curL();
     if (L) { if (v !== L.wave) { L.wave = v; applyTone(L, 'wave'); } }
-    else if (v !== G.noise.color) { G.noise.color = v; respawnNoise(); }
+    else if (v !== G.noise.color) {
+      if (adActive() && v === 'white') { toast('Adaptive uses pink or brown'); return; }
+      G.noise.color = v; respawnNoise();
+      if (adActive()) { ad.color = v; adSave(); adRecal(); }
+    }
     changed();
   }
   wk.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickWave(b.dataset.v); });
@@ -1740,7 +1858,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     inp.addEventListener('pointercancel', () => { down = null; });
   }
   const lev = $('glev');
-  function syncLevel() { const L = curL(), v = Math.round(L ? L.level : G.noise.level); lev.value = v; fillRange(lev); $('glevv').textContent = v + '%'; lev.setAttribute('aria-valuetext', v + ' percent'); }
+  function syncLevel() { const L = curL(), v = Math.round(L ? L.level : G.noise.level); lev.disabled = !L && adCtl(); lev.value = v; fillRange(lev); $('glevv').textContent = v + '%'; lev.setAttribute('aria-valuetext', v + ' percent'); }
   lev.addEventListener('input', () => {
     const v = +lev.value, L = curL();
     if (L) { L.level = v; applyTone(L, 'level'); } else { G.noise.level = v; if (A) glide(A.nGain.gain, ampNoise()); }
@@ -1789,7 +1907,7 @@ input[type=range]:focus-visible{outline-offset:4px}
   $('npick').onclick = () => { npClose(); openPicker($('dnote')); };
   document.addEventListener('pointerdown', e => { if (!$('npop').hidden && !$('npop').contains(e.target) && !$('dnote').contains(e.target)) npClose(); });
 
-  function changed() { npClose(); syncDisplay(); syncCtl(); syncPads(); syncKeys(); kickGen(); saveGen(); }
+  function changed() { npClose(); syncDisplay(); syncCtl(); syncPads(); syncKeys(); kickGen(); saveGen(); msSync(); }
 
   // ---- frequency entry ----
   $('dfreq').onclick = e => { const L = curL(); if (!L) return; $('fin').value = fmtHz(L.freq); openSheet('fsheet', e.currentTarget, $('fin')); $('fin').select(); };
@@ -1884,6 +2002,306 @@ input[type=range]:focus-visible{outline-offset:4px}
     if (U.length >= 6) return;
     let i = 1; while (U.some(p => p.name === 'My sound ' + i)) i++;
     U.push({ name: 'My sound ' + i, layers: plainLayers(), noise: { ...G.noise } }); saveU(); renderPresets();
+  };
+
+  // ---- adaptive noise ----
+  // The generator sets its own level from the microphone on the same phone. Two background estimates are combined, and the lower one wins:
+  //  (a) energy subtraction: heard power minus the power the speaker is predicted to add (a coupling learned in a 3 s test),
+  //  (b) notch sensing: three narrow holes are cut in the noise, and the energy the microphone hears inside the holes is background only.
+  const AD_NOTCH = [1200, 2500, 4500];
+  const AD_FLOOR_DB = 22, AD_CAL_GAIN = 0.5;
+  const dbOfP = p => 10 * Math.log10(p + 1e-14) + BASE + offset;
+  const pOfDb = d => Math.pow(10, (d - BASE - offset) / 10);
+  const adSave = () => save('adaptive', { mode: ad.mode, off: ad.off, target: ad.target, night: ad.night, ceil: ad.ceil, color: ad.color });
+  const adCap = () => Math.min(ad.ceil, dbOfP(ad.k * Math.pow(volGain(), 2))); // loudest we may go: the ceiling, or what master volume allows
+
+  function adMicBuild() {
+    const c = MIC.ctx, n = { inp: c.createGain() };
+    MIC.src.connect(n.inp);
+    n.chain = aChain(c); let node = n.inp; n.chain.forEach(x => { node.connect(x); node = x; });
+    n.aA = c.createAnalyser(); n.aA.fftSize = 8192; n.aA.smoothingTimeConstant = 0; node.connect(n.aA);
+    n.aF = c.createAnalyser(); n.aF.fftSize = 8192; n.aF.smoothingTimeConstant = 0; n.inp.connect(n.aF);
+    n.tb = new Float32Array(8192); n.fb = new Float32Array(n.aF.frequencyBinCount); n.bin = c.sampleRate / 8192;
+    ad.mic = n; adTestBuild();
+  }
+  function adMicFree() {
+    const n = ad.mic; if (!n) return; ad.mic = null;
+    try { if (MIC.src) MIC.src.disconnect(n.inp); } catch {}
+    [n.inp, ...n.chain, n.aA, n.aF].forEach(x => { try { x.disconnect(); } catch {} });
+    adTestFree();
+  }
+  function adRead() {
+    const n = ad.mic; n.aA.getFloatTimeDomainData(n.tb);
+    let s = 0, pk = 0; for (let i = 0; i < n.tb.length; i++) { const v = n.tb[i]; s += v * v; if (v > pk) pk = v; else if (-v > pk) pk = -v; }
+    n.aF.getFloatFrequencyData(n.fb);
+    let d = 0, cnt = 0; // mean power in the three holes
+    for (const f of AD_NOTCH) for (let k = Math.max(1, Math.ceil(f * 0.985 / n.bin)), k1 = Math.floor(f * 1.015 / n.bin); k <= k1; k++) { const v = n.fb[k]; d += Number.isFinite(v) ? Math.pow(10, v / 10) : 0; cnt++; }
+    return { pa: s / n.tb.length, dn: d / Math.max(1, cnt), pk };
+  }
+  // Test hook support. A fake microphone cannot hear the speaker, so tests put a stand-in for the room (speaker coupling and extra background) into the microphone context.
+  function adTestBuild() {
+    const t = ad.test; if (!t || !ad.mic) return; const c = MIC.ctx;
+    const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const mk = () => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; };
+    t.self = { src: mk(), g: c.createGain(), nn: makeNotches(c) }; t.self.g.gain.value = 0;
+    t.self.src.connect(t.self.nn.in); t.self.nn.out.connect(t.self.g); t.self.g.connect(ad.mic.inp);
+    t.bgn = { src: mk(), g: c.createGain() }; t.bgn.g.gain.value = t.bg || 0; t.bgn.src.connect(t.bgn.g); t.bgn.g.connect(ad.mic.inp);
+  }
+  function adTestFree() { const t = ad.test; if (!t) return; ['self', 'bgn'].forEach(k => { if (t[k]) { try { t[k].src.stop(); t[k].src.disconnect(); t[k].g.disconnect(); } catch {} t[k] = null; } }); }
+  function adTestStep() {
+    const t = ad.test; if (!t || !t.self || !A) return; const now = MIC.ctx.currentTime;
+    t.self.g.gain.setTargetAtTime(Math.sqrt(t.kv) * A.master.gain.value * A.adg.gain.value, now, 0.03);
+    t.bgn.g.gain.setTargetAtTime(t.bg || 0, now, 0.03);
+  }
+
+  async function adStart() {
+    if (ad.phase !== 'off') return;
+    ad.phase = 'starting'; ad.msg = 'Starting the microphone.'; adUi();
+    if (!listening) { if (listenBusy) { while (listenBusy) await new Promise(r => setTimeout(r, 50)); } else await listenStart(); } // the one shared mic pipeline
+    if (ad.phase !== 'starting') return;
+    if (!listening || !MIC.ctx || !MIC.src) { ad.phase = 'off'; ad.msg = 'The microphone is blocked, and adaptive needs it. Allow the microphone for this site in your browser settings, then try again.'; adUi(); return; }
+    G.noise.on = true; G.noise.color = ad.color; sel = 'n';
+    if (playing) respawnNoise(); else { hintUse('gen'); await play(); }
+    if (ad.phase !== 'starting') return;
+    if (!playing || !A) { ad.phase = 'off'; adUi(); return; }
+    ad.phase = 'cal'; ad.msg = 'Learning this phone\'s speaker and microphone. Keep the room quiet for a moment.';
+    const t = A.ctx.currentTime;
+    A.adg.gain.cancelScheduledValues(t); A.adg.gain.setValueAtTime(0, t);
+    glide(A.nGain.gain, 1, 0.02); glide(A.dry.gain, 0, 0.02); glide(A.wet.gain, 1, 0.02);
+    tones().forEach(L => applyTone(L, 'level'));
+    if (ad.night) adNightOn();
+    adMicBuild();
+    Object.assign(ad, { k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, out: null, Lout: 20, v: 0, tRun: 0, cant: false, note: '', bgHist: [], hist: [], histT: 0, gh: [0, 0, 0] });
+    ad.cal = { t0: performance.now(), b: [], p: [], up: false };
+    ad.last = performance.now(); clearInterval(ad.timer); ad.timer = setInterval(adTick, 200);
+    changed(); adUi();
+  }
+  function adTick() {
+    if (!ad.mic || !A || !MIC.ctx || ad.mic.inp.context !== MIC.ctx) { adStop(); return; }
+    const now = performance.now(), dtR = Math.min(5, (now - ad.last) / 1000); ad.last = now;
+    adTestStep();
+    if (ad.phase === 'cal') adCalStep(now); else if (ad.phase === 'run') adRunStep(dtR);
+    adUi();
+  }
+  // Calibration, 3 s: 0.45 to 0.9 s the room alone, then the noise fades up to a known gain, and 1.8 to 3 s is measured at that gain.
+  function adCalStep(now) {
+    const c = ad.cal, tr = (now - c.t0) / 1000, r = adRead();
+    if (tr >= 0.45 && tr < 0.9) c.b.push(r);
+    if (tr >= 0.9 && !c.up) { c.up = true; glide(A.adg.gain, AD_CAL_GAIN, 0.1); }
+    if (tr >= 1.8 && tr < 3) { r.ge2 = Math.pow(A.master.gain.value * A.adg.gain.value, 2); c.p.push(r); }
+    if (tr >= 3) adCalDone();
+  }
+  function adCalDone() {
+    const c = ad.cal, mean = (a, f) => a.reduce((x, y) => x + f(y), 0) / Math.max(1, a.length);
+    const Pb = mean(c.b, r => r.pa), Db = mean(c.b, r => r.dn), Pp = mean(c.p, r => r.pa), Dp = mean(c.p, r => r.dn), ge2 = mean(c.p, r => r.ge2 || 0), pk = Math.max(0, ...c.p.map(r => r.pk));
+    ad.cal = null;
+    if (!c.b.length || !c.p.length) return adFall('Could not learn the speaker, so the noise stays at a fixed level.');
+    if (pk > 0.9 || dbOfP(Pp) > 90) return adFall('The test noise was too loud for the microphone, so the noise stays at a fixed level. Try a lower master volume.');
+    if (!(ge2 > 1e-5) || Pp < 2 * Pb) return adFall('The test noise was too quiet to measure, so the noise stays at a fixed level. Try a higher master volume or a quieter room.');
+    ad.k = (Pp - Pb) / ge2; ad.lam = Math.max(Dp - Db, 0) / ge2; ad.rho = Db > 1e-20 ? Pb / Db : 0;
+    const bg0 = dbOfP(Math.max(Pb, pOfDb(AD_FLOOR_DB)));
+    ad.sA = ad.sB = ad.bg = bg0; ad.bgHist = [{ t: 0, d: bg0 }]; ad.v = 0; ad.tRun = 0; ad.gh = [0, 0, 0];
+    ad.Lout = clamp(Math.min(ad.mode === 'match' ? bg0 + ad.off : ad.target, adCap()), 20, 90);
+    ad.phase = 'run'; ad.msg = '';
+  }
+  function adRunStep(dtR) {
+    const dt = dtR * ad.ts, r = adRead(), vg = volGain(), geNow = A.master.gain.value * A.adg.gain.value;
+    ad.gh.push(geNow * geNow); if (ad.gh.length > 3) ad.gh.shift();
+    const ge2 = ad.gh[0], fl = pOfDb(AD_FLOOR_DB);
+    ad.v += dt; ad.tRun += dt;
+    // When our own noise is far louder than the room, the leftover is mostly estimation error, so neither estimate may fall more than 10 dB below what was heard. Output then steps down and the estimate becomes trustworthy again.
+    const bgA = Math.max(r.pa - ad.k * ge2, 0.1 * r.pa, fl); // (a) energy subtraction, in linear power, with a floor
+    const bgB = ad.rho > 0 ? Math.max(ad.rho * Math.max(r.dn - ad.lam * ge2, 0.1 * r.dn, 1e-30), fl) : null; // (b) notch sensing
+    const a = 1 - Math.exp(-dt / (ad.night ? 4 : 2));
+    ad.sA += a * (dbOfP(bgA) - ad.sA); if (bgB !== null) ad.sB += a * (dbOfP(bgB) - ad.sB);
+    ad.bg = bgB !== null ? Math.min(ad.sA, ad.sB) : ad.sA; // the lower of the two, smoothed
+    ad.bgHist.push({ t: ad.v, d: ad.bg }); while (ad.bgHist.length && ad.bgHist[0].t < ad.v - 125) ad.bgHist.shift();
+    let use = ad.bg;
+    if (ad.night) { const w = ad.bgHist.filter(x => x.t >= ad.v - 120).map(x => x.d).sort((x, y) => x - y); use = w[Math.floor(0.1 * (w.length - 1))]; } // L90 of the last 2 min: doors and coughs cannot move it
+    const cap = adCap(), want = Math.max(20, ad.mode === 'match' ? use + ad.off : ad.target);
+    ad.cant = want > cap + 0.25; // out of reach under the ceiling or the master volume: hold, do not climb
+    const goal = ad.cant ? Math.min(ad.Lout, cap) : want, up = ad.night ? 2 / 60 : 4, down = ad.night ? 1 / 60 : 4; // dB per second: night 2 dB/min up, 1 dB/min down
+    ad.Lout += clamp(goal - ad.Lout, -down * dt, up * dt);
+    const fade = Math.min(1, ad.tRun / (ad.night ? 30 : 3));
+    glide(A.adg.gain, clamp(Math.sqrt(pOfDb(ad.Lout) / ad.k) / Math.max(vg, 0.001), 0, 1) * fade, 0.4);
+    ad.out = dbOfP(ad.k * geNow * geNow); ad.want = want;
+    ad.msg = ad.cant ? 'Can\'t keep up, room too loud' : '';
+    ad.note = ad.cant ? (adCap() < ad.ceil ? 'Master volume is the limit. Turn it up to go louder.' : 'The loudest allowed level is the limit.') : '';
+    if (ad.v - ad.histT >= 5 || !ad.hist.length) { ad.histT = ad.v; ad.hist.push({ t: ad.v, bg: ad.bg, out: ad.out }); while (ad.hist[0].t < ad.v - 600) ad.hist.shift(); }
+  }
+  function adFall(msg) { // calibration failed: fixed level, and say so
+    clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'fixed'; ad.msg = msg;
+    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.adg.gain, 1, 0.3); glide(A.nGain.gain, ampNoise(), 0.3); }
+    changed(); adUi();
+  }
+  function adStop(msg) {
+    clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'off'; ad.cant = false; ad.msg = msg || ''; ad.note = '';
+    adNightOff();
+    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.nGain.gain, ampNoise(), 0.05); glide(A.adg.gain, 1, 0.6); tones().forEach(L => applyTone(L, 'level')); }
+    changed(); adUi();
+  }
+  function adRecal() { if (adCtl()) { adStop(); adStart(); } } // a different noise colour changes how the speaker sounds to the microphone
+  function adNightOn() { $('nightdim').hidden = false; if (!document.documentElement.classList.contains('night')) { ad.nightSet = true; setNight(true, false); } }
+  function adNightOff() { $('nightdim').hidden = true; if (ad.nightSet) { ad.nightSet = false; setNight(false, false); } }
+
+  const adModeText = () => (ad.mode === 'match' ? 'Match room +' + ad.off + ' dB' : 'Hold ' + ad.target + ' dB(A)') + ' · ' + (ad.night ? 'Night' : 'Day');
+  function adUi() {
+    const act = adActive(), run = ad.phase === 'run';
+    $('gadapt').setAttribute('aria-pressed', String(act));
+    $('gadapts').textContent = { starting: 'starting', cal: 'learning', run: ad.mode === 'match' ? '+' + ad.off + ' dB over room' : 'hold ' + ad.target + ' dB', fixed: 'fixed level' }[ad.phase] || 'noise follows the room';
+    gstatSync();
+    $('admode').textContent = adModeText();
+    $('adst').textContent = { off: 'Off', starting: 'Starting', cal: 'Learning', run: ad.cant ? 'Can\'t keep up' : 'Running', fixed: 'Fixed level' }[ad.phase];
+    $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
+    $('adnz').textContent = run && ad.out != null ? ad.out.toFixed(0) : '--';
+    const plain = run ? (ad.mode === 'match' ? 'Keeping the noise ' + ad.off + ' dB above the room.' : 'Holding the noise at about ' + ad.target + ' dB(A), estimated.') : 'The noise sets its own level by listening to the room. It uses this phone\'s speaker and microphone.';
+    $('adm').textContent = (ad.msg || plain) + (ad.note ? (ad.msg ? '. ' : ' ') + ad.note : '');
+    $('adgo').textContent = act ? 'Stop' : 'Start';
+    $('adgo').classList.toggle('go', !act);
+    $('adoffw').hidden = ad.mode !== 'match'; $('adtgw').hidden = ad.mode !== 'hold';
+    $('adoffv').textContent = '+' + ad.off + ' dB'; $('adtgv').textContent = ad.target + ' dB(A)';
+    $('adcev').textContent = ad.ceil + ' dB(A)';
+    adDraw();
+  }
+  function adDraw() {
+    const c = $('adh'), w = c.clientWidth; if (!w || $('adsheet').hidden) return;
+    const H = 84, g = fitCanvas(c, w, H), lo = 20, hi = 80, padL = 28, y = v => H - 4 - (H - 8) * (clamp(v, lo, hi) - lo) / (hi - lo);
+    g.font = '400 10px ' + T.mono; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineWidth = 1;
+    for (const v of [30, 50, 70]) { const yy = Math.round(y(v)) + .5; g.strokeStyle = T.line; g.beginPath(); g.moveTo(padL, yy); g.lineTo(w, yy); g.stroke(); g.fillStyle = T.dim; g.fillText(v, 0, yy); }
+    const X = t => padL + (w - padL) * (1 - (ad.v - t) / 600);
+    const line = (key, col) => {
+      const pts = ad.hist.filter(h => h[key] !== null && h[key] !== undefined); if (pts.length < 2) return;
+      g.beginPath(); pts.forEach((h, i) => i ? g.lineTo(X(h.t), y(h[key])) : g.moveTo(X(h.t), y(h[key]))); g.strokeStyle = col; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+    };
+    line('bg', T.dim); line('out', T.accent);
+  }
+  function gstatSync() {
+    const adOn = adActive(), run = ad.phase === 'run';
+    $('gsl').hidden = !sl.on; $('gad').hidden = !adOn; $('gstat').hidden = !sl.on && !adOn;
+    if (adOn) {
+      const t = $('gadt');
+      t.classList.toggle('warn', run && ad.cant || ad.phase === 'fixed');
+      t.innerHTML = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>learning</b>'
+        : ad.phase === 'fixed' ? 'Adaptive <b>fixed level</b>' : ad.cant ? 'Can\'t keep up, room too loud'
+        : 'Adaptive · room <b>' + (ad.bg == null ? '--' : ad.bg.toFixed(0)) + '</b> · noise <b>' + (ad.out == null ? '--' : ad.out.toFixed(0)) + '</b> dB(A)';
+    }
+  }
+
+  // ---- sleep timer ----
+  const slFadeFor = remS => Math.min(60, 0.2 * remS); // last 60 s, or the last 20% of a short timer
+  const fmtMS = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return h ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s); };
+  // The fade is scheduled on the audio clock (a linear ramp on the master gain), so it is smooth and keeps going if the page is throttled.
+  function slSchedule() {
+    if (!sl.on || !A) return;
+    const lvl = playing || refTone ? volGain() : 0, rem = (sl.end - Date.now()) / 1000; if (lvl <= 0 || rem < 0.3) return;
+    const t = A.ctx.currentTime, p = A.master.gain, fl = Math.min(sl.fade, rem), cur = p.value;
+    p.cancelScheduledValues(t); p.setValueAtTime(cur, t);
+    p.linearRampToValueAtTime(rem > fl ? lvl : lvl * rem / fl, t + 0.15);
+    if (rem > fl + 0.2) p.setValueAtTime(lvl, t + rem - fl);
+    p.linearRampToValueAtTime(0, t + rem);
+  }
+  function slTick() {
+    const rem = sl.end - Date.now();
+    if (rem <= 0) { slDone(); return; }
+    if (!sl.fading && rem / 1000 <= sl.fade + 2) { sl.fading = true; slSchedule(); } // backup in case the earlier schedule was lost
+    slRender();
+  }
+  function slRender() {
+    const rem = sl.on ? sl.end - Date.now() : 0;
+    $('gslt').innerHTML = 'Sleep <b>' + fmtMS(rem) + '</b>';
+    $('gsleep').setAttribute('aria-pressed', String(sl.on)); $('gsleeps').textContent = sl.on ? fmtMS(rem) + ' left' : 'stop after a while';
+    $('slnow').textContent = sl.on ? 'The sound fades out and stops in ' + fmtMS(rem) + '.' : 'The sound fades out, then stops. Timer is off.';
+    gstatSync();
+  }
+  function slStart(ms) {
+    sl.on = true; sl.end = Date.now() + ms; sl.fade = slFadeFor(ms / 1000); sl.fading = false;
+    clearInterval(sl.timer); sl.timer = setInterval(slTick, 500); slSchedule(); slRender(); msSync();
+  }
+  function slStop() { // cancel: the sound comes back to the master volume
+    sl.on = false; clearInterval(sl.timer); sl.timer = 0;
+    if (A && (playing || refTone)) { const t = A.ctx.currentTime, p = A.master.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(volGain(), t + 0.3); }
+    slRender();
+  }
+  function slDone() {
+    sl.on = false; clearInterval(sl.timer); sl.timer = 0; sl.fading = false;
+    refStop(); if (playing) stopAll();
+    else if (A) { const t = A.ctx.currentTime; A.master.gain.cancelScheduledValues(t); A.master.gain.setValueAtTime(0, t); }
+    slRender(); toast('Sleep timer finished');
+  }
+  function slSheetSync() {
+    $('slpre').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === slLast.min)));
+    $('slcust').value = slLast.min && ![15, 30, 45, 60, 90].includes(slLast.min) ? slLast.min : '';
+    $('sluntil').value = slLast.until || '23:00'; slRender();
+  }
+  function slBegin(min, extra) {
+    slLast = Object.assign({}, slLast, extra || {}, { min: extra && extra.min !== undefined ? extra.min : slLast.min }); save('sleep', slLast);
+    slStart(min * 60000); closeSheets(false); toast('Sleep in ' + (min >= 60 ? Math.floor(min / 60) + ' h ' + Math.round(min % 60) + ' min' : Math.round(min) + ' min'));
+  }
+  $('gsleep').onclick = e => { slSheetSync(); openSheet('slsheet', e.currentTarget); };
+  $('slpre').addEventListener('click', e => { const b = e.target.closest('button'); if (b) slBegin(+b.dataset.m, { min: +b.dataset.m }); });
+  $('slcset').onclick = () => { const v = Math.round(+$('slcust').value); if (!(v >= 1 && v <= 720)) { toast('Enter 1 to 720 minutes'); return; } slBegin(v, { min: v }); };
+  $('sluset').onclick = () => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec($('sluntil').value); if (!m) { toast('Pick a time'); return; }
+    const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); if (d.getTime() <= Date.now() + 1000) d.setDate(d.getDate() + 1); // past times roll to tomorrow
+    slBegin((d.getTime() - Date.now()) / 60000, { until: $('sluntil').value });
+  };
+  $('sloff').onclick = () => { if (sl.on) slStop(); closeSheets(false); toast('Sleep timer off'); };
+  $('gsl15').onclick = () => { if (!sl.on) return; sl.end += 15 * 60000; sl.fade = slFadeFor((sl.end - Date.now()) / 1000); sl.fading = false; slSchedule(); slRender(); toast('Added 15 min'); };
+  $('gslc').onclick = () => { slStop(); toast('Sleep timer off'); };
+  // Timers are throttled in a background tab, so work out the remaining time from the clock again when the page comes back.
+  document.addEventListener('visibilitychange', () => { if (sl.on) { slTick(); if (sl.on) slSchedule(); } });
+
+  // ---- lock screen controls ----
+  function soundName() {
+    const ts = tones().filter(l => !l.mute), c = G.noise.color[0].toUpperCase() + G.noise.color.slice(1) + ' noise';
+    if (G.noise.on && !ts.length) return adActive() ? 'Adaptive ' + G.noise.color + ' noise' : c;
+    if (!G.noise.on && ts.length === 1) return fmtHz(ts[0].freq) + ' Hz tone';
+    if (!G.noise.on && ts.length) return 'Tones';
+    return G.noise.on ? 'Tones and ' + G.noise.color + ' noise' : 'Sound';
+  }
+  function msSync() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      if (playing && typeof MediaMetadata === 'function') navigator.mediaSession.metadata = new MediaMetadata({ title: 'Decibel', artist: soundName(), album: 'Sound', artwork: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+    } catch {}
+  }
+  if ('mediaSession' in navigator) {
+    const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
+    h('play', () => { if (!playing) play(); });
+    h('pause', () => { if (playing) stopAll(); });
+    h('stop', () => { if (playing) stopAll(); });
+  }
+  // Chrome on Android only shows lock screen controls for media elements, so a silent looping clip plays alongside the Web Audio output.
+  let msEl = null;
+  function msSilence(on) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      if (on) {
+        if (!msEl) {
+          const n = 8000 * 8, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+          w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+          msEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); msEl.loop = true;
+        }
+        const pr = msEl.play(); if (pr && pr.catch) pr.catch(() => {});
+      } else if (msEl) msEl.pause();
+    } catch {}
+  }
+
+  // ---- adaptive controls ----
+  $('gadapt').onclick = e => { adUi(); openSheet('adsheet', e.currentTarget); adDraw(); };
+  $('adgo').onclick = () => { if (adActive()) { adStop('Adaptive stopped.'); toast('Adaptive stopped'); } else adStart(); };
+  seg('admseg', ad.mode, v => { ad.mode = v; adSave(); adUi(); });
+  seg('adnseg', ad.night ? 'night' : 'day', v => { ad.night = v === 'night'; adSave(); if (adActive()) { if (ad.night) adNightOn(); else adNightOff(); } adUi(); });
+  seg('adcseg', ad.color, v => { ad.color = v; adSave(); if (adActive()) { G.noise.color = v; respawnNoise(); changed(); adRecal(); } adUi(); });
+  $('adoff').value = ad.off; fillRange($('adoff')); $('adtg').value = ad.target; fillRange($('adtg'));
+  $('adoff').addEventListener('input', e => { ad.off = +e.target.value; fillRange(e.target); adSave(); adUi(); });
+  $('adtg').addEventListener('input', e => { ad.target = +e.target.value; fillRange(e.target); adSave(); adUi(); });
+  bindFader($('adoff'), 6); bindFader($('adtg'), 50);
+  $('adcm').onclick = () => { disarm(); ad.ceil = Math.max(40, ad.ceil - 5); adSave(); adUi(); };
+  $('adcp').onclick = () => { // above 70 dB(A) needs a second tap
+    if (ad.ceil >= 80) return; const nv = ad.ceil + 5, go = () => { ad.ceil = nv; adSave(); adUi(); };
+    if (nv > 70) twoTap($('adcp'), '+', 'Sure?', go, 'raise the loudest allowed level to ' + nv + ' decibels'); else go();
   };
 
   // ---- drawing (scope on the top half of the display, spectrum strip below) ----
@@ -2324,7 +2742,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
     nameKey: null, nameCand: null, nameCnt: 0, nc: null, ph: 0, last: 0, away: false, level: -120,
     tracks: new Map(), hist: [], sel: null, selEff: null, chroma: new Float64Array(12), cres: null, cDirty: true,
-    pt: null, partsOn: false, pin: -1
+    pt: null, partsOn: false, pexag: false, pnum: false, pg: [], pin: -1
   };
   const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
   const midiOf = f => 69 + 12 * Math.log2(f / A4);
@@ -2750,41 +3168,73 @@ input[type=range]:focus-visible{outline-offset:4px}
     }
     renderParts();
   }
+  const PG_N = 10; // the graph and the table show up to the 10th harmonic
   function renderParts() {
     if (!tn.partsOn) return;
     const pt = tn.pt, body = $('tp-body'); let h = '';
     const row = (n, a, b, c, d) => '<tr><td>' + n + '</td><td' + (a === '--' ? ' class="dim"' : '') + '>' + a + '</td><td>' + b + '</td><td' + (c === '--' ? ' class="dim"' : '') + '>' + c + '</td><td' + (d === '--' ? ' class="dim"' : '') + '>' + d + '</td></tr>';
     if (!pt) {
-      for (let n = 1; n <= 8; n++) h += row(n, '--', '--', '--', '--');
+      for (let n = 1; n <= PG_N; n++) h += row(n, '--', '--', '--', '--');
       body.innerHTML = h; $('tp-title').textContent = 'Partials'; $('tp-sub').textContent = '';
       $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its partials.') : 'Tap LISTEN, then play a note.';
-      tn.ptv = null; drawParts(); return;
+      tn.pg = null; drawParts(); return;
     }
-    const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= 8), mx = Math.max(1e-12, ...sh.map(p => p.amp)), vals = [];
-    for (let n = 1; n <= 8; n++) {
-      const p = sh.find(q => q.n === n), ideal = n * f0;
-      if (!p) { h += row(n, '--', ideal.toFixed(1), '--', '--'); vals.push(null); continue; }
-      const dev = 1200 * Math.log2(p.f / ideal), lv = 20 * Math.log10(p.amp / mx);
-      h += row(n, p.f.toFixed(1), ideal.toFixed(1), fmtC(dev), lv.toFixed(1)); vals.push(lv);
+    const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= PG_N), mx = Math.max(1e-12, ...sh.map(p => p.amp));
+    tn.pg = { f0, parts: sh.map(p => ({ n: p.n, f: p.f, lv: 20 * Math.log10(p.amp / mx) })) };
+    for (let n = 1; n <= PG_N; n++) {
+      const p = tn.pg.parts.find(q => q.n === n), ideal = n * f0;
+      if (!p) { h += row(n, '--', ideal.toFixed(1), '--', '--'); continue; }
+      h += row(n, p.f.toFixed(1), ideal.toFixed(1), fmtC(1200 * Math.log2(p.f / ideal)), p.lv.toFixed(1));
     }
-    body.innerHTML = h; tn.ptv = vals;
+    body.innerHTML = h;
     $('tp-title').textContent = 'Partials · ' + nmInfo(pt.m).name; $('tp-sub').textContent = f0.toFixed(2) + ' Hz';
-    $('tp-b').textContent = pt.parts.length < 3 ? 'Needs 3 or more clear partials' : pt.B < 0.00005 ? 'Pure overtones' : 'Stretch (B) ' + pt.B.toFixed(5) + ', ' + (pt.B < 0.0002 ? 'slightly stretched' : 'stretched, piano-like');
+    $('tp-b').textContent = pt.parts.length < 3 ? 'Needs 3 or more clear lines' : (pt.B < 0.00005 ? 'Lines sit on their marks' : pt.B < 0.0002 ? 'Slightly stretched' : 'Stretched, piano-like') + (tn.pnum ? ' · B ' + pt.B.toFixed(5) : '');
     drawParts();
   }
+  // Frequency graph: x is linear in Hz from 0 to just past the 10th harmonic. Each partial is a vertical line whose height is its level against the strongest. Dashed marks sit where whole-number harmonics would be.
   function drawParts() {
     if (!tn.partsOn || tab !== 'tuner') return;
     const c = $('tp-chart'), w = c.clientWidth; if (!w) return;
-    const H = 84, g = fitCanvas(c, w, H), base = H - 18, top = 6, slot = w / 8, v = tn.ptv || [];
-    g.font = '400 10px ' + T.mono; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.lineWidth = 1;
-    g.strokeStyle = T.line; for (const lv of [0, -20, -40, -60]) { const y = Math.round(top + (base - top) * (-lv / 60)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-    for (let i = 0; i < 8; i++) {
-      const x = i * slot, bw = slot * 0.5;
-      g.fillStyle = T.dim; g.fillText(String(i + 1), x + slot / 2, H - 4);
-      if (v[i] === null || v[i] === undefined) { g.fillStyle = T.line; g.fillRect(x + (slot - bw) / 2, base - 2, bw, 2); continue; }
-      const hh = (base - top) * (clamp(v[i], -60, 0) + 60) / 60;
-      g.fillStyle = i === 0 ? T.accent : T.ink; g.fillRect(x + (slot - bw) / 2, base - hh, bw, Math.max(2, hh));
+    const H = 176, g = fitCanvas(c, w, H), padL = 30, padR = 8, top = 36, base = H - 24, pw = w - padL - padR, pg = tn.pg, f0 = pg ? pg.f0 : 0;
+    const xmax = f0 ? Math.min(10.5 * f0, 12000) : 1000, X = f => padL + pw * clamp(f / xmax, 0, 1), Y = lv => base - (base - top) * (clamp(lv, -60, 0) + 60) / 60;
+    g.font = '400 10px ' + T.mono; g.lineWidth = 1; g.textBaseline = 'alphabetic';
+    // level grid
+    g.textAlign = 'left'; g.fillStyle = T.dim;
+    for (const lv of [0, -20, -40, -60]) { const y = Math.round(Y(lv)) + .5; g.strokeStyle = T.line; g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke(); g.fillText(lv === 0 ? '0 dB' : String(lv), 0, y + 3); }
+    // frequency grid in Hz, with a step that gives about five or six lines
+    const raw = xmax / 6, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw) || raw;
+    g.textAlign = 'center';
+    for (let f = step; f < xmax; f += step) {
+      const x = Math.round(X(f)) + .5; g.strokeStyle = T.line; g.beginPath(); g.moveTo(x, top - 4); g.lineTo(x, base); g.stroke();
+      g.fillStyle = T.dim; g.fillText(f >= 1000 ? +(f / 1000).toFixed(2) + 'k' : String(Math.round(f)), x, H - 8);
     }
+    g.textAlign = 'right'; g.fillStyle = T.dim; g.fillText('Hz', w - padR, H - 8);
+    g.strokeStyle = T.dim; g.beginPath(); g.moveTo(padL, base + .5); g.lineTo(w - padR, base + .5); g.stroke();
+    tn.pgLines = [];
+    if (!pg) { g.textAlign = 'center'; g.fillStyle = T.dim; g.fillText(tn.on ? 'WAITING FOR A NOTE' : 'NOT LISTENING', padL + pw / 2, (top + base) / 2); return; }
+    // dashed marks at the ideal harmonics
+    g.save(); g.setLineDash([3, 3]); g.strokeStyle = T.dim; g.globalAlpha = .9;
+    for (let n = 1; n <= PG_N && n * f0 <= xmax; n++) { const x = Math.round(X(n * f0)) + .5; g.beginPath(); g.moveTo(x, top - 4); g.lineTo(x, base); g.stroke(); }
+    g.restore();
+    for (let n = 1; n <= PG_N && n * f0 <= xmax; n++) { const x = X(n * f0); g.fillStyle = T.dim; g.beginPath(); g.moveTo(x - 3, base + 6); g.lineTo(x + 3, base + 6); g.lineTo(x, base + 1); g.closePath(); g.fill(); }
+    // the measured lines; EXAGGERATE multiplies each one's drift from its ideal mark by 10
+    const K = tn.pexag ? 10 : 1; let lastX = -99;
+    for (const p of pg.parts) {
+      const ideal = p.n * f0; if (ideal > xmax) continue;
+      const x = Math.round(X(ideal + K * (p.f - ideal))) + .5, y = Y(p.lv), first = p.n === 1;
+      g.strokeStyle = first ? T.accent : T.ink; g.fillStyle = g.strokeStyle; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, base); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+      let label = '';
+      if (first) label = 'Fundamental';
+      else { const mi = midiOf(p.f), m = Math.round(mi); if (Math.abs(mi - m) * 100 <= 40) label = nmInfo(m).name; }
+      if (label) {
+        g.font = '500 10px ' + T.mono; g.fillStyle = first ? T.accent : T.ink; g.textAlign = first ? 'left' : 'center';
+        if (first) g.fillText(label, clamp(x - 4, 2, w - 80), 14);
+        else if (x - lastX >= 22) { g.fillText(label, x, Math.max(top - 2, y - 7)); lastX = x; }
+      }
+      tn.pgLines.push({ n: p.n, x, y, label });
+    }
+    if (tn.pexag) { g.font = '500 10px ' + T.mono; g.fillStyle = T.accent; g.textAlign = 'right'; g.fillText('DRIFT x10', w - padR, 14); }
   }
 
   // ---- drawing ----
@@ -2881,7 +3331,7 @@ input[type=range]:focus-visible{outline-offset:4px}
     osc.type = 'sine'; osc.frequency.value = refFreq();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.03);
     osc.connect(g); g.connect(a.mix); osc.start(t);
-    refTone = { osc, g }; if (!playing) rampMaster(volGain());
+    refTone = { osc, g }; if (!playing) { rampMaster(volGain()); slSchedule(); }
     syncTunerUI();
   }
   function refStop() {
@@ -2927,12 +3377,15 @@ input[type=range]:focus-visible{outline-offset:4px}
     $('a4chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === A4)));
     syncTr(TR); syncIn(INS); a4Rul.sync();
     $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
-    $('tn-part').setAttribute('aria-pressed', String(tn.partsOn)); $('tp-screen').hidden = !tn.partsOn;
+    $('tn-part').setAttribute('aria-pressed', String(tn.partsOn)); $('tp-wrap').hidden = !tn.partsOn;
+    $('tp-exag').setAttribute('aria-pressed', String(tn.pexag)); $('tp-num').setAttribute('aria-pressed', String(tn.pnum)); $('tp-tab').hidden = !tn.pnum;
     $('tn-refbtn').setAttribute('aria-pressed', String(!!refTone));
     $('tn-refbtn').setAttribute('aria-label', refTone ? 'Stop the reference tone' : 'Play the reference tone for the current note');
     $('tn-strings').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(tn.pin === i)));
   }
   $('tn-part').onclick = () => { tn.partsOn = !tn.partsOn; tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
+  $('tp-exag').onclick = () => { tn.pexag = !tn.pexag; syncTunerUI(); drawParts(); };
+  $('tp-num').onclick = () => { tn.pnum = !tn.pnum; syncTunerUI(); renderParts(); };
   window.addEventListener('resize', () => tunerDraw(0));
   window.__tuner = { // test hook
     state: () => {
@@ -2940,7 +3393,8 @@ input[type=range]:focus-visible{outline-offset:4px}
       return {
         mode: tn.mode, on: tn.on, f: d && d.f, cents: d && d.cents, sd: d && d.sd, stable: d && d.stable, name: d ? nmInfo(d.m).name : null, idx: d ? d.idx : null, level: tn.level, a4: A4, sr: MIC.ctx && MIC.ctx.sampleRate,
         notes: shownNotes().map(t => ({ name: nmInfo(Math.round(midiOf(Math.pow(2, t.d.lf)))).name, f0: Math.pow(2, t.d.lf), cents: (midiOf(Math.pow(2, t.d.lf)) - Math.round(midiOf(Math.pow(2, t.d.lf)))) * 100, B: t.d.B, conf: t.d.conf })),
-        chord: $('tc-name').textContent, pt: tn.pt && { f0: tn.pt.f0, B: tn.pt.B, n: tn.pt.parts.length }, worklet: !!tn.node
+        chord: $('tc-name').textContent, pt: tn.pt && { f0: tn.pt.f0, B: tn.pt.B, n: tn.pt.parts.length }, worklet: !!tn.node,
+        graph: { lines: (tn.pgLines || []).map(l => ({ n: l.n, x: Math.round(l.x), label: l.label })), exag: tn.pexag, numbers: tn.pnum, tableHidden: $('tp-tab').hidden }
       };
     }
   };
@@ -3332,9 +3786,17 @@ input[type=range]:focus-visible{outline-offset:4px}
     g.fillStyle = T.dim; g.textAlign = 'left'; g.fillText('-20 s', 2, H - 6); g.textAlign = 'right'; g.fillText('now', w - 2, H - 6);
   }
 
+  Object.assign(window.__decibel, { // test hooks for adaptive noise and the sleep timer
+    adState: () => ({ phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil, color: ad.color,
+      adg: A ? A.adg.gain.value : null, master: A ? A.master.gain.value : null, wet: A ? A.wet.gain.value : null, dry: A ? A.dry.gain.value : null, nGain: A ? A.nGain.gain.value : null }),
+    adTest: (kv, bg) => { ad.test = { kv, bg: bg || 0 }; }, adBg: v => { if (ad.test) ad.test.bg = v; }, adTimeScale: n => { ad.ts = n; },
+    sleepStart: ms => slStart(ms),
+    state: () => ({ playing, master: A ? A.master.gain.value : null, ctx: A ? A.ctx.state : null, sleepOn: sl.on, sleepRemMs: sl.on ? sl.end - Date.now() : 0, fade: sl.fade, nightClass: document.documentElement.classList.contains('night') })
+  });
   buildStrings(); syncTunerUI(); renderNote(null); renderChord(); renderParts();
 
   buildPads(); renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncKeys();
+  adUi(); slRender();
   syncMore(); syncHold(); setView(view, false); tgtSync(); hintsSync(); findInit();
 
   // Install prompt
