@@ -592,6 +592,21 @@ input[type=range]:focus-visible{outline-offset:2px}
         <p class="note" id="ncnote"></p>
       </section>
       <section class="sec">
+        <h2 class="slab">03 / Blend</h2>
+        <div class="fader"><div class="row"><label class="lab" for="nbw">White</label><output id="nbwv" for="nbw"></output></div><input id="nbw" type="range" min="0" max="100" step="1" value="0"></div>
+        <div class="fader"><div class="row"><label class="lab" for="nbp">Pink</label><output id="nbpv" for="nbp"></output></div><input id="nbp" type="range" min="0" max="100" step="1" value="100"></div>
+        <div class="fader"><div class="row"><label class="lab" for="nbb">Brown</label><output id="nbbv" for="nbb"></output></div><input id="nbb" type="range" min="0" max="100" step="1" value="0"></div>
+        <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
+      </section>
+      <section class="sec">
+        <h2 class="slab">04 / Shape</h2>
+        <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
+        <div class="fader"><div class="row"><label class="lab" for="nsh">High tone</label><output id="nshv" for="nsh"></output></div><input id="nsh" type="range" min="-12" max="12" step="1" value="0"></div>
+        <div class="fader"><div class="row"><label class="lab" for="nsw">Width</label><output id="nswv" for="nsw"></output></div><input id="nsw" type="range" min="0" max="100" step="1" value="100"></div>
+        <div class="fader"><div class="row"><label class="lab" for="nss">Swell</label><output id="nssv" for="nss"></output></div><input id="nss" type="range" min="0" max="100" step="1" value="0"></div>
+        <p class="note" id="nsnote"></p>
+      </section>
+      <section class="sec">
         <div class="switchrow">
           <span class="srl"><b id="gadapt-l">Adapt to the room</b><small id="gadapts">The noise follows how loud the room is</small></span>
           <button id="gadapt" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="gadapt-l"><i></i></button>
@@ -599,14 +614,14 @@ input[type=range]:focus-visible{outline-offset:2px}
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
         <div class="adpanel" id="adpanel" hidden>
           <div class="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
+          <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="25" step="1" value="6"></div>
+          <div class="fader" id="adtgw" hidden><div class="row"><label class="lab" for="adtg">Level (estimated)</label><output id="adtgv" for="adtg"></output></div><input id="adtg" type="range" min="30" max="70" step="1" value="50"></div>
           <div class="grp view" style="gap:8px"><span class="lab" id="adnl">Time of day</span>
             <div class="seg" id="adnseg" role="group" aria-labelledby="adnl"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="night" aria-pressed="false">Night</button></div></div>
           <div class="grp view" style="gap:8px"><span class="lab" id="admdl">Follow</span>
             <div class="seg" id="admseg" role="group" aria-labelledby="admdl"><button type="button" data-v="match" aria-pressed="true">Room level</button><button type="button" data-v="hold" aria-pressed="false">Fixed level</button></div></div>
-          <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="15" step="1" value="6"></div>
-          <div class="fader" id="adtgw" hidden><div class="row"><label class="lab" for="adtg">Level (estimated)</label><output id="adtgv" for="adtg"></output></div><input id="adtg" type="range" min="30" max="70" step="1" value="50"></div>
           <div class="grp view" style="gap:8px"><span class="lab" id="adel">Loudest allowed</span>
-            <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">70 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
+            <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">80 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
           <p class="note" id="adnote">Day follows the room within a few seconds. Night follows only the quiet background, ignores doors and coughs, changes very slowly and dims the screen. Volume is the limit. All levels are estimates.</p>
         </div>
       </section>
@@ -1288,10 +1303,21 @@ input[type=range]:focus-visible{outline-offset:2px}
     const lv = Number(o.level), fr = Number(o.freq);
     return { id: nid++, wave: WAVES.includes(o.wave) ? o.wave : 'sine', freq: clamp(Number.isFinite(fr) && o.freq != null ? fr : 440, FMIN, FMAX), level: o.level != null && Number.isFinite(lv) ? clamp(lv, 0, 100) : 50, mute: !!o.mute };
   };
-  const mkNoise = o => {
-    o = o || {}; const lv = Number(o.level);
-    return { on: !!o.on, color: COLORS.includes(o.color) ? o.color : 'pink', level: o.level != null && Number.isFinite(lv) ? clamp(lv, 0, 100) : 40 };
+  // Noise is a blend of white, pink and brown (0 to 100 each) plus a shape: Low and High tone in dB, Width and Swell 0 to 100.
+  // A save with only a colour becomes a pure blend of that colour. The noise level is not saved: Volume is the control, and it starts at 30%.
+  const mixOf = o => {
+    const m = { white: 0, pink: 0, brown: 0 }, src = o && o.mix && typeof o.mix === 'object' ? o.mix : null;
+    if (src) COLORS.forEach(c => { const v = Number(src[c]); m[c] = Number.isFinite(v) ? Math.round(clamp(v, 0, 100)) : 0; });
+    if (!COLORS.some(c => m[c] > 0)) m[o && COLORS.includes(o.color) ? o.color : 'pink'] = 100;
+    return m;
   };
+  const domColour = m => COLORS.reduce((b, c) => m[c] > m[b] ? c : b, 'white');
+  const mkNoise = o => {
+    o = o || {}; const num = (v, a, b, d) => v !== null && v !== undefined && Number.isFinite(+v) ? clamp(Math.round(+v), a, b) : d, mix = mixOf(o);
+    return { on: !!o.on, color: domColour(mix), level: 100, mix, low: num(o.low, -12, 12, 0), high: num(o.high, -12, 12, 0), width: num(o.width, 0, 100, 100), swell: num(o.swell, 0, 100, 0) };
+  };
+  const pureColour = () => { const on = COLORS.filter(c => G.noise.mix[c] > 0); return on.length === 1 ? on[0] : null; };
+  const noiseName = () => { const p = pureColour(); return p ? p + ' noise' : 'blended noise'; };
   // Saved shape: { layers: [...], noise, vol, mode }. Old saves have no mode: Noise if only the noise was sounding, else Tone.
   const slotsFrom = arr => { const s = Array(GMAX).fill(null); arr.slice(0, GMAX).forEach((o, i) => { s[i] = o && typeof o === 'object' ? mkLayer(o) : null; }); return s; };
   const savedGen = load('gen', null);
@@ -1307,7 +1333,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   // Adaptive noise settings (saved) and run state (not saved). Sleep timer state.
   const adLoad = o => {
     o = o && typeof o === 'object' ? o : {}; const n = (v, a, b, d) => v !== null && v !== undefined && Number.isFinite(+v) ? clamp(Math.round(+v), a, b) : d;
-    return { mode: o.mode === 'hold' ? 'hold' : 'match', off: n(o.off, 0, 15, 6), target: n(o.target, 30, 70, 50), night: o.night === true, ceil: n(o.ceil, 40, 80, 70), color: o.color === 'brown' ? 'brown' : 'pink' };
+    return { mode: o.mode === 'hold' ? 'hold' : 'match', off: n(o.off, 0, 25, 6), target: n(o.target, 30, 70, 50), night: o.night === true, ceil: n(o.ceil, 40, 90, 80) };
   };
   const ad = Object.assign(adLoad(load('adaptive', null)), {
     phase: 'off', msg: '', note: '', ts: 1, k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, Lout: 20, v: 0, tRun: 0, cant: false,
@@ -1317,11 +1343,12 @@ input[type=range]:focus-visible{outline-offset:2px}
   let slLast = load('sleep', null); slLast = slLast && typeof slLast === 'object' ? slLast : {};
   const adCtl = () => ad.phase === 'cal' || ad.phase === 'run';  // the adaptive gain is in charge of the noise level
   const adActive = () => ad.phase !== 'off';
-  const FIXCAP = 0.25; // when adaptive falls back to a fixed level, the noise gain (after master) never goes above this
+  const NBOOST = Math.pow(10, 6.5 / 20); // noise-only boost (+6.5 dB, which puts full Volume at about -8 dBFS RMS after the limiter) between the adaptive gain and the mix. Tones do not get it.
+  const FIXCAP = 0.25 / NBOOST; // when adaptive falls back to a fixed level, the noise gain before the boost (after master) never goes above this, the same loudness as before the boost
   const tones = () => G.slots.filter(Boolean);
   const plainOf = ({ wave, freq, level, mute }) => ({ wave, freq, level, mute });
   const plainLayers = () => tones().map(plainOf);
-  const saveGenNow = () => save('gen', { layers: G.slots.map(l => l ? plainOf(l) : null), noise: G.noise, vol: G.vol, mode: G.mode });
+  const saveGenNow = () => save('gen', { layers: G.slots.map(l => l ? plainOf(l) : null), noise: { on: G.noise.on, color: G.noise.color, mix: G.noise.mix, low: G.noise.low, high: G.noise.high, width: G.noise.width, swell: G.noise.swell }, vol: G.vol, mode: G.mode });
   let saveT = 0;
   const saveGen = () => { clearTimeout(saveT); saveT = setTimeout(saveGenNow, 250); };
   window.addEventListener('pagehide', saveGenNow);
@@ -1330,49 +1357,79 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- audio engine ----
   let A = null, playing = false, seq = 0, suspendT = 0, nvoice = null;
-  const voices = new Map(), noiseBufs = {};
+  const voices = new Map();
   const ampTone = L => L.mute || adActive() || G.mode !== 'tone' ? 0 : L.level / 100 * 0.5; // adaptive and Noise are noise only
   const volGain = () => G.vol / 100;
   const ampNoise = () => adCtl() ? 1 : Math.min(G.noise.level / 100, ad.phase === 'fixed' ? FIXCAP / Math.max(volGain(), 0.05) : 1);
   let refTone = null; // the tuner's reference tone, played through this same output path
   const idleMaster = () => refTone ? volGain() : 0;
 
-  // Soft limiter: linear up to 0.6, then saturating toward 1. Input is pre-scaled by 0.25 so sums up to 4 stay smooth.
+  // Soft limiter: linear up to 0.6, then saturating toward 0.85. The ceiling leaves room for the 2x oversampling to ring without reaching full scale, so loud noise never hard clips. Input is pre-scaled by 0.25 so sums up to 4 stay smooth.
   function limiterCurve() {
     const n = 4097, c = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const x = 4 * (i / (n - 1) * 2 - 1), a = Math.abs(x), y = a <= 0.6 ? a : 0.6 + 0.4 * Math.tanh((a - 0.6) / 0.4); c[i] = x < 0 ? -y : y; }
+    for (let i = 0; i < n; i++) { const x = 4 * (i / (n - 1) * 2 - 1), a = Math.abs(x), y = a <= 0.6 ? a : 0.6 + 0.25 * Math.tanh((a - 0.6) / 0.25); c[i] = x < 0 ? -y : y; }
     return c;
   }
   function ensureAudio() {
     if (A) return A;
-    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let c; // 'playback' asks for bigger output buffers, so the noise does not stutter while the microphone and analysers are busy
+    try { c = new AC({ latencyHint: 'playback' }); } catch { c = new AC(); }
+    A = buildGraph(c, c.destination); applyNoise(A, true);
+    return A;
+  }
+  // The whole output graph. Noise: three colour voices -> width -> low and high tone -> swell -> level -> (notches or straight) -> adaptive gain -> boost.
+  function buildGraph(c, dest) {
     const mix = c.createGain();
-    // Noise path: pad level, then either straight through or through three narrow notches (adaptive sensing), then the adaptive gain.
     const nGain = c.createGain(); nGain.gain.value = ampNoise();
-    const adg = c.createGain(), dry = c.createGain(), wet = c.createGain(), nn = makeNotches(c); wet.gain.value = 0;
-    nGain.connect(dry); dry.connect(adg); nGain.connect(nn.in); nn.out.connect(wet); wet.connect(adg); adg.connect(mix);
+    const adg = c.createGain(), dry = c.createGain(), wet = c.createGain(), boost = c.createGain(), nn = makeNotches(c); wet.gain.value = 0; boost.gain.value = NBOOST;
+    nGain.connect(dry); dry.connect(adg); nGain.connect(nn.in); nn.out.connect(wet); wet.connect(adg); adg.connect(boost); boost.connect(mix);
+    const bw = {}, inp = c.createGain(); inp.channelCount = 2; inp.channelCountMode = 'explicit';
+    COLORS.forEach(col => { const g = c.createGain(); g.gain.value = 0; g.connect(inp); bw[col] = g; });
+    const split = c.createChannelSplitter(2), merge = c.createChannelMerger(2), wg = {};
+    inp.connect(split);
+    [['ll', 0, 0], ['lr', 0, 1], ['rr', 1, 1], ['rl', 1, 0]].forEach(([k, from, to]) => { const g = c.createGain(); split.connect(g, from); g.connect(merge, 0, to); wg[k] = g; });
+    const lo = c.createBiquadFilter(), hi = c.createBiquadFilter(), sw = c.createGain();
+    lo.type = 'lowshelf'; lo.frequency.value = 200; hi.type = 'highshelf'; hi.frequency.value = 4000;
+    merge.connect(lo); lo.connect(hi); hi.connect(sw); sw.connect(nGain);
+    const lfo = [[1 / 9, 0.65], [1 / 6.3, 0.35]].map(([f]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(sw.gain); o.start(); return { o, g }; });
     const master = c.createGain(); master.gain.value = 0;
     const pre = c.createGain(); pre.gain.value = 0.25;
-    const shaper = c.createWaveShaper(); shaper.curve = limiterCurve(); shaper.oversample = '2x';
+    const shaper = c.createWaveShaper(); shaper.curve = limiterCurve(); shaper.oversample = G.mode === 'noise' ? 'none' : '2x'; // noise has no need of oversampling, and without it the limiter output can never pass 0.85
     const an = c.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.6; an.minDecibels = -100; an.maxDecibels = -10;
-    mix.connect(master); master.connect(pre); pre.connect(shaper); shaper.connect(c.destination); shaper.connect(an);
-    A = { ctx: c, mix, nGain, adg, dry, wet, master, an, tbuf: new Float32Array(an.fftSize), fbuf: new Uint8Array(an.frequencyBinCount) };
-    return A;
+    mix.connect(master); master.connect(pre); pre.connect(shaper); shaper.connect(dest); shaper.connect(an);
+    return { ctx: c, mix, nGain, adg, dry, wet, boost, master, an, bw, wg, lo, hi, sw, lfo, shaper, tbuf: new Float32Array(an.fftSize), fbuf: new Uint8Array(an.frequencyBinCount) };
   }
   function makeNotches(c) { // two cascaded notches at each frequency: deep and narrow, so the hole is easy to read and hard to hear
     const inp = c.createGain(); let node = inp;
     AD_NOTCH.forEach(f => { for (let j = 0; j < 2; j++) { const b = c.createBiquadFilter(); b.type = 'notch'; b.frequency.value = f; b.Q.value = 5; node.connect(b); node = b; } });
     return { in: inp, out: node };
   }
-  function glide(p, v, tc) {
-    const t = A.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(v, t, tc || 0.015);
+  function glideOn(c, p, v, tc) {
+    const t = c.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(v, t, tc || 0.015);
+  }
+  const glide = (p, v, tc) => glideOn(A.ctx, p, v, tc);
+  // Blend weights, scaled by the root sum of squares so the loudness stays about constant. A pure colour is the same loudness at any fader position.
+  function blendGains(m) { const s = Math.sqrt(COLORS.reduce((t, c) => t + Math.pow(m[c] / 100, 2), 0)); return COLORS.map(c => s > 0 ? m[c] / 100 / s : 0); }
+  // Push the blend and shape to the graph. Every change glides, so nothing clicks. The swell rests while adaptive is on, so it cannot confuse the room estimate.
+  function applyNoise(O, instant) {
+    O = O || A; if (!O) return;
+    const n = G.noise, gs = blendGains(n.mix), set = (p, v, tc) => { if (instant) p.value = v; else glideOn(O.ctx, p, v, tc || 0.06); };
+    COLORS.forEach((c, i) => set(O.bw[c].gain, gs[i]));
+    set(O.lo.gain, n.low); set(O.hi.gain, n.high);
+    const th = (1 - n.width / 100) * Math.PI / 4, p = Math.cos(th), q = Math.sin(th); // 0 = mono (both ears get the same mix), 100 = left and right fully independent
+    set(O.wg.ll.gain, p); set(O.wg.rr.gain, p); set(O.wg.lr.gain, q); set(O.wg.rl.gain, q);
+    const D = adActive() ? 0 : n.swell / 100 * 8, lo = Math.pow(10, -D / 20), mid = (1 + lo) / 2, amp = (1 - lo) / 2; // up to 8 dB deep, never silent
+    set(O.sw.gain, mid, 0.4); set(O.lfo[0].g.gain, amp * 0.65, 0.4); set(O.lfo[1].g.gain, amp * 0.35, 0.4);
   }
   function rampMaster(target) {
     const t = A.ctx.currentTime, p = A.master.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(target, t + 0.03);
   }
-  function makeNoise(color, c) {
-    const sr = c.sampleRate, N = Math.round(sr * 4), F = 2048, raw = new Float32Array(N + F);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+  // Noise buffers: about 10 s of stereo per colour, left and right independent, with a crossfaded seam so the loop is seamless.
+  // Built without an audio context, so they can be made ahead of time. Each is made once and cached.
+  const NOISE_SR = 48000, NOISE_SEC = 10;
+  function noiseChannel(color, N, F, W) {
+    const raw = new Float32Array(N + F + W); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
     for (let i = 0; i < raw.length; i++) {
       const w = Math.random() * 2 - 1;
       if (color === 'pink') { // Paul Kellet filter
@@ -1383,13 +1440,27 @@ input[type=range]:focus-visible{outline-offset:2px}
         last = (last + 0.02 * w) / 1.02; raw[i] = last * 3.5;
       } else raw[i] = w;
     }
-    const buf = c.createBuffer(1, N, sr), out = buf.getChannelData(0);
-    for (let i = 0; i < N; i++) out[i] = raw[i];
-    for (let i = 0; i < F; i++) { const k = i / F; out[i] = raw[i] * k + raw[N + i] * (1 - k); } // seamless loop
-    let s = 0, pk = 0; for (let i = 0; i < N; i++) { s += out[i] * out[i]; pk = Math.max(pk, Math.abs(out[i])); }
-    let gain = 0.2 / Math.sqrt(s / N); if (pk * gain > 0.98) gain = 0.98 / pk;
-    for (let i = 0; i < N; i++) out[i] *= gain;
-    return buf;
+    const out = new Float32Array(N); // skip the first W samples, where the filters are still settling
+    for (let i = 0; i < N; i++) out[i] = raw[W + i];
+    for (let i = 0; i < F; i++) { const k = i / F; out[i] = raw[W + i] * k + raw[W + N + i] * (1 - k); }
+    return out;
+  }
+  const noiseBufs = {};
+  function noiseBuffer(color) {
+    if (noiseBufs[color]) return noiseBufs[color];
+    const sr = NOISE_SR, N = sr * NOISE_SEC, ch = [noiseChannel(color, N, 4096, 8192), noiseChannel(color, N, 4096, 8192)];
+    let s = 0, pk = 0; for (const d of ch) for (let i = 0; i < N; i++) { s += d[i] * d[i]; const a = Math.abs(d[i]); if (a > pk) pk = a; }
+    let gain = 0.2 / Math.sqrt(s / (2 * N)); if (pk * gain > 0.98) gain = 0.98 / pk;
+    ch.forEach(d => { for (let i = 0; i < N; i++) d[i] *= gain; });
+    let buf; try { buf = new AudioBuffer({ numberOfChannels: 2, length: N, sampleRate: sr }); } catch { buf = new OfflineAudioContext(2, 1, sr).createBuffer(2, N, sr); }
+    buf.copyToChannel(ch[0], 0); buf.copyToChannel(ch[1], 1);
+    return (noiseBufs[color] = buf);
+  }
+  function warmNoise() { // make each colour while the page is idle, the saved blend first, so nothing is made at the moment Play is pressed
+    const order = COLORS.slice().sort((x, y) => G.noise.mix[y] - G.noise.mix[x]); let i = 0;
+    const later = f => { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 3000 }); else setTimeout(f, 400); };
+    const step = () => { if (i < order.length) { try { noiseBuffer(order[i++]); } catch {} later(step); } };
+    later(step);
   }
   function spawnTone(L) {
     const c = A.ctx, t = c.currentTime;
@@ -1398,13 +1469,20 @@ input[type=range]:focus-visible{outline-offset:2px}
     osc.connect(g); g.connect(A.mix); osc.start(t);
     voices.set(L.id, { osc, g });
   }
-  function spawnNoise() {
-    const c = A.ctx, t = c.currentTime, col = G.noise.color, key = col + c.sampleRate;
-    const buf = noiseBufs[key] || (noiseBufs[key] = makeNoise(col, c));
+  // One looping source per colour that is in the blend, each into its own gain. Sources start at a random point in the loop.
+  function addNoiseVoice(v, col) {
+    const c = A.ctx, t = c.currentTime, buf = noiseBuffer(col);
     const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.03);
-    src.connect(g); g.connect(A.nGain); src.start(t, Math.random() * 3);
-    return { osc: src, g };
+    src.connect(g); g.connect(A.bw[col]); src.start(t, Math.random() * buf.duration);
+    v.src[col] = src; v.g[col] = g;
+  }
+  function spawnNoise() { const v = { src: {}, g: {} }; COLORS.forEach(col => { if (G.noise.mix[col] > 0) addNoiseVoice(v, col); }); return v; }
+  function ensureNoiseVoices() { if (playing && A && nvoice) COLORS.forEach(col => { if (G.noise.mix[col] > 0 && !nvoice.src[col]) addNoiseVoice(nvoice, col); }); }
+  function retireNoise(v) {
+    const t = A.ctx.currentTime;
+    COLORS.forEach(col => { const src = v.src[col], g = v.g[col]; if (!src) return; const p = g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + 0.03);
+      src.stop(t + 0.06); src.onended = () => { try { src.disconnect(); g.disconnect(); } catch {} }; });
   }
   function retire(v) {
     const t = A.ctx.currentTime, p = v.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + 0.03);
@@ -1427,16 +1505,17 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!A) return;
     rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
-    if (nvoice) { retire(nvoice); nvoice = null; }
+    if (nvoice) { retireNoise(nvoice); nvoice = null; }
     clearTimeout(suspendT);
     suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
   }
   $('gplay').onclick = () => { if (playing) stopAll(); else { hintUse('make'); play(); } };
   // Used by the meter's Aim for a level: pink noise at 50%, at the current volume.
   function genPinkOnly() {
-    G.noise.color = 'pink'; G.noise.level = 50;
+    Object.assign(G.noise, { color: 'pink', level: 50, mix: { white: 0, pink: 100, brown: 0 }, low: 0, high: 0, width: 100, swell: 0 }); applyNoise(A);
     if (G.mode !== 'noise') makeMode('noise');
     else { respawnNoise(); if (A) glide(A.nGain.gain, ampNoise()); changed(); }
+    noiseSync(); adRecalSoon();
     setTab('gen', true);
     if (!playing) play();
     toast('Pink noise at 50%, volume ' + G.vol + '%');
@@ -1470,7 +1549,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   function respawnNoise() {
     if (!playing || !A) return;
-    if (nvoice) { retire(nvoice); nvoice = null; }
+    if (nvoice) { retireNoise(nvoice); nvoice = null; }
     if (G.noise.on) nvoice = spawnNoise();
   }
 
@@ -1490,8 +1569,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!L) { // noise
       const n = G.noise, auto = adCtl();
       $('dlab').textContent = 'Noise'; $('dvoice').textContent = auto ? 'ADAPTING' : playing ? 'PLAYING' : 'READY';
-      $('dfv').textContent = n.color.toUpperCase(); $('dhz').textContent = ''; $('dfreq').disabled = true;
-      $('dfreq').setAttribute('aria-label', n.color + ' noise');
+      $('dfv').textContent = pureColour() ? n.color.toUpperCase() : 'BLEND'; $('dhz').textContent = ''; $('dfreq').disabled = true;
+      $('dfreq').setAttribute('aria-label', noiseName());
       $('dnote').hidden = true;
       $('dtune').className = 'tune'; $('dtune').textContent = auto ? 'Follows the room' : 'Volume ' + G.vol + '%';
     } else {
@@ -1710,15 +1789,38 @@ input[type=range]:focus-visible{outline-offset:2px}
   const NC_NOTE = { white: 'Even across all pitches. Bright and hissy.', pink: 'Softer, like steady rain. A good all-round choice.', brown: 'Deep and soft, like a distant waterfall.' };
   const ncs = $('ncseg');
   ncs.innerHTML = COLORS.map(c => '<button type="button" class="wv" data-v="' + c + '" aria-pressed="false">' + glyph('noise_' + c) + '<span>' + c + '</span></button>').join('');
-  function syncColour() { ncs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === G.noise.color))); $('ncnote').textContent = NC_NOTE[G.noise.color] || ''; }
+  const NB_FADERS = [['nbw', 'mix', 'white'], ['nbp', 'mix', 'pink'], ['nbb', 'mix', 'brown'], ['nsl', 'low'], ['nsh', 'high'], ['nsw', 'width'], ['nss', 'swell']];
+  const nget = (k, c) => c ? G.noise.mix[c] : G.noise[k];
+  const nfmt = (k, v) => k === 'low' || k === 'high' ? (v > 0 ? '+' + v : String(v)) + ' dB' : k === 'swell' && v === 0 ? 'Off' : k === 'width' && v === 0 ? 'Mono' : v + '%';
+  function noiseSync() { // colour keys, blend and shape faders, and the one-line notes
+    const pc = pureColour();
+    ncs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === pc)));
+    $('ncnote').textContent = pc ? NC_NOTE[pc] : 'A blend of colours. Tap a colour to go back to one.';
+    NB_FADERS.forEach(([id, k, c]) => { const el = $(id), v = nget(k, c); if (+el.value !== v) el.value = v; fillRange(el); $(id + 'v').textContent = nfmt(k, v); });
+    $('nsnote').textContent = adActive() ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
+  }
+  const syncColour = noiseSync;
+  let adRecalT = 0;
+  function adRecalSoon() { // the speaker sounds different to the microphone after a change, so learn it again once the sliders stop moving
+    clearTimeout(adRecalT); if (!adCtl()) return;
+    adRecalT = setTimeout(() => { if (adCtl()) adRecal(); }, 1500);
+  }
+  function noiseEdited(recal) { // after any blend or shape change
+    G.noise.color = domColour(G.noise.mix); applyNoise(A); ensureNoiseVoices(); changed();
+    if (recal) adRecalSoon();
+  }
   function pickColour(v) {
-    if (v === G.noise.color) return;
-    if (adActive() && v === 'white') { toast('Adaptive uses pink or brown'); return; }
-    G.noise.color = v; respawnNoise();
-    if (adActive()) { ad.color = v; adSave(); adRecal(); }
-    changed();
+    if (pureColour() === v && G.noise.mix[v] === 100) return;
+    G.noise.mix = { white: 0, pink: 0, brown: 0 }; G.noise.mix[v] = 100; noiseEdited(true);
   }
   ncs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickColour(b.dataset.v); });
+  const NB_DEF = { white: 0, pink: 100, brown: 0, low: 0, high: 0, width: 100, swell: 0 };
+  NB_FADERS.forEach(([id, k, c]) => {
+    $(id).addEventListener('input', e => {
+      const v = +e.target.value; if (c) G.noise.mix[c] = v; else G.noise[k] = v;
+      fillRange(e.target); $(id + 'v').textContent = nfmt(k, v); noiseEdited(k !== 'swell');
+    });
+  });
 
   // ---- faders: one control type for the voice level and the master ----
   function bindFader(inp, def) {
@@ -1734,6 +1836,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     inp.addEventListener('pointercancel', () => { down = null; });
   }
   bindFader($('gvol'), 30);
+  [['nbw', 0], ['nbp', 100], ['nbb', 0], ['nsl', 0], ['nsh', 0], ['nsw', 100], ['nss', 0]].forEach(([id, d]) => bindFader($(id), d));
   const syncCtl = () => { syncWave(); syncColour(); syncRulers(); };
 
   // ---- key row ----
@@ -1752,7 +1855,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('dnote').onclick = () => { if (curL()) openPicker($('dnote')); };
   $('nsnap').onclick = () => { snapSel(); closeSheets(); };
 
-  function changed() { syncDisplay(); syncCtl(); syncLayers(); makeSync(); kickGen(); saveGen(); msSync(); }
+  function changed() { if (A) { const o = G.mode === 'noise' ? 'none' : '2x'; if (A.shaper.oversample !== o) A.shaper.oversample = o; } syncDisplay(); syncCtl(); syncLayers(); makeSync(); kickGen(); saveGen(); msSync(); }
 
   // ---- frequency entry ----
   $('dfreq').onclick = e => { const L = curL(); if (!L) return; $('fin').value = fmtHz(L.freq); openSheet('fsheet', e.currentTarget, $('fin')); $('fin').select(); };
@@ -1802,7 +1905,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (playing) stopAll(); else if (A) rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
     G.slots = slotsFrom([{ wave: 'sine', freq: 440, level: 50 }]); G.noise = mkNoise({ on: false, color: 'white' }); G.vol = 30; G.mode = 'tone'; selTone = 0; sel = 0;
-    if (A) glide(A.nGain.gain, ampNoise());
+    if (A) { glide(A.nGain.gain, ampNoise()); applyNoise(A); }
     syncVol(); changed(); saveGenNow(); toast('Sound reset');
   }, 'reset the generator');
 
@@ -1841,14 +1944,14 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (d) { U.splice(+d.dataset.d, 1); saveU(); renderPresets(); $('gsave').focus(); }
     else if (u) {
       const p = U[+u.dataset.u]; setLayers(p.layers);
-      if (p.noise) { const c = mkNoise(p.noise); G.noise.color = c.color; G.noise.level = c.level; if (A) glide(A.nGain.gain, ampNoise()); changed(); }
+      if (p.noise) { const c = mkNoise(p.noise); Object.assign(G.noise, { color: c.color, level: c.level, mix: c.mix, low: c.low, high: c.high, width: c.width, swell: c.swell }); if (A) { glide(A.nGain.gain, ampNoise()); applyNoise(A); } changed(); }
       closeSheets();
     }
   });
   $('gsave').onclick = () => {
     if (U.length >= 6) return;
     let i = 1; while (U.some(p => p.name === 'My sound ' + i)) i++;
-    U.push({ name: 'My sound ' + i, layers: plainLayers(), noise: { ...G.noise } }); saveU(); renderPresets();
+    U.push({ name: 'My sound ' + i, layers: plainLayers(), noise: JSON.parse(JSON.stringify({ color: G.noise.color, mix: G.noise.mix, low: G.noise.low, high: G.noise.high, width: G.noise.width, swell: G.noise.swell })) }); saveU(); renderPresets();
   };
 
   // ---- adaptive noise ----
@@ -1856,10 +1959,10 @@ input[type=range]:focus-visible{outline-offset:2px}
   //  (a) energy subtraction: heard power minus the power the speaker is predicted to add (a coupling learned in a 3 s test),
   //  (b) notch sensing: three narrow holes are cut in the noise, and the energy the microphone hears inside the holes is background only.
   const AD_NOTCH = [1200, 2500, 4500];
-  const AD_FLOOR_DB = 22, AD_CAL_GAIN = 0.5;
+  const AD_FLOOR_DB = 22, AD_CAL_GAIN = 0.5 / NBOOST; // the same calibration level as before the boost
   const dbOfP = p => 10 * Math.log10(p + 1e-14) + BASE + offset;
   const pOfDb = d => Math.pow(10, (d - BASE - offset) / 10);
-  const adSave = () => save('adaptive', { mode: ad.mode, off: ad.off, target: ad.target, night: ad.night, ceil: ad.ceil, color: ad.color });
+  const adSave = () => save('adaptive', { mode: ad.mode, off: ad.off, target: ad.target, night: ad.night, ceil: ad.ceil });
   const adCap = () => Math.min(ad.ceil, dbOfP(ad.k * Math.pow(volGain(), 2))); // loudest we may go: the ceiling, or what master volume allows
 
   function adMicBuild() {
@@ -1897,17 +2000,16 @@ input[type=range]:focus-visible{outline-offset:2px}
   function adTestFree() { const t = ad.test; if (!t) return; ['self', 'bgn'].forEach(k => { if (t[k]) { try { t[k].src.stop(); t[k].src.disconnect(); t[k].g.disconnect(); } catch {} t[k] = null; } }); }
   function adTestStep() {
     const t = ad.test; if (!t || !t.self || !A) return; const now = MIC.ctx.currentTime;
-    t.self.g.gain.setTargetAtTime(Math.sqrt(t.kv) * A.master.gain.value * A.adg.gain.value, now, 0.03);
+    t.self.g.gain.setTargetAtTime(Math.sqrt(t.kv) * A.master.gain.value * A.adg.gain.value * NBOOST, now, 0.03);
     t.bgn.g.gain.setTargetAtTime(t.bg || 0, now, 0.03);
   }
 
   async function adStart() {
     if (ad.phase !== 'off') return;
-    ad.phase = 'starting'; ad.msg = 'Starting the microphone.'; adUi();
+    ad.phase = 'starting'; ad.msg = 'Starting the microphone.'; applyNoise(A); adUi();
     if (!listening) { if (listenBusy) { while (listenBusy) await new Promise(r => setTimeout(r, 50)); } else await listenStart(); } // the one shared mic pipeline
     if (ad.phase !== 'starting') return;
     if (!listening || !MIC.ctx || !MIC.src) { ad.phase = 'off'; ad.msg = 'The microphone is blocked, and adaptive needs it. Allow the microphone for this site in your browser settings, then try again.'; adUi(); return; }
-    ad.color = G.noise.color === 'brown' ? 'brown' : 'pink'; G.noise.color = ad.color; adSave();
     if (G.mode !== 'noise') makeMode('noise');
     G.noise.on = true; sel = 'n';
     if (playing) respawnNoise(); else { hintUse('make'); await play(); }
@@ -1916,7 +2018,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     ad.phase = 'cal'; ad.msg = 'Learning this phone\'s speaker and microphone. Keep the room quiet for a moment.';
     const t = A.ctx.currentTime;
     A.adg.gain.cancelScheduledValues(t); A.adg.gain.setValueAtTime(0, t);
-    glide(A.nGain.gain, 1, 0.02); glide(A.dry.gain, 0, 0.02); glide(A.wet.gain, 1, 0.02);
+    glide(A.nGain.gain, 1, 0.02); glide(A.dry.gain, 0, 0.02); glide(A.wet.gain, 1, 0.02); applyNoise(A);
     tones().forEach(L => applyTone(L, 'level'));
     if (ad.night) adNightOn();
     adMicBuild();
@@ -1979,16 +2081,16 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   function adFall(msg) { // calibration failed: fixed level, and say so
     clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'fixed'; ad.msg = msg;
-    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.adg.gain, 1, 0.3); glide(A.nGain.gain, ampNoise(), 0.3); }
+    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.adg.gain, 1, 0.3); glide(A.nGain.gain, ampNoise(), 0.3); applyNoise(A); }
     changed(); adUi();
   }
   function adStop(msg) {
     clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'off'; ad.cant = false; ad.msg = msg || ''; ad.note = '';
     adNightOff();
-    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.nGain.gain, ampNoise(), 0.05); glide(A.adg.gain, 1, 0.6); tones().forEach(L => applyTone(L, 'level')); }
+    if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.nGain.gain, ampNoise(), 0.05); glide(A.adg.gain, 1, 0.6); applyNoise(A); tones().forEach(L => applyTone(L, 'level')); }
     changed(); adUi();
   }
-  function adRecal() { if (adCtl()) { adStop(); adStart(); } } // a different noise colour changes how the speaker sounds to the microphone
+  function adRecal() { if (adCtl()) { adStop(); adStart(); } } // a different blend or shape changes how the speaker sounds to the microphone
   function adNightOn() { $('nightdim').hidden = false; if (!document.documentElement.classList.contains('night')) { ad.nightSet = true; setNight(true, false); } }
   function adNightOff() { $('nightdim').hidden = true; if (ad.nightSet) { ad.nightSet = false; setNight(false, false); } }
 
@@ -2006,6 +2108,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('adoffw').hidden = ad.mode !== 'match'; $('adtgw').hidden = ad.mode !== 'hold';
     $('adoffv').textContent = '+' + ad.off + ' dB'; $('adtgv').textContent = ad.target + ' dB(A)';
     $('adcev').textContent = ad.ceil + ' dB(A)';
+    $('nsnote').textContent = act ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
   }
   function gstatSync() {
     const adOn = adActive(), run = ad.phase === 'run';
@@ -2088,11 +2191,11 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- lock screen controls ----
   function soundName() {
-    const ts = G.mode === 'tone' ? tones().filter(l => !l.mute) : [], c = G.noise.color[0].toUpperCase() + G.noise.color.slice(1) + ' noise';
-    if (G.noise.on && !ts.length) return adActive() ? 'Adaptive ' + G.noise.color + ' noise' : c;
+    const ts = G.mode === 'tone' ? tones().filter(l => !l.mute) : [], nm = noiseName(), c = nm[0].toUpperCase() + nm.slice(1);
+    if (G.noise.on && !ts.length) return adActive() ? 'Adaptive ' + nm : c;
     if (!G.noise.on && ts.length === 1) return fmtHz(ts[0].freq) + ' Hz tone';
     if (!G.noise.on && ts.length) return 'Tones';
-    return G.noise.on ? 'Tones and ' + G.noise.color + ' noise' : 'Sound';
+    return G.noise.on ? 'Tones and ' + nm : 'Sound';
   }
   function msSync() {
     if (!('mediaSession' in navigator)) return;
@@ -2132,9 +2235,9 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('adtg').addEventListener('input', e => { ad.target = +e.target.value; fillRange(e.target); adSave(); adUi(); });
   bindFader($('adoff'), 6); bindFader($('adtg'), 50);
   $('adcm').onclick = () => { disarm(); ad.ceil = Math.max(40, ad.ceil - 5); adSave(); adUi(); };
-  $('adcp').onclick = () => { // above 70 dB(A) needs a second tap
-    if (ad.ceil >= 80) return; const nv = ad.ceil + 5, go = () => { ad.ceil = nv; adSave(); adUi(); };
-    if (nv > 70) twoTap($('adcp'), '+', 'Sure?', go, 'raise the loudest allowed level to ' + nv + ' decibels'); else go();
+  $('adcp').onclick = () => { // above 80 dB(A) needs a second tap
+    if (ad.ceil >= 90) return; const nv = ad.ceil + 5, go = () => { ad.ceil = nv; adSave(); adUi(); };
+    if (nv > 80) twoTap($('adcp'), '+', 'Sure?', go, 'raise the loudest allowed level to ' + nv + ' decibels'); else go();
   };
 
   // ---- drawing (scope on the top half of the display, spectrum strip below) ----
@@ -3525,16 +3628,26 @@ input[type=range]:focus-visible{outline-offset:2px}
   };
 
   Object.assign(window.__decibel, { // test hooks for adaptive noise and the sleep timer
-    adState: () => ({ phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil, color: ad.color,
+    adState: () => ({ phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil,
       adg: A ? A.adg.gain.value : null, master: A ? A.master.gain.value : null, wet: A ? A.wet.gain.value : null, dry: A ? A.dry.gain.value : null, nGain: A ? A.nGain.gain.value : null }),
     adTest: (kv, bg) => { ad.test = { kv, bg: bg || 0 }; }, adBg: v => { if (ad.test) ad.test.bg = v; }, adTimeScale: n => { ad.ts = n; },
     sleepStart: ms => slStart(ms),
+    noiseState: () => ({ noise: JSON.parse(JSON.stringify(G.noise)), gains: A ? Object.fromEntries(COLORS.map(c => [c, A.bw[c].gain.value])) : null, voices: nvoice ? Object.keys(nvoice.src) : null, ctxLatency: A ? A.ctx.baseLatency : null, bufs: Object.keys(noiseBufs), sr: A ? A.ctx.sampleRate : null, nb: NBOOST, calGain: AD_CAL_GAIN, fixcap: FIXCAP }),
+    limiterCurve,
+    renderNoise: async (secs, o) => { // offline render of the real noise graph at the given master and level: RMS and peak of the output, and how many samples hit full scale
+      o = o || {}; const sr = 48000, oc = new OfflineAudioContext(2, sr * secs, sr), O = buildGraph(oc, oc.destination);
+      O.master.gain.value = o.vol === undefined ? 1 : o.vol; O.nGain.gain.value = o.level === undefined ? 1 : o.level; O.adg.gain.value = 1; applyNoise(O, true);
+      COLORS.forEach(col => { if (G.noise.mix[col] > 0) { const s = oc.createBufferSource(); s.buffer = noiseBuffer(col); s.loop = true; s.connect(O.bw[col]); s.start(0, 1); } });
+      const r = await oc.startRendering(); let sum = 0, pk = 0, full = 0, n = 0, skip = sr; // skip the first second
+      for (let ch = 0; ch < 2; ch++) { const d = r.getChannelData(ch); for (let i = skip; i < d.length; i++) { const v = d[i]; sum += v * v; n++; const a = Math.abs(v); if (a > pk) pk = a; if (a >= 0.9999) full++; } }
+      return { rmsDb: +(10 * Math.log10(sum / n)).toFixed(2), peak: +pk.toFixed(4), fullScale: full };
+    },
     state: () => ({ playing, master: A ? A.master.gain.value : null, ctx: A ? A.ctx.state : null, sleepOn: sl.on, sleepRemMs: sl.on ? sl.end - Date.now() : 0, fade: sl.fade, nightClass: document.documentElement.classList.contains('night') })
   });
   buildStrings(); syncTunerUI(); renderNote(null); renderChord(); renderParts();
 
   renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncLayers(); makeSync();
-  adUi(); slRender();
+  adUi(); slRender(); noiseSync(); warmNoise();
   syncHold(); aimSync(); hintsSync(); findInit();
 
   // Install prompt
