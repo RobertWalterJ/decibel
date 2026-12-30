@@ -167,7 +167,7 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .bands{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .bandb{border:1px solid transparent;border-radius:3px;padding:0 0 2px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:var(--screen-dim);overflow:hidden}
 .bandb .bf{font:700 10px/12px var(--f-mono);color:var(--screen-ink)}
-.bandb .bn{font:400 9px/12px var(--f-mono);text-transform:uppercase}
+.bandb .bn{font:400 8px/12px var(--f-mono);text-transform:uppercase}
 .bandb[aria-pressed="true"]{border-color:var(--screen-accent)}
 .bandb[aria-pressed="true"] .bn{color:var(--screen-ink)}
 .bdesc{margin-top:8px;padding-top:8px;border-top:1px solid var(--screen-line)}
@@ -447,9 +447,10 @@ input[type=range]:focus-visible{outline-offset:2px}
             <div class="cell" title="Lowest level since reset"><div class="lab">Lowest</div><div class="val" id="min">--</div></div>
             <div class="cell" title="Peaks: the loud level, exceeded 10% of the time"><div class="lab">Peaks</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
             <div class="cell" title="Background: the level the sound stays above 90% of the time"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
-            <div class="cell" title="Spike: the highest instant of the signal"><div class="lab">Spike</div><div class="val"><span id="pk">--</span><small>dBpk</small></div></div>
+            <div class="cell" title="Peak: the highest instant of the signal, without A-weighting"><div class="lab">Peak (unweighted)</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
           </div>
           <div class="detrow"><span class="lab">Listening time <b id="dur">0:00</b></span><button id="reset" class="key sm" type="button" aria-label="Reset session statistics">Reset</button></div>
+          <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
           <div class="switchrow">
             <span class="srl"><b id="aim-l">Aim for a level</b><small>Shows a target band on the dial</small></span>
             <button id="aimsw" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="aim-l"><i></i></button>
@@ -471,11 +472,12 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="screen vscr">
           <div class="mtop"><span class="lab">Sound by pitch</span><span class="lab">dB · 1 s</span></div>
           <div class="bandwrap" id="bandwrap">
-            <canvas id="spec" role="img" aria-label="Octave band levels from 63 hertz to 8 kilohertz"></canvas>
+            <canvas id="spec" role="img" aria-label="Octave band levels from 63 hertz to 16 kilohertz"></canvas>
             <div class="bands" id="bands" role="group" aria-label="Octave bands. Choose one to read what it means."></div>
           </div>
           <div class="bdesc" id="bdesc" aria-live="polite"><div class="bdt" id="bdt">--</div><p class="sent" id="bdp"></p></div>
         </div>
+        <p class="note" id="pitch" hidden></p>
         <p class="note" id="sent">Tap LISTEN and keep going for about 10 s.</p>
         <p class="note" id="shmsg"></p>
         <button id="echobtn" class="key block" type="button">Test this room's echo</button>
@@ -778,6 +780,8 @@ input[type=range]:focus-visible{outline-offset:2px}
   if (!Number.isFinite(offset)) offset = 0;
 
   const $ = id => document.getElementById(id);
+  const TEST = new URLSearchParams(location.search).has('test'); // test hooks exist only when the address has ?test
+  const setT = (el, v) => { if (el.textContent !== v) el.textContent = v; }; // write only on change, so live regions stay quiet
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Design tokens for canvas drawing, read again whenever theme or night mode changes.
@@ -792,7 +796,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const describe = db => { let t = 'Near silence'; for (const [lv, s] of REFS) if (db >= lv - 5) t = s; return t; };
 
   // One microphone stream and one AudioContext, shared by the meter and the tuner (echo cancellation, noise suppression and AGC off).
-  const MIC = { ctx: null, stream: null, src: null, raw: null, chs: null, chan: 0, users: new Set(), pending: null, wake: null };
+  const MIC = { ctx: null, stream: null, src: null, raw: null, chs: null, chan: 0, users: new Set(), pending: null, wake: null, muted: false, lossT: 0, stateT: 0 };
   async function micAcquire(who) {
     if (!MIC.ctx) {
       if (!MIC.pending) MIC.pending = (async () => {
@@ -804,6 +808,13 @@ input[type=range]:focus-visible{outline-offset:2px}
         MIC.src = c.createGain(); MIC.chs.connect(MIC.src, 0, 0);
         try { const tr = st.getAudioTracks()[0]; MIC.chan = (tr && tr.getSettings && tr.getSettings().channelCount) || 0; } catch { MIC.chan = 0; }
         try { if (c.state === 'suspended') c.resume(); } catch {}
+        const tr = st.getAudioTracks && st.getAudioTracks()[0];
+        if (tr) {
+          tr.onended = () => micLost();
+          tr.onmute = () => { MIC.muted = true; micMuteWatch(); };
+          tr.onunmute = () => { MIC.muted = false; clearTimeout(MIC.lossT); };
+        }
+        c.onstatechange = micCheck;
       })();
       try { await MIC.pending; } finally { MIC.pending = null; }
     }
@@ -814,10 +825,29 @@ input[type=range]:focus-visible{outline-offset:2px}
   function micRelease(who) {
     MIC.users.delete(who);
     if (MIC.users.size || !MIC.ctx) return;
-    MIC.stream.getTracks().forEach(t => t.stop());
+    clearTimeout(MIC.lossT); clearTimeout(MIC.stateT); MIC.muted = false; MIC.ctx.onstatechange = null;
+    MIC.stream.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); });
     try { MIC.ctx.close(); } catch {}
     MIC.ctx = null; MIC.src = null; MIC.stream = null; MIC.raw = null; MIC.chs = null; MIC.chan = 0;
     try { MIC.wake?.release?.(); } catch {} MIC.wake = null;
+  }
+  // The system can take the microphone away (a call, another app, a suspended audio engine). Stop cleanly and say so.
+  const ERR_LOST = 'The microphone stopped sending sound, so listening has stopped. Tap LISTEN to start again.';
+  function micLost() {
+    if (!MIC.ctx) return;
+    if (listenBusy) { setTimeout(micLost, 100); return; }
+    if (!listening) return;
+    listenStop(); $('err').textContent = ERR_LOST; $('err').hidden = false;
+  }
+  function micMuteWatch() { // a short mute is only skipped; a long one, with the screen on, ends listening
+    clearTimeout(MIC.lossT);
+    MIC.lossT = setTimeout(() => { if (MIC.muted && !document.hidden) micLost(); }, 5000);
+  }
+  function micCheck() {
+    const c = MIC.ctx; clearTimeout(MIC.stateT);
+    if (!c || c.state === 'running' || document.hidden) return; // a hidden page may be suspended for a while: check again when it comes back
+    try { c.resume().catch(() => {}); } catch {}
+    MIC.stateT = setTimeout(() => { if (MIC.ctx === c && c.state !== 'running' && !document.hidden) micLost(); }, 2000);
   }
   let ctx, stream, src, analyser, anZ, anR, chain = [], buf, fbuf, rbuf, raf, meterHead = null;
   let level = null, fastLv = null, sumEnergy = 0, count = 0, min = Infinity, max = -Infinity, t0 = 0, elapsed = 0, peakAbs = 0;
@@ -825,16 +855,18 @@ input[type=range]:focus-visible{outline-offset:2px}
   let hist = new Uint32Array(HB + 1), histN = 0;
   let S = [], rows = [], sec = null, dose = 0, held = false, sampPk = 0, lastSamp = 0, wall0 = Date.now();
   const history = []; // [time, db]
-  let lastDb = null, peak = null, peakT = 0, lastText = 0, settleUntil = 0, gapSince = 0;
+  let lastDb = null, peak = null, peakT = 0, lastText = 0, settleUntil = 0, gapSince = 0, lastDraw = 0;
   const nd = { x: null, v: 0 }; // needle position and velocity
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
   const unitText = () => 'dB(' + weighting + ')';
-  // Biquad approximation of IEC 61672 A-weighting. The meter and adaptive noise both use it, so their dB(A) agree.
+  // IEC 61672 A-weighting as three biquads and a gain. The meter and adaptive noise both use it, so their dB(A) agree.
+  // Web Audio reads the Q of a highpass or lowpass in dB: -6.02 dB is a double pole, and -9.54 dB at 281.9 Hz is the pair of single poles at 107.7 and 737.9 Hz.
+  // The lowpass is a touch below -6.02 to make up for the digital filter's warping, which keeps the response within 0.5 dB of the standard up to 8 kHz.
   function aChain(c) {
-    const f = (type, freq) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = 0.7071; return b; };
+    const f = (type, freq, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = q; return b; };
     const g = c.createGain(); g.gain.value = Math.pow(10, 2.0 / 20);
-    return [f('highpass',20.6), f('highpass',20.6), f('highpass',107.7), f('highpass',737.9), f('lowpass',12194), f('lowpass',12194), g];
+    return [f('highpass', 20.6, -6.02), f('highpass', 281.9, -9.54), f('lowpass', 12194, -6.5), g];
   }
   function buildChain() {
     chain.forEach(n => n.disconnect()); if (meterHead) { try { src.disconnect(meterHead); } catch {} } chain = [];
@@ -854,7 +886,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     buf = new Float32Array(analyser.fftSize);
     anZ = ctx.createAnalyser(); anZ.fftSize = 8192; anZ.smoothingTimeConstant = 0;
     fbuf = new Float32Array(anZ.frequencyBinCount);
-    anR = ctx.createAnalyser(); anR.fftSize = 256; rbuf = new Float32Array(256); src.connect(anR); // short raw tap, used only to spot dropouts
+    anR = ctx.createAnalyser(); anR.fftSize = 2048; rbuf = new Float32Array(2048); src.connect(anR); // raw tap: spots dropouts and reads the unweighted peak
     specInit();
     buildChain();
     if (!count) wall0 = Date.now();
@@ -862,7 +894,15 @@ input[type=range]:focus-visible{outline-offset:2px}
     syncStatus();
     let last = performance.now(); settleUntil = last + 500; gapSince = 0;
     const tick = now => {
-      const dt = Math.min(0.25, (now - last) / 1000); last = now;
+      const step = Math.max(0, now - last), dt = Math.min(0.25, step / 1000); last = now;
+      // Time with no samples (screen off or page hidden, microphone muted, audio engine not running) is left out of the listening time and the averages.
+      const away = step > 1000, dead = MIC.muted || ctx.state !== 'running';
+      if (away || dead) {
+        t0 += step; level = null; fastLv = null; lastSamp = 0; gapSince = 0; settleUntil = now + 400;
+        if (sec) { pushRow(sec, false); sec = null; }
+        if (away && count) $('paused').hidden = false;
+        if (dead) { raf = requestAnimationFrame(tick); return; }
+      }
       analyser.getFloatTimeDomainData(buf);
       let s = 0, pk = 0; for (let i = 0; i < buf.length; i++) { const v = buf[i]; s += v * v; const a = v < 0 ? -v : v; if (a > pk) pk = a; }
       const ms = s / buf.length;
@@ -877,8 +917,8 @@ input[type=range]:focus-visible{outline-offset:2px}
       fastLv = fastLv === null ? ms : fastLv + (1 - Math.exp(-dt / 0.125)) * (ms - fastLv);
       const db = Math.max(MIN_DB, 10 * Math.log10(level + 1e-12) + BASE + offset);
       elapsed = (now - t0) / 1000;
-      if (now > settleUntil) accumulate(now, db, ms, pk);
-      history.push([elapsed, db]);
+      if (now > settleUntil) accumulate(now, db, ms, pk, rpk);
+      if (!history.length || elapsed - history[history.length - 1][0] >= 0.05) history.push([elapsed, db]);
       while (history.length && history[0][0] < elapsed - 60) history.shift();
       specStep(now);
       render(db, now, dt);
@@ -903,7 +943,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     sumEnergy = 0; count = 0; min = Infinity; max = -Infinity; elapsed = 0; history.length = 0; peak = null; peakAbs = 0;
     hist.fill(0); histN = 0; S = []; rows = []; sec = null; dose = 0; sampPk = 0; wall0 = Date.now(); bandHist = []; humScore = 0; tonalScore = 0;
     held = false; syncHold(); syncStatus();
-    t0 = performance.now();
+    t0 = performance.now(); lastSamp = 0; $('paused').hidden = true; pitchClear();
     ['min','leq','max','l10','l90','pk'].forEach(id => $(id).textContent = '--'); $('dur').textContent = '0:00';
     $('expo').textContent = '--'; $('dose').textContent = '';
     if (!ctx) {
@@ -915,26 +955,27 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
 
   // Per-frame bookkeeping once the settle delay has passed.
-  function accumulate(now, db, ms, pk) {
+  function accumulate(now, db, ms, pk, raw) { // pk is the weighted peak (used to spot impulses), raw is the unweighted one that is shown
     sumEnergy += Math.pow(10, db / 10); count++; min = Math.min(min, db); max = Math.max(max, db);
-    if (pk > peakAbs) peakAbs = pk;
+    if (raw > peakAbs) peakAbs = raw;
     if (pk > sampPk) sampPk = pk;
-    if (now - lastSamp >= 125) { // 125 ms level samples: percentiles, room analysis, dose
+    if (now - lastSamp >= 125) { // level samples about every 125 ms: percentiles, room analysis, dose
+      const took = lastSamp ? Math.min(0.5, (now - lastSamp) / 1000) : 0.125; // the real time this sample stands for, capped
       lastSamp = now;
       const dbc = cl(db, 0, HB / 10 - 0.05), f = cl(10 * Math.log10(fastLv + 1e-12) + BASE + offset, 0, 140), p = 20 * Math.log10(sampPk + 1e-9) + BASE + offset;
       sampPk = 0; hist[Math.floor(dbc * 10)]++; histN++;
       S.push({ t: elapsed, db: dbc, f, p }); while (S.length && S[0].t < elapsed - 60) S.shift();
-      dose += (0.125 / 60) / safeMin(dbc) * 100;
+      dose += (took / 60) / safeMin(dbc) * 100;
     }
     const si = Math.floor(elapsed);
     if (sec && si !== sec.i) { pushRow(sec, false); sec = null; }
-    if (!sec) sec = { i: si, ms: 0, n: 0, max: -Infinity, min: Infinity, pk: 0 };
-    sec.ms += ms; sec.n++; if (db > sec.max) sec.max = db; if (db < sec.min) sec.min = db; if (pk > sec.pk) sec.pk = pk;
+    if (!sec) sec = { i: si, wall: Date.now(), ms: 0, n: 0, max: -Infinity, min: Infinity, pk: 0 };
+    sec.ms += ms; sec.n++; if (db > sec.max) sec.max = db; if (db < sec.min) sec.min = db; if (raw > sec.pk) sec.pk = raw;
   }
   const safeMin = L => 480 / Math.pow(2, (L - 85) / 3); // NIOSH 85 dB(A), 3 dB exchange rate; minutes
   const dpk = a => 20 * Math.log10(a + 1e-9) + BASE + offset;
   function pushRow(r, partial) {
-    const rec = { t: new Date(Date.now() - (elapsed - r.i) * 1000).toISOString(), eq: 10 * Math.log10(r.ms / r.n + 1e-12) + BASE + offset, max: r.max, min: r.min, pk: dpk(r.pk) };
+    const rec = { t: new Date(r.wall).toISOString(), eq: 10 * Math.log10(r.ms / r.n + 1e-12) + BASE + offset, max: r.max, min: r.min, pk: dpk(r.pk) };
     if (partial) return rec; rows.push(rec); return rec;
   }
   const pct = p => { if (!histN) return null; const need = p * histN; let c = 0; for (let i = 0; i <= HB; i++) { c += hist[i]; if (c >= need) return i / 10; } return HB / 10; };
@@ -956,11 +997,16 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (tab === 'find' && fd.needPerm && fd.motion === 'ask') $('c-allow').onclick(); // asked inside the tap, as iOS requires
     try { await micAcquire('listen'); } catch (e) { listenBusy = false; syncListen(); showErr(); return; }
     listening = true;
-    try { await start(); await tunerStart(); } catch (e) {}
-    findStart(); listenBusy = false; syncListen(); syncStatus();
+    try { await start(); await tunerStart(); findStart(); }
+    catch (e) { // undo the half-started state and say what went wrong
+      listening = false; try { findStop(); tunerStop(); stop(); } catch {} micRelease('listen'); listenBusy = false; syncListen(); syncStatus();
+      $('err').textContent = 'Listening could not start' + (e && e.message ? ': ' + e.message : '.') + ' Tap LISTEN to try again.'; $('err').hidden = false; return;
+    }
+    listenBusy = false; syncListen(); syncStatus();
   }
   function listenStop() {
     if (!listening || listenBusy) return;
+    ad.ownsMic = false; // listening ends here, so stopping adaptive must not try to end it again
     if (adActive()) adStop('Adaptive stopped because the microphone is off.');
     listening = false; findStop(); tunerStop(); stop(); micRelease('listen'); syncListen(); syncStatus();
   }
@@ -1018,7 +1064,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       for (let i = 0; i < 4; i++) { nd.v += (w * w * (db - nd.x) - 2 * w * nd.v) * h; nd.x += nd.v * h; }
     }
     if (peak === null || db >= peak) { peak = db; peakT = now; } else if (now - peakT > 2000) peak = Math.max(db, peak - 20 * dt);
-    drawDial(); if (tab === 'meter') drawTrace();
+    if (!document.hidden && now - lastDraw >= 48) { lastDraw = now; drawDial(); drawTrace(); } // about 20 frames a second is plenty, and saves battery
     if (now - lastText > 200) {
       lastText = now; updateChip(db);
       $('num').textContent = db.toFixed(0);
@@ -1097,7 +1143,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   function setHold(on) {
     held = on; syncHold(); syncStatus();
-    if (!on && lastDb !== null) render(lastDb, performance.now(), 0.016);
+    if (!on && lastDb !== null) { lastDraw = 0; render(lastDb, performance.now(), 0.016); }
   }
   const toggleHold = () => { if (ctx) setHold(!held); };
   $('dialw').addEventListener('click', toggleHold);
@@ -1113,11 +1159,11 @@ input[type=range]:focus-visible{outline-offset:2px}
     const sum = [
       ['Decibel session'], ['Started', new Date(wall0).toISOString()], ['Weighting', L], ['Response', response], ['Calibration offset dB', offset],
       ['Duration s', Math.round(elapsed)], ['Leq dB(' + L + ')', f1(leq)], ['Min dB(' + L + ')', f1(min)], ['Max dB(' + L + ')', f1(max)],
-      ['L10 dB(' + L + ')', f1(l10 === null ? NaN : l10)], ['L90 dB(' + L + ')', f1(l90 === null ? NaN : l90)], ['Peak dBpk', peakAbs > 0 ? f1(dpk(peakAbs)) : ''],
+      ['L10 dB(' + L + ')', f1(l10 === null ? NaN : l10)], ['L90 dB(' + L + ')', f1(l90 === null ? NaN : l90)], ['Peak unweighted dB', peakAbs > 0 ? f1(dpk(peakAbs)) : ''],
       ['Dose % NIOSH', L === 'A' ? dose.toFixed(2) : 'n/a (A-weighting only)']
     ];
     const lines = sum.map(r => r.join(','));
-    lines.push('', ['time_iso', 'L' + L + 'eq_1s_dB', 'max_1s_dB', 'min_1s_dB', 'peak_1s_dBpk'].join(','));
+    lines.push('', ['time_iso', 'L' + L + 'eq_1s_dB', 'max_1s_dB', 'min_1s_dB', 'peak_1s_unweighted_dB'].join(','));
     all.forEach(r => lines.push([r.t, f1(r.eq), f1(r.max), f1(r.min), f1(r.pk)].join(',')));
     return lines.join('\r\n') + '\r\n';
   }
@@ -1171,6 +1217,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'visible' && MIC.ctx && !MIC.wake) { try { MIC.wake = await navigator.wakeLock?.request('screen'); } catch {} }
     if (document.visibilityState === 'hidden') MIC.wake = null;
+    else { micCheck(); if (MIC.muted) micMuteWatch(); }
   });
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); });
 
@@ -1304,7 +1351,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     return { id: nid++, wave: WAVES.includes(o.wave) ? o.wave : 'sine', freq: clamp(Number.isFinite(fr) && o.freq != null ? fr : 440, FMIN, FMAX), level: o.level != null && Number.isFinite(lv) ? clamp(lv, 0, 100) : 50, mute: !!o.mute };
   };
   // Noise is a blend of white, pink and brown (0 to 100 each) plus a shape: Low and High tone in dB, Width and Swell 0 to 100.
-  // A save with only a colour becomes a pure blend of that colour. The noise level is not saved: Volume is the control, and it starts at 30%.
+  // A save with only a colour becomes a pure blend of that colour. The noise level is not saved: Volume is the control, and it is saved.
   const mixOf = o => {
     const m = { white: 0, pink: 0, brown: 0 }, src = o && o.mix && typeof o.mix === 'object' ? o.mix : null;
     if (src) COLORS.forEach(c => { const v = Number(src[c]); m[c] = Number.isFinite(v) ? Math.round(clamp(v, 0, 100)) : 0; });
@@ -1324,7 +1371,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const G = {
     slots: savedGen && Array.isArray(savedGen.layers) ? slotsFrom(savedGen.layers) : slotsFrom([{ freq: 440 }]),
     noise: mkNoise(savedGen && savedGen.noise),
-    vol: 30, // always starts at 30% on launch, whatever was saved
+    vol: savedGen && Number.isFinite(savedGen.vol) ? clamp(Math.round(savedGen.vol), 0, 100) : 30, // the saved volume, 30% the first time
     mode: 'tone'
   };
   G.mode = savedGen && (savedGen.mode === 'noise' || savedGen.mode === 'tone') ? savedGen.mode : (G.noise.on && !G.slots.some(l => l && !l.mute) ? 'noise' : 'tone');
@@ -1337,7 +1384,8 @@ input[type=range]:focus-visible{outline-offset:2px}
   };
   const ad = Object.assign(adLoad(load('adaptive', null)), {
     phase: 'off', msg: '', note: '', ts: 1, k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, Lout: 20, v: 0, tRun: 0, cant: false,
-    bgHist: [], hist: [], histT: 0, gh: [], timer: 0, last: 0, cal: null, mic: null, test: null, nightSet: false, busy: false
+    bgHist: [], hist: [], histT: 0, gh: [], timer: 0, last: 0, cal: null, mic: null, test: null, nightSet: false, busy: false,
+    gen: 0, ownsMic: false, genP: null, fadeFrom: 0, trace: [], probe: null, probeNext: 0, probes: 0
   });
   const sl = { on: false, end: 0, fade: 60, fading: false, timer: 0 };
   let slLast = load('sleep', null); slLast = slLast && typeof slLast === 'object' ? slLast : {};
@@ -1442,7 +1490,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
     const out = new Float32Array(N); // skip the first W samples, where the filters are still settling
     for (let i = 0; i < N; i++) out[i] = raw[W + i];
-    for (let i = 0; i < F; i++) { const k = i / F; out[i] = raw[W + i] * k + raw[W + N + i] * (1 - k); }
+    for (let i = 0; i < F; i++) { const k = i / F; out[i] = raw[W + i] * Math.sqrt(k) + raw[W + N + i] * Math.sqrt(1 - k); } // equal power: the two ends are unrelated noise
     return out;
   }
   const noiseBufs = {};
@@ -1510,15 +1558,17 @@ input[type=range]:focus-visible{outline-offset:2px}
     suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
   }
   $('gplay').onclick = () => { if (playing) stopAll(); else { hintUse('make'); play(); } };
-  // Used by the meter's Aim for a level: pink noise at 50%, at the current volume.
+  // Used by the meter's Aim for a level: pink noise at a quiet, known volume, to be turned up or down from there.
+  const AIM_VOL = 15; // the same loudness as half-level noise at the starting volume of 30%
   function genPinkOnly() {
-    Object.assign(G.noise, { color: 'pink', level: 50, mix: { white: 0, pink: 100, brown: 0 }, low: 0, high: 0, width: 100, swell: 0 }); applyNoise(A);
+    G.vol = AIM_VOL; syncVol(); if (A && playing) { glide(A.master.gain, volGain()); slSchedule(); }
+    Object.assign(G.noise, { color: 'pink', level: 100, mix: { white: 0, pink: 100, brown: 0 }, low: 0, high: 0, width: 100, swell: 0 }); applyNoise(A);
     if (G.mode !== 'noise') makeMode('noise');
     else { respawnNoise(); if (A) glide(A.nGain.gain, ampNoise()); changed(); }
-    noiseSync(); adRecalSoon();
+    noiseSync(); adRescale();
     setTab('gen', true);
     if (!playing) play();
-    toast('Pink noise at 50%, volume ' + G.vol + '%');
+    toast('Pink noise, volume ' + G.vol + '%');
   }
 
   // Noise or Tone: only one of them sounds at a time.
@@ -1594,6 +1644,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const SV_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function syncLayers() {
     const idx = []; G.slots.forEach((L, i) => { if (L) idx.push(i); });
+    const had = lchips.contains(document.activeElement) ? document.activeElement : null, kind = had && had.classList[0], at = had && had.dataset.i; // rebuilding drops keyboard focus: note it and put it back
     lchips.innerHTML = idx.map(i => {
       const L = G.slots[i], info = noteInfo(L.freq), nm = info.inRange ? info.name : Math.round(L.freq) + ' Hz', on = sel === i;
       return '<div class="lchip' + (on ? ' sel' : '') + (L.mute ? ' mute' : '') + '">' +
@@ -1602,6 +1653,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         (idx.length > 1 ? '<button type="button" class="lc-x" data-i="' + i + '" aria-label="Remove tone ' + (idx.indexOf(i) + 1) + '">' + SV_X + '</button>' : '') + '</div>';
     }).join('');
     $('kadd').disabled = idx.length >= GMAX;
+    if (had) { const el = lchips.querySelector('.' + kind + '[data-i="' + at + '"]') || lchips.querySelector('.lc-sel[aria-pressed="true"]') || lchips.querySelector('.lc-sel'); if (el) el.focus({ preventScroll: true }); }
   }
   function createVoice(i) {
     const prev = tones().pop();
@@ -1800,14 +1852,9 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('nsnote').textContent = adActive() ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
   }
   const syncColour = noiseSync;
-  let adRecalT = 0;
-  function adRecalSoon() { // the speaker sounds different to the microphone after a change, so learn it again once the sliders stop moving
-    clearTimeout(adRecalT); if (!adCtl()) return;
-    adRecalT = setTimeout(() => { if (adCtl()) adRecal(); }, 1500);
-  }
-  function noiseEdited(recal) { // after any blend or shape change
+  function noiseEdited(rescale) { // after any blend or shape change
     G.noise.color = domColour(G.noise.mix); applyNoise(A); ensureNoiseVoices(); changed();
-    if (recal) adRecalSoon();
+    if (rescale) adRescale();
   }
   function pickColour(v) {
     if (pureColour() === v && G.noise.mix[v] === 100) return;
@@ -1959,6 +2006,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   //  (a) energy subtraction: heard power minus the power the speaker is predicted to add (a coupling learned in a 3 s test),
   //  (b) notch sensing: three narrow holes are cut in the noise, and the energy the microphone hears inside the holes is background only.
   const AD_NOTCH = [1200, 2500, 4500];
+  const AD_RISE = 0.5; // dB per second, the fastest the room estimate may climb while our noise is prominent
   const AD_FLOOR_DB = 22, AD_CAL_GAIN = 0.5 / NBOOST; // the same calibration level as before the boost
   const dbOfP = p => 10 * Math.log10(p + 1e-14) + BASE + offset;
   const pOfDb = d => Math.pow(10, (d - BASE - offset) / 10);
@@ -1994,7 +2042,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const mk = () => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; };
     t.self = { src: mk(), g: c.createGain(), nn: makeNotches(c) }; t.self.g.gain.value = 0;
-    t.self.src.connect(t.self.nn.in); t.self.nn.out.connect(t.self.g); t.self.g.connect(ad.mic.inp);
+    if (t.leaky) t.self.src.connect(t.self.g); else { t.self.src.connect(t.self.nn.in); t.self.nn.out.connect(t.self.g); } t.self.g.connect(ad.mic.inp); // leaky: a speaker whose sound also fills the notches
     t.bgn = { src: mk(), g: c.createGain() }; t.bgn.g.gain.value = t.bg || 0; t.bgn.src.connect(t.bgn.g); t.bgn.g.connect(ad.mic.inp);
   }
   function adTestFree() { const t = ad.test; if (!t) return; ['self', 'bgn'].forEach(k => { if (t[k]) { try { t[k].src.stop(); t[k].src.disconnect(); t[k].g.disconnect(); } catch {} t[k] = null; } }); }
@@ -2006,15 +2054,17 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   async function adStart() {
     if (ad.phase !== 'off') return;
+    const mine = ++ad.gen, gone = () => mine !== ad.gen; // off then on again while starting must not build two microphone graphs
+    const orphan = () => { if (!adActive() && ad.ownsMic && !listenBusy) { ad.ownsMic = false; listenStop(); } };
     ad.phase = 'starting'; ad.msg = 'Starting the microphone.'; applyNoise(A); adUi();
-    if (!listening) { if (listenBusy) { while (listenBusy) await new Promise(r => setTimeout(r, 50)); } else await listenStart(); } // the one shared mic pipeline
-    if (ad.phase !== 'starting') return;
-    if (!listening || !MIC.ctx || !MIC.src) { ad.phase = 'off'; ad.msg = 'The microphone is blocked, and adaptive needs it. Allow the microphone for this site in your browser settings, then try again.'; adUi(); return; }
+    if (!listening) { if (listenBusy) { while (listenBusy) await new Promise(r => setTimeout(r, 50)); } else { ad.ownsMic = true; await listenStart(); } } // the one shared mic pipeline
+    if (gone()) { orphan(); return; }
+    if (!listening || !MIC.ctx || !MIC.src) { ad.phase = 'off'; ad.ownsMic = false; ad.msg = 'The microphone is blocked, and adaptive needs it. Allow the microphone for this site in your browser settings, then try again.'; adUi(); return; }
     if (G.mode !== 'noise') makeMode('noise');
     G.noise.on = true; sel = 'n';
     if (playing) respawnNoise(); else { hintUse('make'); await play(); }
-    if (ad.phase !== 'starting') return;
-    if (!playing || !A) { ad.phase = 'off'; adUi(); return; }
+    if (gone()) { orphan(); return; }
+    if (!playing || !A) { ad.phase = 'off'; adUi(); orphan(); return; }
     ad.phase = 'cal'; ad.msg = 'Learning this phone\'s speaker and microphone. Keep the room quiet for a moment.';
     const t = A.ctx.currentTime;
     A.adg.gain.cancelScheduledValues(t); A.adg.gain.setValueAtTime(0, t);
@@ -2022,7 +2072,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     tones().forEach(L => applyTone(L, 'level'));
     if (ad.night) adNightOn();
     adMicBuild();
-    Object.assign(ad, { k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, out: null, Lout: 20, v: 0, tRun: 0, cant: false, note: '', bgHist: [], hist: [], histT: 0, gh: [0, 0, 0] });
+    Object.assign(ad, { k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, out: null, Lout: 20, v: 0, tRun: 0, cant: false, note: '', bgHist: [], hist: [], histT: 0, gh: [0, 0, 0], genP: null, trace: [], probe: null, probeNext: 0 });
     ad.cal = { t0: performance.now(), b: [], p: [], up: false };
     ad.last = performance.now(); clearInterval(ad.timer); ad.timer = setInterval(adTick, 200);
     changed(); adUi();
@@ -2031,14 +2081,14 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!ad.mic || !A || !MIC.ctx || ad.mic.inp.context !== MIC.ctx) { adStop(); return; }
     const now = performance.now(), dtR = Math.min(5, (now - ad.last) / 1000); ad.last = now;
     adTestStep();
-    if (ad.phase === 'cal') adCalStep(now); else if (ad.phase === 'run') adRunStep(dtR);
+    if (ad.phase === 'cal') adCalStep(now); else if (ad.phase === 'run') { if (ad.probe) adProbeStep(now); else adRunStep(dtR); }
     adUi();
   }
   // Calibration, 3 s: 0.45 to 0.9 s the room alone, then the noise fades up to a known gain, and 1.8 to 3 s is measured at that gain.
   function adCalStep(now) {
     const c = ad.cal, tr = (now - c.t0) / 1000, r = adRead();
     if (tr >= 0.45 && tr < 0.9) c.b.push(r);
-    if (tr >= 0.9 && !c.up) { c.up = true; glide(A.adg.gain, AD_CAL_GAIN, 0.1); }
+    if (tr >= 0.9 && !c.up) { c.up = true; glide(A.adg.gain, AD_CAL_GAIN, 0.1); c.genP = genPower(); }
     if (tr >= 1.8 && tr < 3) { r.ge2 = Math.pow(A.master.gain.value * A.adg.gain.value, 2); c.p.push(r); }
     if (tr >= 3) adCalDone();
   }
@@ -2053,7 +2103,35 @@ input[type=range]:focus-visible{outline-offset:2px}
     const bg0 = dbOfP(Math.max(Pb, pOfDb(AD_FLOOR_DB)));
     ad.sA = ad.sB = ad.bg = bg0; ad.bgHist = [{ t: 0, d: bg0 }]; ad.v = 0; ad.tRun = 0; ad.gh = [0, 0, 0];
     ad.Lout = clamp(Math.min(ad.mode === 'match' ? bg0 + ad.off : ad.target, adCap()), 20, 90);
-    ad.phase = 'run'; ad.msg = '';
+    ad.phase = 'run'; ad.msg = ''; ad.fadeFrom = A.adg.gain.value;
+    const gen = ad.gen; (c.genP || genPower()).then(p => { if (gen === ad.gen) { ad.genP = p; adRescale(); } }).catch(() => {}); // picks up any edit made during the test
+  }
+  // A-weighted output power of the noise graph with the present blend and shape, rendered off line. Only ratios of it are used.
+  async function genPower() {
+    const sr = NOISE_SR, oc = new OfflineAudioContext(2, sr, sr), tap = oc.createGain();
+    let node = tap; aChain(oc).forEach(x => { node.connect(x); node = x; }); node.connect(oc.destination);
+    const O = buildGraph(oc, tap);
+    O.master.gain.value = 1; O.nGain.gain.value = 1; O.adg.gain.value = AD_CAL_GAIN; O.dry.gain.value = 0; O.wet.gain.value = 1; applyNoise(O, true);
+    COLORS.forEach(col => { if (G.noise.mix[col] > 0) { const s = oc.createBufferSource(); s.buffer = noiseBuffer(col); s.loop = true; s.connect(O.bw[col]); s.start(0, 1); } });
+    const r = await oc.startRendering(); let sum = 0, n = 0;
+    for (let ch = 0; ch < 2; ch++) { const d = r.getChannelData(ch); for (let i = sr / 5; i < d.length; i++) { sum += d[i] * d[i]; n++; } }
+    return sum / n;
+  }
+  // A blend or shape change alters how strongly the microphone hears the noise, by about as much as it alters the noise itself.
+  // So the coupling is scaled by that change and the noise carries on, with no new test and no gap.
+  let scaling = false, scaleAgain = false;
+  async function adRescale() {
+    if (ad.phase !== 'run') return;
+    if (ad.probe) { ad.probe = null; ad.trace = []; }
+    if (scaling) { scaleAgain = true; return; }
+    scaling = true;
+    try {
+      do {
+        scaleAgain = false; const gen = ad.gen, p = await genPower();
+        if (gen !== ad.gen || ad.phase !== 'run' || !ad.genP || !(p > 0)) continue;
+        const r = p / ad.genP; ad.genP = p; ad.k *= r; ad.lam *= r; ad.trace = [];
+      } while (scaleAgain);
+    } finally { scaling = false; }
   }
   function adRunStep(dtR) {
     const dt = dtR * ad.ts, r = adRead(), vg = volGain(), geNow = A.master.gain.value * A.adg.gain.value;
@@ -2065,7 +2143,10 @@ input[type=range]:focus-visible{outline-offset:2px}
     const bgB = ad.rho > 0 ? Math.max(ad.rho * Math.max(r.dn - ad.lam * ge2, 0.1 * r.dn, 1e-30), fl) : null; // (b) notch sensing
     const a = 1 - Math.exp(-dt / (ad.night ? 4 : 2));
     ad.sA += a * (dbOfP(bgA) - ad.sA); if (bgB !== null) ad.sB += a * (dbOfP(bgB) - ad.sB);
+    const before = ad.bg;
     ad.bg = bgB !== null ? Math.min(ad.sA, ad.sB) : ad.sA; // the lower of the two, smoothed
+    // Guard against hearing ourselves (the phone volume turned up after the test): while our own noise is a large part of what is heard, the room estimate may only rise slowly.
+    if (ad.mode === 'match' && ad.k * ge2 > 0.5 * pOfDb(before)) ad.bg = Math.min(ad.bg, before + AD_RISE * dt);
     ad.bgHist.push({ t: ad.v, d: ad.bg }); while (ad.bgHist.length && ad.bgHist[0].t < ad.v - 125) ad.bgHist.shift();
     let use = ad.bg;
     if (ad.night) { const w = ad.bgHist.filter(x => x.t >= ad.v - 120).map(x => x.d).sort((x, y) => x - y); use = w[Math.floor(0.1 * (w.length - 1))]; } // L90 of the last 2 min: doors and coughs cannot move it
@@ -2073,11 +2154,43 @@ input[type=range]:focus-visible{outline-offset:2px}
     ad.cant = want > cap + 0.25; // out of reach under the ceiling or the master volume: hold, do not climb
     const goal = ad.cant ? Math.min(ad.Lout, cap) : want, up = ad.night ? 2 / 60 : 4, down = ad.night ? 1 / 60 : 4; // dB per second: night 2 dB/min up, 1 dB/min down
     ad.Lout += clamp(goal - ad.Lout, -down * dt, up * dt);
-    const fade = Math.min(1, ad.tRun / (ad.night ? 30 : 3));
-    glide(A.adg.gain, clamp(Math.sqrt(pOfDb(ad.Lout) / ad.k) / Math.max(vg, 0.001), 0, 1) * fade, 0.4);
+    const target = clamp(Math.sqrt(pOfDb(ad.Lout) / ad.k) / Math.max(vg, 0.001), 0, 1);
+    const fade = Math.min(1, ad.tRun / (ad.night && target > ad.fadeFrom ? 30 : 3)); // from the gain the test left off at, so there is no dip
+    glide(A.adg.gain, ad.fadeFrom + (target - ad.fadeFrom) * fade, 0.4);
+    adWatch(dbOfP(ad.k * geNow * geNow));
     ad.out = dbOfP(ad.k * geNow * geNow); ad.want = want;
     ad.msg = ad.cant ? 'Can\'t keep up, room too loud' : '';
     ad.note = ad.cant ? (adCap() < ad.ceil ? 'Master volume is the limit. Turn it up to go louder.' : 'The loudest allowed level is the limit.') : '';
+  }
+  // If the room estimate has climbed in step with our own output, it may be our own noise. Measure the coupling again.
+  function adWatch(ours) {
+    if (ad.mode !== 'match' || ad.tRun < 6) { ad.trace = []; return; }
+    const span = ad.night ? 100 : 20, least = ad.night ? 1.5 : 3;
+    ad.trace.push({ v: ad.v, bg: ad.bg, o: ours }); while (ad.trace.length && ad.trace[0].v < ad.v - span) ad.trace.shift();
+    const a = ad.trace[0];
+    if (ad.v < ad.probeNext || ad.v - a.v < span * 0.9) return;
+    const up = ad.bg - a.bg, out = ours - a.o;
+    if (up > least && out > least && Math.abs(up - out) < 0.5 * Math.max(up, out)) { ad.probe = { t0: performance.now(), g: A.adg.gain.value, m: A.master.gain.value, hi: [], lo: [], down: false }; glide(A.adg.gain, ad.probe.g, 0.02); ad.probes++; ad.trace = []; }
+  }
+  // The gentle re-test: the noise keeps playing, eases down 6 dB for about two seconds, and the difference heard gives the coupling.
+  function adProbeStep(now) {
+    const q = ad.probe, t = (now - q.t0) / 1000, r = adRead();
+    if (Math.abs(A.master.gain.value - q.m) > 0.01) { ad.probe = null; return; } // the volume is moving: try another time
+    const s = { p: r.pa, g: Math.pow(A.master.gain.value * A.adg.gain.value, 2) };
+    if (t < 1) { q.hi.push(s); return; }
+    if (!q.down) { q.down = true; glide(A.adg.gain, q.g / 2, 0.25); return; }
+    if (t < 3.6) { if (t > 2.2) q.lo.push(s); return; }
+    ad.probe = null; ad.probeNext = ad.v + 60;
+    const mid = (a, key) => { const v = a.map(x => x[key]).sort((x, y) => x - y); return v[v.length >> 1]; };
+    if (!q.hi.length || !q.lo.length) return;
+    const ph = mid(q.hi, 'p'), pl = mid(q.lo, 'p'), gh = mid(q.hi, 'g'), gl = mid(q.lo, 'g');
+    if (!(gh > gl) || !(pl < 0.8 * ph)) return; // our share was too small to measure
+    const k = Math.min((ph - pl) / (gh - gl), ad.k * 100);
+    if (!(k > ad.k * 1.6)) return; // only a louder coupling (by 2 dB or more) can cause a runaway
+    ad.lam *= k / ad.k; ad.k = k;
+    const room = dbOfP(Math.max(pl - k * gl, 0.1 * pl, pOfDb(AD_FLOOR_DB)));
+    ad.sA = ad.sB = ad.bg = room; ad.bgHist = [{ t: ad.v, d: room }]; ad.gh = [gl, gl, gl]; ad.probeNext = ad.v + 10;
+    ad.Lout = clamp(Math.min(dbOfP(k * q.m * q.m * q.g * q.g), room + ad.off, adCap()), 20, 90);
   }
   function adFall(msg) { // calibration failed: fixed level, and say so
     clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'fixed'; ad.msg = msg;
@@ -2085,40 +2198,43 @@ input[type=range]:focus-visible{outline-offset:2px}
     changed(); adUi();
   }
   function adStop(msg) {
+    ad.gen++; ad.probe = null; ad.genP = null; ad.trace = [];
     clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'off'; ad.cant = false; ad.msg = msg || ''; ad.note = '';
     adNightOff();
     if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.nGain.gain, ampNoise(), 0.05); glide(A.adg.gain, 1, 0.6); applyNoise(A); tones().forEach(L => applyTone(L, 'level')); }
     changed(); adUi();
+    if (ad.ownsMic && !listenBusy) { ad.ownsMic = false; listenStop(); } // adaptive turned listening on, so it turns it off again
   }
-  function adRecal() { if (adCtl()) { adStop(); adStart(); } } // a different blend or shape changes how the speaker sounds to the microphone
   function adNightOn() { $('nightdim').hidden = false; if (!document.documentElement.classList.contains('night')) { ad.nightSet = true; setNight(true, false); } }
   function adNightOff() { $('nightdim').hidden = true; if (ad.nightSet) { ad.nightSet = false; setNight(false, false); } }
 
   function adUi() {
     const act = adActive(), run = ad.phase === 'run';
     $('gadapt').setAttribute('aria-checked', String(act));
-    $('gadapts').textContent = { starting: 'Starting', cal: 'Learning this phone. Keep the room quiet.', run: ad.cant ? 'Cannot keep up, the room is too loud' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Fixed level' }[ad.phase] || 'The noise follows how loud the room is';
+    setT($('gadapts'), { starting: 'Starting', cal: 'Learning this phone. Keep the room quiet.', run: ad.cant ? 'Cannot keep up, the room is too loud' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Fixed level' }[ad.phase] || 'The noise follows how loud the room is');
     gstatSync();
     $('adpanel').hidden = !act;
     $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
     $('adnz').textContent = run && ad.out != null ? ad.out.toFixed(0) : '--';
     const plain = run ? (ad.mode === 'match' ? 'Keeping the noise ' + ad.off + ' dB above the room.' : 'Holding the noise at about ' + ad.target + ' dB(A), estimated.') : '';
     const msg = (ad.msg || plain) + (ad.note ? (ad.msg || plain ? '. ' : '') + ad.note : '');
-    $('adm').textContent = msg; $('adm').hidden = !msg;
+    setT($('adm'), msg); $('adm').hidden = !msg;
     $('adoffw').hidden = ad.mode !== 'match'; $('adtgw').hidden = ad.mode !== 'hold';
     $('adoffv').textContent = '+' + ad.off + ' dB'; $('adtgv').textContent = ad.target + ' dB(A)';
     $('adcev').textContent = ad.ceil + ' dB(A)';
-    $('nsnote').textContent = act ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
+    setT($('nsnote'), act ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.');
   }
+  let gadtHtml = '';
   function gstatSync() {
     const adOn = adActive(), run = ad.phase === 'run';
     $('gsl').hidden = !sl.on; $('gad').hidden = !adOn; $('gstat').hidden = !sl.on && !adOn;
     if (adOn) {
       const t = $('gadt');
       t.classList.toggle('warn', run && ad.cant || ad.phase === 'fixed');
-      t.innerHTML = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>learning</b>'
+      const html = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>learning</b>'
         : ad.phase === 'fixed' ? 'Adaptive <b>fixed level</b>' : ad.cant ? 'Can\'t keep up, room too loud'
         : 'Adapting · room <b>' + (ad.bg == null ? '--' : ad.bg.toFixed(0)) + '</b> · noise <b>' + (ad.out == null ? '--' : ad.out.toFixed(0)) + '</b> dB(A)';
+      if (html !== gadtHtml) t.innerHTML = gadtHtml = html;
     }
   }
 
@@ -2242,14 +2358,14 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- drawing (scope on the top half of the display, spectrum strip below) ----
   let graf = 0, lastG = 0, scopePk = 0.1;
-  window.__decibelGenRms = 0;
+  if (TEST) window.__decibelGenRms = 0;
   function drawGen() {
     const c = $('gdisp'), w = c.clientWidth; if (!w) return;
     const H = 232, SC = 184, SMID = 156, AMP = 24, live = A && playing, g = fitCanvas(c, w, H);
     if (live) { A.an.getFloatTimeDomainData(A.tbuf); A.an.getByteFrequencyData(A.fbuf); }
     let rms = 0, pk = 0;
     if (live) { const b = A.tbuf; let s = 0; for (let i = 0; i < b.length; i++) { s += b[i] * b[i]; const a = Math.abs(b[i]); if (a > pk) pk = a; } rms = Math.sqrt(s / b.length); }
-    window.__decibelGenRms = rms;
+    if (TEST) window.__decibelGenRms = rms;
     // waveform band
     g.strokeStyle = T.line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, SMID + .5); g.lineTo(w, SMID + .5); g.stroke();
     scopePk = Math.max(0.02, pk, scopePk * 0.96);
@@ -2291,7 +2407,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const genActive = () => tab === 'gen' && !document.hidden;
   function genLoop(now) {
     graf = 0; if (!genActive()) return;
-    if (!reduced.matches || now - lastG > 250) { lastG = now; drawGen(); }
+    if (now - lastG >= (reduced.matches ? 250 : 48)) { lastG = now; drawGen(); }
     if (playing) graf = requestAnimationFrame(genLoop);
   }
   function kickGen() { if (!genActive()) return; if (playing) { if (!graf) graf = requestAnimationFrame(genLoop); } else drawGen(); }
@@ -2303,12 +2419,39 @@ input[type=range]:focus-visible{outline-offset:2px}
   function drawView() { if (tab !== 'meter') return; drawSpec(); drawEcho(); }
 
   // ---- spectrum: octave bands from an unweighted 8192-point FFT tap ----
-  const FC = [62.5, 125, 250, 500, 1000, 2000, 4000, 8000], BL = ['63', '125', '250', '500', '1k', '2k', '4k', '8k'];
+  const FC = [62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], BL = ['63', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+  let NBAND = FC.length, peakHi = 20000; // the 16 kHz band needs a sample rate of 40 kHz or more
+  // The strongest clear peak in a power spectrum between two frequencies: the loudest local maximum standing at least minProm dB above the median around it.
+  // Returns { hz, db, prominence } or null.
+  function findPeak(pow, binHz, loHz, hiHz, minProm = 12) {
+    const k0 = Math.max(2, Math.ceil(loHz / binHz)), k1 = Math.min(pow.length - 4, Math.floor(hiHz / binHz));
+    let best = -1, top = 0, prominence = 0;
+    for (let k = k0; k <= k1; k++) {
+      const v = pow[k]; if (v <= top || v < pow[k - 1] || v < pow[k + 1]) continue;
+      const half = Math.max(30, Math.round(k * 0.26)), near = pow.slice(Math.max(1, k - half), k + half + 1).sort(), prom = 10 * Math.log10(v / (near[near.length >> 1] || 1e-30));
+      if (prom >= minProm) { best = k; top = v; prominence = prom; }
+    }
+    if (best < 0) return null;
+    const la = Math.log(pow[best - 1] + 1e-30), lb = Math.log(pow[best] + 1e-30), lc = Math.log(pow[best + 1] + 1e-30), den = la - 2 * lb + lc;
+    let sum = 0; for (let k = Math.max(1, best - 3); k <= best + 3 && k < pow.length; k++) sum += pow[k];
+    return { hz: (best + (den < 0 ? cl(0.5 * (la - lc) / den, -1, 1) : 0)) * binHz, db: bandDb(2 * sum / BLK), prominence };
+  }
+  let pitchSeen = 0, pitchAt = 0;
+  const fmtPitch = f => f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2) + ' kHz' : Math.round(f) + ' Hz';
+  function pitchClear() { pitchSeen = 0; $('pitch').hidden = true; }
+  function pitchStep(now, pk) { // shown once a peak has held for 0.3 s, and kept for 1.5 s after it goes
+    if (held) return;
+    if (pk && pk.db > 25) {
+      if (!pitchSeen) pitchSeen = now; pitchAt = now;
+      if (now - pitchSeen >= 300) { setT($('pitch'), 'Strongest pitch: ' + fmtPitch(pk.hz)); $('pitch').hidden = false; }
+    } else if (now - pitchAt > 1500) pitchClear();
+  }
   const BLK = 0.3046; // mean square of the Blackman window the analyser applies
   let bandP = null, sp = null, kLo = [], kHi = [], binHz = 1, lastSpec = 0, lastSnap = 0, bandHist = [], dom = null, humScore = 0, tonalScore = 0;
   function specInit() {
     const sr = ctx.sampleRate; binHz = sr / anZ.fftSize;
-    kLo = FC.map(f => Math.ceil(f / Math.SQRT2 / binHz)); kHi = FC.map(f => Math.ceil(f * Math.SQRT2 / binHz));
+    NBAND = sr / 2 >= 20000 ? FC.length : FC.length - 1; peakHi = Math.min(20000, sr / 2 - 500); buildBands();
+    kLo = FC.slice(0, NBAND).map(f => Math.ceil(f / Math.SQRT2 / binHz)); kHi = FC.slice(0, NBAND).map(f => Math.min(anZ.frequencyBinCount, Math.ceil(f * Math.SQRT2 / binHz)));
     bandP = null; sp = new Float32Array(anZ.frequencyBinCount); lastSpec = 0; dom = null;
   }
   const bandDb = P => 10 * Math.log10(P + 1e-14) + BASE + offset;
@@ -2316,28 +2459,23 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (now - lastSpec < 66) return;
     const dts = lastSpec ? Math.min(0.5, (now - lastSpec) / 1000) : 0.066; lastSpec = now;
     anZ.getFloatFrequencyData(fbuf);
-    const top = Math.min(fbuf.length, kHi[7] + 2), a2 = 1 - Math.exp(-dts / 0.4), a1 = 1 - Math.exp(-dts);
+    const top = Math.min(fbuf.length, Math.max(kHi[NBAND - 1], Math.ceil(peakHi / binHz)) + 4), a2 = 1 - Math.exp(-dts / 0.4), a1 = 1 - Math.exp(-dts);
     for (let k = 1; k < top; k++) { const v = fbuf[k], pw = v > -200 ? Math.pow(10, v / 10) : 0; sp[k] += (pw - sp[k]) * a2; }
-    const inst = FC.map((f, b) => { let t = 0; for (let k = kLo[b]; k < kHi[b]; k++) { const v = fbuf[k]; if (v > -200) t += Math.pow(10, v / 10); } return 2 * t / BLK; });
-    if (!bandP) bandP = inst.slice(); else for (let b = 0; b < 8; b++) bandP[b] += (inst[b] - bandP[b]) * a1;
+    const inst = kLo.map((_, b) => { let t = 0; for (let k = kLo[b]; k < kHi[b]; k++) { const v = fbuf[k]; if (v > -200) t += Math.pow(10, v / 10); } return 2 * t / BLK; });
+    if (!bandP) bandP = inst.slice(); else for (let b = 0; b < NBAND; b++) bandP[b] += (inst[b] - bandP[b]) * a1;
     if (now - lastSnap >= 500) { lastSnap = now; bandHist.push({ t: elapsed, P: bandP.slice() }); while (bandHist.length && bandHist[0].t < elapsed - 30) bandHist.shift(); }
-    // dominant frequency above 40 Hz, with parabolic interpolation on the log spectrum
-    const k0 = Math.max(2, Math.ceil(40 / binHz)), k1 = Math.min(top - 2, Math.floor(10000 / binHz));
-    let km = k0; for (let k = k0; k <= k1; k++) if (sp[k] > sp[km]) km = k;
-    const la = Math.log(sp[km - 1] + 1e-30), lb = Math.log(sp[km] + 1e-30), lc = Math.log(sp[km + 1] + 1e-30), den = la - 2 * lb + lc;
-    const del = den < 0 ? cl(0.5 * (la - lc) / den, -1, 1) : 0, f = (km + del) * binHz;
-    const lo = Math.max(k0, Math.floor(f / Math.pow(2, 1 / 3) / binHz)), hi = Math.min(k1, Math.ceil(f * Math.pow(2, 1 / 3) / binHz));
-    const arr = []; for (let k = lo; k <= hi; k++) arr.push(sp[k]); arr.sort((x, y) => x - y);
-    const med = arr[arr.length >> 1] || 1e-30, tonal = 10 * Math.log10((sp[km] + 1e-30) / med) >= 10;
-    const tot = bandDb(bandP.reduce((x, y) => x + y, 0));
-    let hum = 0; if (tonal) for (const h of [60, 120, 180]) if (Math.abs(f - h) <= 2) hum = 60;
-    dom = tot > 30 ? { f, tonal, hum } : null;
+    // the strongest clear pitch above 40 Hz, up to the top of hearing
+    const pk = findPeak(sp, binHz, 40, peakHi);
+    const tot = bandDb(bandP.reduce((x, y) => x + y, 0)), tonal = !!pk && pk.db >= tot - 10; // tonal: the peak carries a real share of the sound
+    let hum = 0; if (tonal) for (const h of [60, 120, 180]) if (Math.abs(pk.hz - h) <= 2) hum = 60;
+    dom = tot > 30 ? { f: pk ? pk.hz : 0, tonal, hum } : null;
+    pitchStep(now, pk);
     humScore += ((hum ? 1 : 0) - humScore) * (1 - Math.exp(-dts / 3)); tonalScore += (((dom && tonal) ? 1 : 0) - tonalScore) * (1 - Math.exp(-dts / 3));
     findFeed();
     if (!held && tab === 'meter') drawSpec();
   }
-  const BN = ['Rumble', 'Hum', 'Bass', 'Voice', 'Speech', 'Clarity', 'Presence', 'Hiss'];
-  const BHZ = ['63 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz'];
+  const BN = ['Rumble', 'Hum', 'Bass', 'Voice', 'Speech', 'Clarity', 'Presence', 'Hiss', 'Whine'];
+  const BHZ = ['63 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz', '16 kHz'];
   const BD = [
     'Felt more than heard. Heavy traffic, trucks and buses, ventilation fans, wind, footsteps and doors through floors, subwoofers. Phone microphones under-read here.',
     'Electrical hum lives here (60, 120 and 180 Hz in North America). Fridges, transformers, pumps, idling engines, and bass from music through walls.',
@@ -2346,12 +2484,19 @@ input[type=range]:focus-visible{outline-offset:2px}
     'The middle of speech, TV and radio. Most everyday sound has energy here; it is the reference point for sound level.',
     'Consonants that make speech understandable, plus beeps, keyboards and dishes. Noise here makes conversation tiring.',
     'Where hearing is most sensitive. Alarms, smoke detectors, crying, squealing brakes and whistles. Noise-induced hearing loss often shows up here first.',
-    'Air and water: vents, sprinklers, steam, rain, cymbals and S sounds. Also electronic whine. High-frequency hearing fades with age.'
+    'Air and water: vents, sprinklers, steam, rain, cymbals and S sounds. Also electronic whine. High-frequency hearing fades with age.',
+    'The top of hearing. High electronic whine from chargers, power supplies, LED drivers and pest repellers. Many adults hear little of it, and phone microphones vary a lot up here.'
   ];
   let selBand = null, shownBand = -2;
-  const loudest = () => { if (!bandP) return null; let m = 0; for (let b = 1; b < 8; b++) if (bandP[b] > bandP[m]) m = b; return m; };
+  const loudest = () => { if (!bandP) return null; let m = 0; for (let b = 1; b < bandP.length; b++) if (bandP[b] > bandP[m]) m = b; return m; };
   const curBand = () => selBand !== null ? selBand : loudest();
-  $('bands').innerHTML = BL.map((l, b) => '<button type="button" class="bandb" data-b="' + b + '" aria-pressed="false" aria-label="' + BHZ[b] + ', ' + BN[b].toLowerCase() + '"><span class="bf">' + l + '</span><span class="bn">' + BN[b] + '</span></button>').join('');
+  function buildBands() {
+    const el = $('bands'); if (el.children.length === NBAND) return;
+    el.style.gridTemplateColumns = 'repeat(' + NBAND + ',minmax(0,1fr))';
+    el.innerHTML = BL.slice(0, NBAND).map((l, b) => '<button type="button" class="bandb" data-b="' + b + '" aria-pressed="false" aria-label="' + BHZ[b] + ', ' + BN[b].toLowerCase() + '"><span class="bf">' + l + '</span><span class="bn">' + BN[b] + '</span></button>').join('');
+    $('spec').setAttribute('aria-label', 'Octave band levels from 63 hertz to ' + BHZ[NBAND - 1].replace('kHz', 'kilohertz')); if (selBand !== null && selBand >= NBAND) selBand = null; shownBand = -2;
+  }
+  buildBands();
   $('bands').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; selBand = +bt.dataset.b; bandUI(); });
   function bandUI() {
     const c = curBand(); if (c === shownBand) return; shownBand = c;
@@ -2366,8 +2511,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     g.font = '400 10px ' + T.mono; g.textBaseline = 'bottom'; g.lineWidth = 1;
     for (const v of [20, 40, 60, 80, 100]) { const y = Math.round(base - (base - top) * (v - lo) / (hi - lo)) + .5; g.strokeStyle = v === 80 ? T.stop : T.line; g.setLineDash(v === 80 ? [4, 4] : []); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     g.setLineDash([]); g.textBaseline = 'middle';
-    const slot = w / 8;
-    for (let b = 0; b < 8; b++) {
+    const slot = w / NBAND;
+    for (let b = 0; b < NBAND; b++) {
       const x = b * slot, v = bandP ? bandDb(bandP[b]) : null;
       if (v === null) continue;
       const hh = (base - top) * (cl(v, lo, hi) - lo) / (hi - lo), bw = slot * 0.62, bx = x + (slot - bw) / 2;
@@ -2389,10 +2534,12 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!bandP || !dom) return undefined; // undefined: nothing to judge yet
     const D = bandP.map(bandDb), mx = Math.max(...D), N = D.map(v => v - mx);
     const mean = (ix) => ix.reduce((a, i) => a + N[i], 0) / ix.length;
-    let sx = 0, sy = 0, sxy = 0, sxx = 0; N.forEach((v, i) => { sx += i; sy += v; sxy += i * v; sxx += i * i; });
-    const slope = (8 * sxy - sx * sy) / (8 * sxx - sx * sx);
-    let spike = dom.tonal; for (let i = 1; i < 7 && !spike; i++) if (N[i] - N[i - 1] >= 10 && N[i] - N[i + 1] >= 10) spike = true;
-    const mid = mean([3, 4, 5]), hump = mid - mean([0, 1]) >= 6 && mid - mean([6, 7]) >= 6;
+    // 16 kHz counts toward the overall shape only when it stands above 8 kHz: phone microphones fall away up there, which would skew every shape.
+    const nine = N.length > 8, high = nine && N[8] > N[7], n = high ? 9 : 8;
+    let sx = 0, sy = 0, sxy = 0, sxx = 0; N.slice(0, n).forEach((v, i) => { sx += i; sy += v; sxy += i * v; sxx += i * i; });
+    const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    let spike = dom.tonal || (nine && N[8] - N[7] >= 10); for (let i = 1; i < N.length - 1 && !spike; i++) if (N[i] - N[i - 1] >= 10 && N[i] - N[i + 1] >= 10) spike = true;
+    const mid = mean([3, 4, 5]), hump = mid - mean([0, 1]) >= 6 && mid - mean(high ? [6, 7, 8] : [6, 7]) >= 6;
     const sub = N.slice(1, 7), flat = Math.max(...sub) - Math.min(...sub) <= 8;
     if (spike) return 'spike'; if (hump) return 'hump'; if (slope > 2) return 'rise'; if (flat) return 'flat'; if (slope < -3) return 'slope';
     return null;
@@ -2420,14 +2567,14 @@ input[type=range]:focus-visible{outline-offset:2px}
     let ev = 0, last = -9; for (let i = 2; i < f.length; i++) { if (f[i] - Math.min(f[i - 1], f[i - 2]) > 10 && i - last > 4) { ev++; last = i; } }
     const impulsive = ev > 3 || pkMax - leq > 20;
     const temporal = impulsive ? 'Impulsive' : spread < 3 ? 'Steady' : spread <= 10 ? 'Fluctuating' : 'Highly variable';
-    const P = FC.map((_, b) => B.reduce((a, x) => a + x.P[b], 0) / B.length), D = P.map(bandDb), sum = ix => ix.reduce((a, i) => a + P[i], 0);
-    const lowE = bandDb(sum([0, 1])), hiE = bandDb(sum([4, 5, 6]));
+    const P = B[0].P.map((_, b) => B.reduce((a, x) => a + x.P[b], 0) / B.length), D = P.map(bandDb), sum = ix => ix.reduce((a, i) => a + P[i], 0);
+    const top = P.length > 8 ? [8] : [], lowE = bandDb(sum([0, 1])), hiE = bandDb(sum([4, 5, 6, ...top]));
     let spectral = 'Mixed';
     if (humScore > 0.5) spectral = 'Mains hum';
     else if (tonalScore > 0.5) spectral = 'Tonal';
     else if (lowE - hiE >= 6) spectral = 'Low rumble';
-    else if ((temporal === 'Fluctuating' || temporal === 'Highly variable') && bandDb(sum([3, 4, 5])) - bandDb(sum([0, 1, 2, 6, 7])) >= 3) spectral = 'Voices / speech';
-    else if (D[6] >= D[4] - 6 && D[7] >= D[4] - 6 && Math.max(...D.slice(3)) - Math.min(...D.slice(3)) <= 10) spectral = 'Broadband hiss';
+    else if ((temporal === 'Fluctuating' || temporal === 'Highly variable') && bandDb(sum([3, 4, 5])) - bandDb(sum([0, 1, 2, 6, 7, ...top])) >= 3) spectral = 'Voices / speech';
+    else if (D[6] >= D[4] - 6 && D[7] >= D[4] - 6 && Math.max(...D.slice(3, D[8] > D[7] ? 9 : 8)) - Math.min(...D.slice(3, D[8] > D[7] ? 9 : 8)) <= 10) spectral = 'Broadband hiss';
     rc = { temporal, spectral, dom: dom ? dom.f : null };
     roomRender();
   }
@@ -2558,7 +2705,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
   }
   $('echobtn').onclick = echoArm;
-  window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
+  if (TEST) window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
 
   // ---- aim for a level ----
   const TG = { t: 75, tol: 1 };
@@ -3188,7 +3335,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('tp-exag').onclick = () => { tn.pexag = !tn.pexag; syncTunerUI(); drawParts(); };
   $('tp-num').onclick = () => { tn.pnum = !tn.pnum; syncTunerUI(); renderParts(); };
   window.addEventListener('resize', () => tunerDraw(0));
-  window.__tuner = { // test hook
+  if (TEST) window.__tuner = { // test hook
     state: () => {
       const d = tn.disp;
       return {
@@ -3221,12 +3368,11 @@ input[type=range]:focus-visible{outline-offset:2px}
     band: ['low', 'mid', 'high'].includes(fb0) ? fb0 : 'high', // older All and Tone choices become High
     motion: 'idle', compass: 'idle', stereo: 'idle', needPerm: false, sensInit: false, cmp: load('findCompass', false) === true,
     rel: { x: 0, y: 0, n: 0 }, abs: { x: 0, y: 0, n: 0 }, off: { x: 0, y: 0, n: 0 }, simH: 0, h: 0,
-    accP: 0, accN: 0, lvl: null, ls: 0, raf: 0,
+    accP: 0, accN: 0, lvl: null, ls: 0, raf: 0, drawT: 0, sig: '', drawn: null,
     sum: new Float64Array(NB), cnt: new Uint16Array(NB), h0: null, pr: null, pl: 0,
     scanning: false, res: null, live: null, liveT: 0, keep: null, aligned: false, lastVib: 0,
     series: [], ref: null, refPending: true, pulseT: 0, st: null, lrPos: 0, lrT: 0, on: false
   };
-  const setT = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
   // heading: azimuth, clockwise, of the way the back of the phone faces (or the top edge when it lies flat)
   function headingFrom(e) {
@@ -3479,7 +3625,10 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
     if (fd.scanning && now - fd.liveT > 200) { fd.liveT = now; fd.live = radarAnalyze(fd.sum, fd.cnt); if (fd.live.cov >= 330) scanDone(); } // the scan ends by itself once nearly all of the circle is covered
     stereoStep(now);
-    findRender(now);
+    // Draw at about 20 frames a second, and when not listening only if something on the screen has changed.
+    if (now - fd.drawT < 48) return;
+    const sig = [fd.mode, fd.band, Math.round(h), fd.h0, fd.scanning, fd.motion, fd.compass, fd.cmp, $('f-cv').parentElement.clientWidth].join();
+    if (listening || fd.scanning || sig !== fd.sig || fd.res !== fd.drawn) { fd.drawT = now; fd.sig = sig; fd.drawn = fd.res; findRender(now); }
   }
   function closerCalc(now) {
     const avg = a => a.reduce((x, p) => x + p[1], 0) / a.length;
@@ -3616,7 +3765,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
 
 
-  window.__find = { // test hook: run a synthetic scan through the same bins and analysis as a real one
+  if (TEST) window.__find = { // test hook: run a synthetic scan through the same bins and analysis as a real one
     synth(pts, heading) { binsReset(); fd.scanning = true; if (heading !== undefined) fd.simH = heading; pts.forEach(([h, L]) => collect(h, L)); scanDone(); return this.state(); },
     reset() { binsReset(); fd.scanning = false; },
     state() {
@@ -3627,16 +3776,18 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
   };
 
-  Object.assign(window.__decibel, { // test hooks for adaptive noise and the sleep timer
-    adState: () => ({ phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil,
+  if (TEST) Object.assign(window.__decibel, { // test hooks for adaptive noise and the sleep timer
+    adState: () => ({ genP: ad.genP, probes: ad.probes, probing: !!ad.probe, phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil,
       adg: A ? A.adg.gain.value : null, master: A ? A.master.gain.value : null, wet: A ? A.wet.gain.value : null, dry: A ? A.dry.gain.value : null, nGain: A ? A.nGain.gain.value : null }),
-    adTest: (kv, bg) => { ad.test = { kv, bg: bg || 0 }; }, adBg: v => { if (ad.test) ad.test.bg = v; }, adTimeScale: n => { ad.ts = n; },
-    sleepStart: ms => slStart(ms),
+    adTest: (kv, bg, leaky) => { ad.test = { kv, bg: bg || 0, leaky: !!leaky }; }, adBg: v => { if (ad.test) ad.test.bg = v; }, adTimeScale: n => { ad.ts = n; },
+    sleepStart: ms => slStart(ms), adKv: v => { if (ad.test) ad.test.kv = v; }, findPeak,
+    mic: () => ({ open: !!MIC.ctx, users: [...MIC.users], wake: !!MIC.wake, listening, probes: ad.probes, track: MIC.stream ? MIC.stream.getAudioTracks()[0] : null }),
+    aResponse: freqs => { const c = new OfflineAudioContext(1, 1, 48000), hz = Float32Array.from(freqs), db = freqs.map(() => 0); aChain(c).forEach(n => { if (!n.getFrequencyResponse) { db.forEach((_, i) => db[i] += 20 * Math.log10(n.gain.value)); return; } const m = new Float32Array(hz.length), p = new Float32Array(hz.length); n.getFrequencyResponse(hz, m, p); m.forEach((v, i) => db[i] += 20 * Math.log10(v)); }); return db; },
     noiseState: () => ({ noise: JSON.parse(JSON.stringify(G.noise)), gains: A ? Object.fromEntries(COLORS.map(c => [c, A.bw[c].gain.value])) : null, voices: nvoice ? Object.keys(nvoice.src) : null, ctxLatency: A ? A.ctx.baseLatency : null, bufs: Object.keys(noiseBufs), sr: A ? A.ctx.sampleRate : null, nb: NBOOST, calGain: AD_CAL_GAIN, fixcap: FIXCAP }),
     limiterCurve,
     renderNoise: async (secs, o) => { // offline render of the real noise graph at the given master and level: RMS and peak of the output, and how many samples hit full scale
       o = o || {}; const sr = 48000, oc = new OfflineAudioContext(2, sr * secs, sr), O = buildGraph(oc, oc.destination);
-      O.master.gain.value = o.vol === undefined ? 1 : o.vol; O.nGain.gain.value = o.level === undefined ? 1 : o.level; O.adg.gain.value = 1; applyNoise(O, true);
+      O.master.gain.value = o.vol === undefined ? 1 : o.vol; O.nGain.gain.value = o.level === undefined ? 1 : o.level; O.adg.gain.value = o.adg === undefined ? 1 : o.adg; applyNoise(O, true);
       COLORS.forEach(col => { if (G.noise.mix[col] > 0) { const s = oc.createBufferSource(); s.buffer = noiseBuffer(col); s.loop = true; s.connect(O.bw[col]); s.start(0, 1); } });
       const r = await oc.startRendering(); let sum = 0, pk = 0, full = 0, n = 0, skip = sr; // skip the first second
       for (let ch = 0; ch < 2; ch++) { const d = r.getChannelData(ch); for (let i = skip; i < d.length; i++) { const v = d[i]; sum += v * v; n++; const a = Math.abs(v); if (a > pk) pk = a; if (a >= 0.9999) full++; } }
