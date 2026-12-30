@@ -1604,7 +1604,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function syncPlayKey() { $('gplayl').textContent = playing ? 'Stop' : 'Play'; $('gplayg').setAttribute('d', playing ? STOP_G : PLAY_G); $('gplay').setAttribute('aria-pressed', String(playing)); $('gplay').setAttribute('aria-label', playing ? 'Stop the sound' : 'Play the sound'); syncLayers(); syncStatus(); hintsSync(); }
   async function play() {
     const mine = ++seq, a = ensureAudio(); clearTimeout(suspendT);
-    playing = true; syncPlayKey(); kickGen();
+    playing = true; syncPlayKey(); syncDisplay(); kickGen();
     try { await a.ctx.resume(); } catch {}
     if (mine !== seq || !playing) return;
     tones().forEach(L => { if (!voices.has(L.id)) spawnTone(L); });
@@ -1612,7 +1612,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     rampMaster(volGain()); slSchedule(); msSync(); msSilence(true);
   }
   function stopAll() {
-    seq++; playing = false; syncPlayKey();
+    seq++; playing = false; syncPlayKey(); syncDisplay();
     if (adActive()) adStop(); msSync(); msSilence(false);
     if (!A) return;
     rampMaster(idleMaster());
@@ -3030,6 +3030,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!strs) { const m = Math.round(x); return { m, idx: -1, cents: (x - m) * 100 }; }
     let bi = 0, bd = Infinity;
     if (tn.pin >= 0 && tn.pin < strs.length) bi = tn.pin; else strs.forEach((m, i) => { const d = Math.abs(x - m); if (d < bd) { bd = d; bi = i; } });
+    // Unpinned and well outside every string (more than 2.5 semitones away): show the plain note instead
+    if (tn.pin < 0 && bd > 2.5) { const m = Math.round(x); return { m, idx: -1, cents: (x - m) * 100 }; }
     return { m: strs[bi], idx: bi, cents: (x - strs[bi]) * 100 };
   }
   function noteStep(now) {
