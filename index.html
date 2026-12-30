@@ -98,6 +98,9 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .key.armed{background:var(--on-bg);color:var(--on-ink)}
 .key.sm{min-height:36px;padding:0 10px}
 .keyrow{display:flex;flex-direction:column;gap:12px}
+.keyrow.where{flex-direction:row}
+.keyrow.where #fd-sec{order:-1;flex:1}
+.keyrow.where #go{flex:none}
 
 /* segmented keys: a transport bar, one outlined box divided by rules, the active segment inverted */
 .seg{display:flex;border:2px solid var(--edge);border-radius:4px;background:var(--raised);overflow:hidden;box-shadow:0 var(--press) 0 var(--edge)}
@@ -125,6 +128,9 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .drow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;transition:transform 120ms var(--ease)}
 .drow[aria-expanded="true"] svg{transform:rotate(180deg)}
 .dbody{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+.drow+.dbody[hidden]+.drow{margin-top:-12px;border-top:0} /* two closed rows share one rule */
+.dmark{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:400 11px/1.3 var(--f-mono);letter-spacing:.08em;color:var(--ink-2)}
+.dmark::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 
 /* ---- inverse display blocks ---- */
 .screen{position:relative;background:var(--screen) radial-gradient(var(--screen-dot) 1px,transparent 1.2px) 0 0/12px 12px;color:var(--screen-ink);border:1.5px solid var(--edge);border-radius:4px;overflow:hidden;padding:12px}
@@ -323,11 +329,13 @@ input[type=range]:focus-visible{outline-offset:2px}
 .lchip .lc-m[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .lchip.sel .lc-m[aria-pressed="true"]{color:var(--accent-ink)}
 .adpanel{display:flex;flex-direction:column;gap:16px;padding:16px;background:var(--panel);border:1.5px solid var(--edge);border-radius:4px}
+.adpanel>.drow{border-bottom:0;margin-bottom:-12px}
 .adnums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .adn{font-size:40px;line-height:40px;margin-top:6px;color:var(--ink)}
 .adn small{font:400 11px/16px var(--f-mono);letter-spacing:.12em;color:var(--label);margin-left:4px}
 .admsg{font:400 14px/1.45 var(--f-ui);color:var(--ink)}
-.nightdim{position:fixed;inset:0;z-index:60;background:#000;opacity:.5;pointer-events:none}
+.nightdim{position:fixed;inset:0;z-index:10;background:#000;opacity:.4;pointer-events:none}
+:root.addim #adsec{position:relative;z-index:11}
 
 /* ---- sheets ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(28,26,21,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -346,12 +354,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 .plist .prow{display:grid;grid-template-columns:1fr 44px;gap:10px}
 .fentry{display:grid;grid-template-columns:1fr auto;gap:12px}
 .fentry input{min-height:56px;font:700 24px/1 var(--f-mono);background:var(--screen);color:var(--screen-ink);border:1.5px solid var(--edge);border-radius:4px;padding:0 16px;width:100%;-webkit-user-select:text;user-select:text}
-.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
-.wl li{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:center}
-.wl svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
-.wl b{display:block;font:700 12px/16px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
-.wl span{font:400 15px/1.4 var(--f-ui);color:var(--ink-2)}
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--on-bg);color:var(--on-ink);padding:10px 16px;border-radius:4px;font:400 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:8px;right:56px;min-height:36px;display:flex;align-items:center;justify-content:center;top:calc(env(safe-area-inset-top,0px) + 8px);pointer-events:none;z-index:50;background:var(--on-bg);color:var(--on-ink);padding:10px 16px;border-radius:4px;font:400 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;text-align:center}
 
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -424,7 +427,7 @@ input[type=range]:focus-visible{outline-offset:2px}
             <div class="tright">
               <div class="talt" id="tn-alt"></div>
               <div class="tfreq"><span class="doto" id="tn-f">--</span><small>Hz</small></div>
-              <div class="tcent" id="tn-c">-- c</div>
+              <div class="tcent" id="tn-c">-- cents</div>
             </div>
           </div>
           <canvas id="tn-needle" aria-hidden="true"></canvas>
@@ -458,12 +461,11 @@ input[type=range]:focus-visible{outline-offset:2px}
         </div>
         <div class="flr" id="f-lr" hidden><span>Left</span><span class="bar"><i id="f-lri"></i></span><span>Right</span></div>
       </section>
-      <p class="hint" id="h-where"></p>
     </div>
 
-    <div class="keyrow">
+    <div class="keyrow" id="keyrow">
       <button id="go" class="key primary big listen" type="button" aria-pressed="false">Listen</button>
-      <button id="fd-sec" class="key big" type="button" hidden>Scan</button>
+      <button id="fd-sec" class="key primary big" type="button" hidden>Scan</button>
     </div>
 
     <!-- more: how loud -->
@@ -482,30 +484,23 @@ input[type=range]:focus-visible{outline-offset:2px}
             <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average</div><div class="val" id="leq">--</div></div>
             <div class="cell" title="Highest level since reset"><div class="lab">Highest</div><div class="val" id="max">--</div></div>
             <div class="cell" title="Lowest level since reset"><div class="lab">Lowest</div><div class="val" id="min">--</div></div>
-            <div class="cell" title="Peaks: the loud level, exceeded 10% of the time"><div class="lab">Peaks</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
-            <div class="cell" title="Background: the level the sound stays above 90% of the time"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
-            <div class="cell" title="Peak: the highest instant of the signal, without A-weighting"><div class="lab">Peak (unweighted)</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
+            <div class="cell" title="Loud moments: the level exceeded 10% of the time (L10)"><div class="lab">Loud moments</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
+            <div class="cell" title="Background: the level the sound stays above 90% of the time (L90)"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
+            <div class="cell" title="Peak: the highest instant of the signal, without A-weighting"><div class="lab">Peak</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
           </div>
           <div class="detrow"><span class="lab">Listening time <b id="dur">0:00</b></span><button id="reset" class="key sm" type="button" aria-label="Reset session statistics">Reset</button></div>
           <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
-          <div class="switchrow">
-            <span class="srl"><b id="aim-l">Aim for a level</b><small>Shows a target band on the dial</small></span>
-            <button id="aimsw" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="aim-l"><i></i></button>
-          </div>
-          <div class="grp view" id="aimbox" hidden>
-            <div class="stepper four" role="group" aria-label="Target level">
-              <button type="button" class="key" data-d="-5" aria-label="Target down 5 dB">-5</button>
-              <button type="button" class="key" data-d="-1" aria-label="Target down 1 dB">-1</button>
-              <output id="aimv" aria-live="polite">75 dB(A)</output>
-              <button type="button" class="key" data-d="1" aria-label="Target up 1 dB">+1</button>
-              <button type="button" class="key" data-d="5" aria-label="Target up 5 dB">+5</button>
-            </div>
-            <button id="tgen" class="key block" type="button">Play pink noise to set it</button>
+          <button id="echobtn" class="key block" type="button">Test this room’s echo</button>
+          <div class="screen vscr" id="echo-out" aria-label="Echo test" hidden>
+            <div class="mtop"><span class="lab">Echo time</span><span class="lab" id="echo-st">Idle</span></div>
+            <div class="echo-big"><span class="rtv doto" id="rtv">--</span><span class="rtd" id="rtd">Clap once in the room to measure the echo.</span></div>
+            <div class="ncsub" id="rtb"></div>
+            <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
           </div>
         </div>
       </section>
       <section class="sec" aria-label="What is in this sound">
-        <h2 class="slab">02 / What's in this sound</h2>
+        <h2 class="slab">02 / What’s in this sound</h2>
         <div class="screen vscr">
           <div class="mtop"><span class="lab">Sound by pitch</span><span class="lab">dB · 1 s</span></div>
           <div class="bandwrap" id="bandwrap">
@@ -517,13 +512,6 @@ input[type=range]:focus-visible{outline-offset:2px}
         <button type="button" class="plink" id="pitch" hidden></button>
         <p class="note" id="sent">Tap LISTEN and keep going for about 10 s.</p>
         <p class="note" id="shmsg"></p>
-        <button id="echobtn" class="key block" type="button">Test this room's echo</button>
-        <div class="screen vscr" id="echo-out" aria-label="Echo test" hidden>
-          <div class="mtop"><span class="lab">Echo time · RT60</span><span class="lab" id="echo-st">Idle</span></div>
-          <div class="echo-big"><span class="rtv doto" id="rtv">--</span><span class="rtd" id="rtd">Clap once in the room to measure the echo.</span></div>
-          <div class="ncsub" id="rtb"></div>
-          <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
-        </div>
       </section>
     </div>
 
@@ -559,22 +547,20 @@ input[type=range]:focus-visible{outline-offset:2px}
       </div>
       <div class="view" id="tune-more" hidden>
       <section class="sec">
-        <div class="switchrow">
-          <span class="srl"><b id="tmode-l">Several notes</b><small>For chords and more than one instrument</small></span>
-          <button id="tmode" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="tmode-l"><i></i></button>
-        </div>
-        <p class="note" id="tc-note" hidden>Clean, sustained notes work best. Fast passages, drums and voices can confuse it.</p>
-      </section>
-      <section class="sec">
-        <button id="detbtn2" class="drow" type="button" aria-expanded="false" aria-controls="tp-wrap"><span class="slab">Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button id="detbtn2" class="drow" type="button" aria-expanded="false" aria-controls="tp-wrap"><span class="slab">Details</span><span class="dmark" id="tmark" hidden>Several notes on</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <div class="dbody" id="tp-wrap" hidden>
+          <div class="switchrow">
+            <span class="srl"><b id="tmode-l">Several notes</b><small>For chords and more than one instrument</small></span>
+            <button id="tmode" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="tmode-l"><i></i></button>
+          </div>
+          <p class="note" id="tc-note" hidden>Clean, sustained notes work best. Fast passages, drums and voices can confuse it.</p>
           <section class="screen vscr" id="tp-screen" aria-label="Overtones">
             <div class="mtop"><span class="lab" id="tp-title">Overtones</span><span class="lab" id="tp-sub"></span></div>
-            <canvas id="tp-chart" role="img" aria-label="Graph of the sound's partials. Each line is one part of the sound, drawn at its frequency."></canvas>
+            <canvas id="tp-chart" role="img" aria-label="Graph of the sound’s overtones. Each line is one part of the sound, drawn at its frequency."></canvas>
             <p class="shmsg" id="tp-expl">Each line is one part of the sound. Lines off their dashed marks mean the string is slightly stretched (normal on pianos).</p>
             <div class="tp-b" id="tp-b" aria-live="polite">--</div>
-            <table class="tp-tab" id="tp-tab" hidden><caption class="sr">Partials 1 to 10: measured frequency, ideal harmonic frequency, deviation and level</caption>
-              <thead><tr><th scope="col">N</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Dev c</th><th scope="col">Level dB</th></tr></thead>
+            <table class="tp-tab" id="tp-tab" hidden><caption class="sr">Overtones 1 to 10: measured frequency, ideal frequency, difference in cents and level</caption>
+              <thead><tr><th scope="col">No.</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Off (cents)</th><th scope="col">Level dB</th></tr></thead>
               <tbody id="tp-body"></tbody></table>
           </section>
           <div class="seg small" role="group" aria-label="Overtone graph options">
@@ -589,6 +575,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 
     <!-- more: where from -->
     <div class="view" id="more-where" hidden>
+      <p class="hint" id="h-where"></p>
       <section class="sec">
         <h2 class="slab">01 / Method</h2>
         <div class="seg" id="fmode" role="group" aria-label="Method">
@@ -660,39 +647,42 @@ input[type=range]:focus-visible{outline-offset:2px}
         <h2 class="slab" id="ncl">02 / Colour</h2>
         <div class="seg" id="ncseg" role="group" aria-labelledby="ncl"></div>
         <p class="note" id="ncnote"></p>
+        <button id="mixbtn" class="drow" type="button" aria-expanded="false" aria-controls="mixbox"><span class="slab">Mix</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div class="dbody" id="mixbox" hidden>
+          <div class="fader"><div class="row"><label class="lab" for="nbw">White</label><output id="nbwv" for="nbw"></output></div><input id="nbw" type="range" min="0" max="100" step="1" value="0"></div>
+          <div class="fader"><div class="row"><label class="lab" for="nbp">Pink</label><output id="nbpv" for="nbp"></output></div><input id="nbp" type="range" min="0" max="100" step="1" value="100"></div>
+          <div class="fader"><div class="row"><label class="lab" for="nbb">Brown</label><output id="nbbv" for="nbb"></output></div><input id="nbb" type="range" min="0" max="100" step="1" value="0"></div>
+          <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
+        </div>
+        <button id="shapebtn" class="drow" type="button" aria-expanded="false" aria-controls="shapebox"><span class="slab">Shape</span><span class="dmark" id="shapemark" hidden>Changed</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div class="dbody" id="shapebox" hidden>
+          <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
+          <div class="fader"><div class="row"><label class="lab" for="nsh">High tone</label><output id="nshv" for="nsh"></output></div><input id="nsh" type="range" min="-12" max="12" step="1" value="0"></div>
+          <div class="fader"><div class="row"><label class="lab" for="nsw">Width</label><output id="nswv" for="nsw"></output></div><input id="nsw" type="range" min="0" max="100" step="1" value="100"></div>
+          <div class="fader"><div class="row"><label class="lab" for="nss">Swell</label><output id="nssv" for="nss"></output></div><input id="nss" type="range" min="0" max="100" step="1" value="0"></div>
+          <p class="note" id="nsnote"></p>
+        </div>
       </section>
-      <section class="sec">
-        <h2 class="slab">03 / Blend</h2>
-        <div class="fader"><div class="row"><label class="lab" for="nbw">White</label><output id="nbwv" for="nbw"></output></div><input id="nbw" type="range" min="0" max="100" step="1" value="0"></div>
-        <div class="fader"><div class="row"><label class="lab" for="nbp">Pink</label><output id="nbpv" for="nbp"></output></div><input id="nbp" type="range" min="0" max="100" step="1" value="100"></div>
-        <div class="fader"><div class="row"><label class="lab" for="nbb">Brown</label><output id="nbbv" for="nbb"></output></div><input id="nbb" type="range" min="0" max="100" step="1" value="0"></div>
-        <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
-      </section>
-      <section class="sec">
-        <h2 class="slab">04 / Shape</h2>
-        <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
-        <div class="fader"><div class="row"><label class="lab" for="nsh">High tone</label><output id="nshv" for="nsh"></output></div><input id="nsh" type="range" min="-12" max="12" step="1" value="0"></div>
-        <div class="fader"><div class="row"><label class="lab" for="nsw">Width</label><output id="nswv" for="nsw"></output></div><input id="nsw" type="range" min="0" max="100" step="1" value="100"></div>
-        <div class="fader"><div class="row"><label class="lab" for="nss">Swell</label><output id="nssv" for="nss"></output></div><input id="nss" type="range" min="0" max="100" step="1" value="0"></div>
-        <p class="note" id="nsnote"></p>
-      </section>
-      <section class="sec">
+      <section class="sec" id="adsec">
         <div class="switchrow">
           <span class="srl"><b id="gadapt-l">Adapt to the room</b><small id="gadapts">The noise follows how loud the room is</small></span>
           <button id="gadapt" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="gadapt-l"><i></i></button>
         </div>
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
         <div class="adpanel" id="adpanel" hidden>
-          <div class="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
+          <div class="adnums" id="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
           <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="25" step="1" value="6"></div>
           <div class="fader" id="adtgw" hidden><div class="row"><label class="lab" for="adtg">Level (estimated)</label><output id="adtgv" for="adtg"></output></div><input id="adtg" type="range" min="30" max="70" step="1" value="50"></div>
-          <div class="grp view" style="gap:8px"><span class="lab" id="adnl">Time of day</span>
-            <div class="seg" id="adnseg" role="group" aria-labelledby="adnl"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="night" aria-pressed="false">Night</button></div></div>
-          <div class="grp view" style="gap:8px"><span class="lab" id="admdl">Follow</span>
-            <div class="seg" id="admseg" role="group" aria-labelledby="admdl"><button type="button" data-v="match" aria-pressed="true">Room level</button><button type="button" data-v="hold" aria-pressed="false">Fixed level</button></div></div>
-          <div class="grp view" style="gap:8px"><span class="lab" id="adel">Loudest allowed</span>
-            <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">80 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
-          <p class="note" id="adnote">Day follows the room within a few seconds. Night follows only the quiet background, ignores doors and coughs, changes very slowly and dims the screen. Volume is the limit. All levels are estimates.</p>
+          <button id="admorebtn" class="drow" type="button" aria-expanded="false" aria-controls="admore"><span class="slab">More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+          <div class="dbody" id="admore" hidden>
+            <div class="grp view" style="gap:8px"><span class="lab" id="adnl">Time of day</span>
+              <div class="seg" id="adnseg" role="group" aria-labelledby="adnl"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="night" aria-pressed="false">Night</button></div></div>
+            <div class="grp view" style="gap:8px"><span class="lab" id="admdl">Mode</span>
+              <div class="seg" id="admseg" role="group" aria-labelledby="admdl"><button type="button" data-v="match" aria-pressed="true">Follow the room</button><button type="button" data-v="hold" aria-pressed="false">Hold a level</button></div></div>
+            <div class="grp view" style="gap:8px"><span class="lab" id="adel">Loudest allowed</span>
+              <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">80 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
+            <p class="note" id="adnote">Day follows the room within a few seconds. Night follows only the quiet background, ignores doors and coughs, changes very slowly and dims the screen. Volume is the limit. All levels are estimates.</p>
+          </div>
         </div>
       </section>
     </div>
@@ -765,7 +755,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     <div class="sh"><div class="lab" id="slt">Stop after</div><button type="button" class="key" id="slx" aria-label="Close">&times;</button></div>
     <p class="note" id="slnow">The sound fades out, then stops. Timer is off.</p>
     <div class="grp"><span class="lab" id="slcl">Minutes</span>
-      <div class="fentry"><input id="slcust" type="number" inputmode="numeric" min="1" max="720" step="1" aria-labelledby="slcl"><button type="button" class="key primary big" id="slcset">Start</button></div></div>
+      <div class="fentry"><input id="slcust" type="number" placeholder="e.g. 45" inputmode="numeric" min="1" max="720" step="1" aria-labelledby="slcl"><button type="button" class="key primary big" id="slcset">Start</button></div></div>
     <div class="grp"><span class="lab" id="slul">Until (clock time)</span>
       <div class="fentry"><input id="sluntil" type="time" aria-labelledby="slul"><button type="button" class="key primary big" id="sluset">Start</button></div></div>
     <button type="button" class="key big" id="sloff">Timer off</button>
@@ -788,8 +778,6 @@ input[type=range]:focus-visible{outline-offset:2px}
 
     <div class="sec">
       <h3 class="slab">02 / Microphone</h3>
-      <div class="grp"><span class="lab" id="rl">Response</span>
-        <div class="seg" id="rseg" role="group" aria-labelledby="rl"><button type="button" data-v="fast" aria-pressed="true">Fast</button><button type="button" data-v="slow" aria-pressed="false">Slow</button></div></div>
       <div class="grp"><span class="lab" id="cl">Calibration offset (dB)</span>
         <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div></div>
       <button id="export" class="key block" type="button">Export session CSV</button>
@@ -797,29 +785,24 @@ input[type=range]:focus-visible{outline-offset:2px}
     </div>
 
     <div class="sec">
-      <h3 class="slab">03 / Notes</h3>
-      <div class="grp"><div class="detrow"><span class="lab" id="a4l">A4 reference</span><output class="lab" id="a4v" style="color:var(--ink)"></output></div>
-        <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
-        <div class="seg small" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" data-v="432" aria-pressed="false">432</button><button type="button" data-v="440" aria-pressed="true">440</button><button type="button" data-v="442" aria-pressed="false">442</button><button type="button" data-v="443" aria-pressed="false">443</button></div></div>
-      <div class="grp"><span class="lab" id="trl">Transpose</span>
-        <div class="seg" id="trseg" role="group" aria-labelledby="trl"><button type="button" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" data-v="F" aria-pressed="false">F</button></div></div>
+      <h3 class="slab">03 / Tuner</h3>
       <div class="grp"><span class="lab" id="inl">Instrument</span>
         <div class="seg small" id="inseg" role="group" aria-labelledby="inl" style="flex-wrap:wrap"><button type="button" data-v="chromatic" aria-pressed="true">Any</button><button type="button" data-v="guitar" aria-pressed="false">Guitar</button><button type="button" data-v="bass" aria-pressed="false">Bass</button><button type="button" data-v="ukulele" aria-pressed="false">Ukulele</button></div>
         <div class="seg small" id="inseg2" role="group" aria-labelledby="inl"><button type="button" data-v="violin" aria-pressed="false">Violin</button><button type="button" data-v="viola" aria-pressed="false">Viola</button><button type="button" data-v="cello" aria-pressed="false">Cello</button></div></div>
     </div>
 
-    <button id="welcomeagain" class="key block" type="button">Show welcome again</button>
-  </div>
-</div>
-
-<div class="scrim" id="welcome" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt">
-    <div class="sh"><div class="lab" id="wt">Welcome to Decibel</div></div>
-    <ul class="wl">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>Listen</b><span>See how loud it is, what pitch it is, or where a sound is coming from.</span></div></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><div><b>Make</b><span>Play noise or a steady tone. Set a timer so it stops by itself.</span></div></li>
-    </ul>
-    <button id="wgot" class="key primary big" type="button">Got it</button>
+    <div class="sec">
+      <button id="advbtn" class="drow" type="button" aria-expanded="false" aria-controls="advbox"><span class="slab">Advanced</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      <div class="dbody" id="advbox" hidden>
+      <div class="grp"><span class="lab" id="rl">Response</span>
+        <div class="seg" id="rseg" role="group" aria-labelledby="rl"><button type="button" data-v="fast" aria-pressed="true">Fast</button><button type="button" data-v="slow" aria-pressed="false">Slow</button></div></div>
+      <div class="grp"><div class="detrow"><span class="lab" id="a4l">A4 reference</span><output class="lab" id="a4v" style="color:var(--ink)"></output></div>
+        <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
+        <div class="seg small" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" data-v="432" aria-pressed="false">432</button><button type="button" data-v="440" aria-pressed="true">440</button><button type="button" data-v="442" aria-pressed="false">442</button><button type="button" data-v="443" aria-pressed="false">443</button></div></div>
+      <div class="grp"><span class="lab" id="trl">Transpose</span>
+        <div class="seg" id="trseg" role="group" aria-labelledby="trl"><button type="button" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" data-v="F" aria-pressed="false">F</button></div></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1058,10 +1041,18 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   function syncListen() {
     document.querySelectorAll('.listen').forEach(b => { b.textContent = listenBusy ? 'Starting' : listening ? 'Stop listening' : 'Listen'; b.setAttribute('aria-pressed', String(listening)); b.disabled = listenBusy; });
+    keySync(); hintsSync();
+  }
+  // Where from has one main key: LISTEN, then SCAN once listening, with a small Stop beside it.
+  function keySync() {
+    const split = tab === 'find' && listening, go = $('go');
+    $('keyrow').classList.toggle('where', split);
+    go.classList.toggle('primary', !split);
+    if (split) { go.textContent = 'Stop'; go.setAttribute('aria-label', 'Stop listening'); } else { go.removeAttribute('aria-label'); if (listening) go.textContent = 'Stop listening'; else go.textContent = listenBusy ? 'Starting' : 'Listen'; }
   }
   async function listenStart() {
     if (listening || listenBusy) return;
-    listenBusy = true; $('err').hidden = true; syncListen(); hintUse(hintKey());
+    listenBusy = true; $('err').hidden = true; syncListen();
     if (tab === 'find' && fd.needPerm && fd.motion === 'ask') $('c-allow').onclick(); // asked inside the tap, as iOS requires
     try { await micAcquire('listen'); } catch (e) { listenBusy = false; syncListen(); showErr(); return; }
     listening = true;
@@ -1104,12 +1095,6 @@ input[type=range]:focus-visible{outline-offset:2px}
       g.beginPath(); g.moveTo(cx + c0 * r1, cy + s0 * r1); g.lineTo(cx + c0 * r2, cy + s0 * r2); g.stroke();
       if (major) g.fillText(v, cx + c0 * (R - 31), cy + s0 * (R - 31));
     }
-    // target band
-    if (aimOn) {
-      const lo = TG.t - TG.tol, hi = TG.t + TG.tol, mid = ang(TG.t), half = Math.max((ang(hi) - ang(lo)) / 2, 0.022);
-      g.strokeStyle = T.ink; g.lineWidth = 8; g.globalAlpha = 0.5; g.beginPath(); g.arc(cx, cy, R + 5, mid - half, mid + half); g.stroke();
-      g.globalAlpha = 1; g.lineWidth = 1.5; for (const a of [mid - half, mid + half]) { g.beginPath(); g.moveTo(cx + Math.cos(a) * (R + 1), cy + Math.sin(a) * (R + 1)); g.lineTo(cx + Math.cos(a) * (R + 9), cy + Math.sin(a) * (R + 9)); g.stroke(); }
-    }
     // session max: small hollow marker outside the arc
     if (count && max > -Infinity) { const a = ang(max); g.strokeStyle = T.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx + Math.cos(a) * (R + 17), cy + Math.sin(a) * (R + 17), 3.5, 0, 7); g.stroke(); }
     // peak hold tick
@@ -1137,7 +1122,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       lastText = now; updateChip(db);
       $('num').textContent = db.toFixed(0);
       $('num').style.color = colorFor(db);
-      $('ref').textContent = refLine(db); if (tab === 'meter') announce(db.toFixed(0) + ' ' + unitText() + ', ' + describe(db));
+      $('ref').textContent = describe(db); if (tab === 'meter') announce(db.toFixed(0) + ' ' + unitText() + ', ' + describe(db));
       $('dialw').setAttribute('data-needle', nd.x.toFixed(1));
       dialTxt = db.toFixed(0) + ' ' + unitText() + ', ' + describe(db); setDialLabel();
       if (count) {
@@ -1216,9 +1201,17 @@ input[type=range]:focus-visible{outline-offset:2px}
   const toggleHold = () => { if (ctx) setHold(!held); };
   $('dialw').addEventListener('click', toggleHold);
   $('dialw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleHold(); } });
-  // disclosure rows (Details)
-  const discl = (btn, body, cb) => { $(btn).onclick = () => { const open = $(body).hidden; $(body).hidden = !open; $(btn).setAttribute('aria-expanded', String(open)); if (cb) cb(open); }; };
-  discl('detbtn', 'det-loud', () => { drawDial(); });
+  // disclosure rows (Details, Mix, Shape, More, Advanced). Each remembers whether it was left open.
+  const setDiscl = (btn, body, open) => { $(body).hidden = !open; $(btn).setAttribute('aria-expanded', String(open)); };
+  const discl = (btn, body, key, cb) => {
+    setDiscl(btn, body, load(key, false) === true);
+    $(btn).onclick = () => { const open = $(body).hidden; setDiscl(btn, body, open); save(key, open); if (cb) cb(open); };
+  };
+  discl('detbtn', 'det-loud', 'disc_loud', () => { drawDial(); drawEcho(); });
+  discl('mixbtn', 'mixbox', 'disc_mix');
+  discl('shapebtn', 'shapebox', 'disc_shape');
+  discl('admorebtn', 'admore', 'disc_admore');
+  discl('advbtn', 'advbox', 'disc_adv');
   const p2 = n => String(n).padStart(2, '0');
   function buildCsv() {
     const L = weighting, all = rows.slice(); if (sec && sec.n) all.push(pushRow(sec, true));
@@ -1290,7 +1283,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); pfDraw(); });
 
   // ===================== Sheets =====================
-  const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'welcome'];
+  const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet'];
   let sheetOpener = null;
   const openSheet = (id, opener, focusEl) => {
     $(id).hidden = false; sheetOpener = opener || null;
@@ -1301,18 +1294,15 @@ input[type=range]:focus-visible{outline-offset:2px}
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     $(open).hidden = true; const o = sheetOpener; sheetOpener = null;
     if (open === 'pick') pk = null;
-    if (open === 'welcome') save('welcomed', true);
     if (refocus && o && o.isConnected) o.focus();
   }
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
   ['pickx', 'fshx', 'psx', 'slx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
-  $('wgot').onclick = () => closeSheets(false);
-  $('welcomeagain').onclick = () => { closeSheets(false); openSheet('welcome', null, $('wgot')); };
   document.addEventListener('keydown', e => {
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }
     else if (e.key === 'Tab') {
-      const f = [...$(open).querySelectorAll('button:not(:disabled),input,[tabindex="0"]')], i = f.indexOf(document.activeElement);
+      const f = [...$(open).querySelectorAll('button:not(:disabled),input,[tabindex="0"]')].filter(x => x.getClientRects().length), i = f.indexOf(document.activeElement);
       if (!f.length) return;
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -1335,13 +1325,12 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   let tab = topTab === 'make' ? 'gen' : subTab(lsub);
   save('tab', topTab); save('lsub', lsub);
-  // Hints under each display fade out once a screen has been used three times (LISTEN or PLAY pressed on it).
-  let HINTS = load('hints', {}); if (!HINTS || typeof HINTS !== 'object' || Array.isArray(HINTS)) HINTS = {};
-  { const H = HINTS; HINTS = { loud: H.loud ?? H.meter, note: H.note ?? H.tuner, where: H.where ?? H.find, make: H.make ?? H.gen }; }
-  const HINT_KEYS = ['loud', 'note', 'where', 'make'];
-  const hintKey = () => tab === 'gen' ? 'make' : TAB_SUB[tab];
-  function hintsSync() { HINT_KEYS.forEach(t => { const el = $('h-' + t); if (el) el.hidden = (HINTS[t] | 0) >= 3; }); }
-  function hintUse(t) { HINTS[t] = (HINTS[t] | 0) + 1; save('hints', HINTS); hintsSync(); }
+  // One line under a display says what to do next. It goes once that has been done, so "Tap LISTEN" never shows while listening.
+  function hintsSync() {
+    $('h-loud').hidden = listening; $('h-make').hidden = playing;
+    $('h-note').hidden = tab === 'tuner' ? listening : !listening;
+    shownBand = -2; bandUI();
+  }
   // Polite announcements, at most one every 2.5 s, only when the text changed.
   let annT = 0, annLast = '';
   function announce(txt) { const n = performance.now(); if (!txt || txt === annLast || n - annT < 2500) return; annT = n; annLast = txt; $('srlive').textContent = txt; }
@@ -1366,7 +1355,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
     document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === (mk ? 'make' : 'listen')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (persist) { save('tab', mk ? 'make' : 'listen'); if (!mk) save('lsub', lsub); }
-    topbarSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
+    topbarSync(); hintsSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'make' ? 'gen' : subTab(lsub), true)));
   $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(subTab(b.dataset.v), true); });
@@ -1612,7 +1601,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     v.osc.stop(t + 0.06); v.osc.onended = () => { try { v.osc.disconnect(); v.g.disconnect(); } catch {} };
   }
   const PLAY_G = 'M3 2l11 6-11 6z', STOP_G = 'M3 3h10v10H3z';
-  function syncPlayKey() { $('gplayl').textContent = playing ? 'Stop' : 'Play'; $('gplayg').setAttribute('d', playing ? STOP_G : PLAY_G); $('gplay').setAttribute('aria-pressed', String(playing)); $('gplay').setAttribute('aria-label', playing ? 'Stop the sound' : 'Play the sound'); syncLayers(); syncStatus(); }
+  function syncPlayKey() { $('gplayl').textContent = playing ? 'Stop' : 'Play'; $('gplayg').setAttribute('d', playing ? STOP_G : PLAY_G); $('gplay').setAttribute('aria-pressed', String(playing)); $('gplay').setAttribute('aria-label', playing ? 'Stop the sound' : 'Play the sound'); syncLayers(); syncStatus(); hintsSync(); }
   async function play() {
     const mine = ++seq, a = ensureAudio(); clearTimeout(suspendT);
     playing = true; syncPlayKey(); kickGen();
@@ -1632,20 +1621,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     clearTimeout(suspendT);
     suspendT = setTimeout(() => { if (!playing && !refTone && A) A.ctx.suspend().catch(() => {}); drawGen(); }, 150);
   }
-  $('gplay').onclick = () => { if (playing) stopAll(); else { hintUse('make'); play(); } };
-  // Used by the meter's Aim for a level: pink noise at a quiet, known volume, to be turned up or down from there.
-  const AIM_VOL = 15; // the same loudness as half-level noise at the starting volume of 30%
-  function genPinkOnly() {
-    G.vol = AIM_VOL; syncVol(); if (A && playing) { glide(A.master.gain, volGain()); slSchedule(); }
-    Object.assign(G.noise, { color: 'pink', level: 100, mix: { white: 0, pink: 100, brown: 0 }, low: 0, high: 0, width: 100, swell: 0 }); applyNoise(A);
-    if (G.mode !== 'noise') makeMode('noise');
-    else { respawnNoise(); if (A) glide(A.nGain.gain, ampNoise()); changed(); }
-    noiseSync(); adRescale();
-    setTab('gen', true);
-    if (!playing) play();
-    toast('Pink noise, volume ' + G.vol + '%');
-  }
-
+  $('gplay').onclick = () => { if (playing) stopAll(); else play(); };
   // Noise or Tone: only one of them sounds at a time.
   function makeMode(m) {
     if (m === G.mode) return;
@@ -1707,7 +1683,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       $('dnote').hidden = false;
       $('dnb').textContent = i.inRange ? i.name : '--'; $('dnb').className = 'bdg' + (ok ? ' tuned' : '');
       $('dtune').className = 'tune' + (ok ? ' ok' : '');
-      $('dtune').textContent = !i.inRange ? 'Out of range' : ok ? 'In tune' : cstr(i.cents) + ' c';
+      $('dtune').textContent = !i.inRange ? 'Out of range' : ok ? 'In tune' : cstr(i.cents) + ' cents';
       $('dnote').setAttribute('aria-label', 'Note ' + (i.inRange ? i.name + (i.alt ? ' or ' + i.alt : '') : 'none') + ', ' + $('dtune').textContent + '. Pick a note');
     }
   }
@@ -1924,6 +1900,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     ncs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === pc)));
     $('ncnote').textContent = pc ? NC_NOTE[pc] : 'A blend of colours. Tap a colour to go back to one.';
     NB_FADERS.forEach(([id, k, c]) => { const el = $(id), v = nget(k, c); if (+el.value !== v) el.value = v; fillRange(el); $(id + 'v').textContent = nfmt(k, v); });
+    $('shapemark').hidden = NB_FADERS.every(([, k, c]) => c || G.noise[k] === NB_DEF[k]);
     $('nsnote').textContent = adActive() ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
   }
   const syncColour = noiseSync;
@@ -2021,7 +1998,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- reset (two-tap confirm) ----
   let toastT = 0;
-  const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); };
+  const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, Math.min(2200, Math.max(1300, t.length * 60))); }; // short, and in the top bar, clear of the controls
   $('grst').onclick = () => twoTap($('grst'), 'Reset sound', 'Tap again', () => {
     closeSheets(false);
     if (playing) stopAll(); else if (A) rampMaster(idleMaster());
@@ -2086,7 +2063,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const dbOfP = p => 10 * Math.log10(p + 1e-14) + BASE + offset;
   const pOfDb = d => Math.pow(10, (d - BASE - offset) / 10);
   const adSave = () => save('adaptive', { mode: ad.mode, off: ad.off, target: ad.target, night: ad.night, ceil: ad.ceil });
-  const adCap = () => Math.min(ad.ceil, dbOfP(ad.k * Math.pow(volGain(), 2))); // loudest we may go: the ceiling, or what master volume allows
+  const adCap = () => Math.min(ad.ceil, dbOfP(ad.k * Math.pow(volGain(), 2))); // loudest we may go: the ceiling, or what Volume allows
 
   function adMicBuild() {
     const c = MIC.ctx, n = { inp: c.createGain() };
@@ -2137,10 +2114,10 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!listening || !MIC.ctx || !MIC.src) { ad.phase = 'off'; ad.ownsMic = false; ad.msg = 'The microphone is blocked, and adaptive needs it. Allow the microphone for this site in your browser settings, then try again.'; adUi(); return; }
     if (G.mode !== 'noise') makeMode('noise');
     G.noise.on = true; sel = 'n';
-    if (playing) respawnNoise(); else { hintUse('make'); await play(); }
+    if (playing) respawnNoise(); else await play();
     if (gone()) { orphan(); return; }
     if (!playing || !A) { ad.phase = 'off'; adUi(); orphan(); return; }
-    ad.phase = 'cal'; ad.msg = 'Learning this phone\'s speaker and microphone. Keep the room quiet for a moment.';
+    ad.phase = 'cal'; ad.msg = 'Learning this phone’s speaker and microphone. Keep the room quiet for a moment.';
     const t = A.ctx.currentTime;
     A.adg.gain.cancelScheduledValues(t); A.adg.gain.setValueAtTime(0, t);
     glide(A.nGain.gain, 1, 0.02); glide(A.dry.gain, 0, 0.02); glide(A.wet.gain, 1, 0.02); applyNoise(A);
@@ -2171,9 +2148,9 @@ input[type=range]:focus-visible{outline-offset:2px}
     const c = ad.cal, mean = (a, f) => a.reduce((x, y) => x + f(y), 0) / Math.max(1, a.length);
     const Pb = mean(c.b, r => r.pa), Db = mean(c.b, r => r.dn), Pp = mean(c.p, r => r.pa), Dp = mean(c.p, r => r.dn), ge2 = mean(c.p, r => r.ge2 || 0), pk = Math.max(0, ...c.p.map(r => r.pk));
     ad.cal = null;
-    if (!c.b.length || !c.p.length) return adFall('Could not learn the speaker, so the noise stays at a fixed level.');
-    if (pk > 0.9 || dbOfP(Pp) > 90) return adFall('The test noise was too loud for the microphone, so the noise stays at a fixed level. Try a lower master volume.');
-    if (!(ge2 > 1e-5) || Pp < 2 * Pb) return adFall('The test noise was too quiet to measure, so the noise stays at a fixed level. Try a higher master volume or a quieter room.');
+    if (!c.b.length || !c.p.length) return adFall('');
+    if (pk > 0.9 || dbOfP(Pp) > 90) return adFall(' Try a lower Volume.');
+    if (!(ge2 > 1e-5) || Pp < 2 * Pb) return adFall(' Try a higher Volume or a quieter room.');
     ad.k = (Pp - Pb) / ge2; ad.lam = Math.max(Dp - Db, 0) / ge2; ad.rho = Db > 1e-20 ? Pb / Db : 0;
     const bg0 = dbOfP(Math.max(Pb, pOfDb(AD_FLOOR_DB)));
     ad.sA = ad.sB = ad.bg = bg0; ad.bgHist = [{ t: 0, d: bg0 }]; ad.v = 0; ad.tRun = 0; ad.gh = [0, 0, 0];
@@ -2226,7 +2203,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     let use = ad.bg;
     if (ad.night) { const w = ad.bgHist.filter(x => x.t >= ad.v - 120).map(x => x.d).sort((x, y) => x - y); use = w[Math.floor(0.1 * (w.length - 1))]; } // L90 of the last 2 min: doors and coughs cannot move it
     const cap = adCap(), want = Math.max(20, ad.mode === 'match' ? use + ad.off : ad.target);
-    ad.cant = want > cap + 0.25; // out of reach under the ceiling or the master volume: hold, do not climb
+    ad.cant = want > cap + 0.25; // out of reach under the ceiling or the Volume setting: hold, do not climb
     const goal = ad.cant ? Math.min(ad.Lout, cap) : want, up = ad.night ? 2 / 60 : 4, down = ad.night ? 1 / 60 : 4; // dB per second: night 2 dB/min up, 1 dB/min down
     ad.Lout += clamp(goal - ad.Lout, -down * dt, up * dt);
     const target = clamp(Math.sqrt(pOfDb(ad.Lout) / ad.k) / Math.max(vg, 0.001), 0, 1);
@@ -2234,8 +2211,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     glide(A.adg.gain, ad.fadeFrom + (target - ad.fadeFrom) * fade, 0.4);
     adWatch(dbOfP(ad.k * geNow * geNow));
     ad.out = dbOfP(ad.k * geNow * geNow); ad.want = want;
-    ad.msg = ad.cant ? 'Can\'t keep up, room too loud' : '';
-    ad.note = ad.cant ? (adCap() < ad.ceil ? 'Master volume is the limit. Turn it up to go louder.' : 'The loudest allowed level is the limit.') : '';
+    ad.msg = ad.cant ? 'Can’t keep up, room too loud' : '';
+    ad.note = ad.cant ? (adCap() < ad.ceil ? 'Volume is the limit. Turn it up to go louder.' : 'The loudest allowed level is the limit.') : '';
   }
   // If the room estimate has climbed in step with our own output, it may be our own noise. Measure the coupling again.
   function adWatch(ours) {
@@ -2267,8 +2244,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     ad.sA = ad.sB = ad.bg = room; ad.bgHist = [{ t: ad.v, d: room }]; ad.gh = [gl, gl, gl]; ad.probeNext = ad.v + 10;
     ad.Lout = clamp(Math.min(dbOfP(k * q.m * q.m * q.g * q.g), room + ad.off, adCap()), 20, 90);
   }
-  function adFall(msg) { // calibration failed: fixed level, and say so
-    clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'fixed'; ad.msg = msg;
+  function adFall(tip) { // calibration failed: a steady level, and say so
+    clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'fixed'; ad.msg = 'Could not measure the room, so the noise is playing at a steady level.' + tip;
     if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.adg.gain, 1, 0.3); glide(A.nGain.gain, ampNoise(), 0.3); applyNoise(A); }
     changed(); adUi();
   }
@@ -2280,21 +2257,22 @@ input[type=range]:focus-visible{outline-offset:2px}
     changed(); adUi();
     if (ad.ownsMic && !listenBusy) { ad.ownsMic = false; listenStop(); } // adaptive turned listening on, so it turns it off again
   }
-  function adNightOn() { $('nightdim').hidden = false; if (!document.documentElement.classList.contains('night')) { ad.nightSet = true; setNight(true, false); } }
-  function adNightOff() { $('nightdim').hidden = true; if (ad.nightSet) { ad.nightSet = false; setNight(false, false); } }
+  function adNightOn() { $('nightdim').hidden = false; document.documentElement.classList.add('addim'); if (!document.documentElement.classList.contains('night')) { ad.nightSet = true; setNight(true, false); } }
+  function adNightOff() { $('nightdim').hidden = true; document.documentElement.classList.remove('addim'); if (ad.nightSet) { ad.nightSet = false; setNight(false, false); } }
 
   function adUi() {
     const act = adActive(), run = ad.phase === 'run';
     $('gadapt').setAttribute('aria-checked', String(act));
-    setT($('gadapts'), { starting: 'Starting', cal: 'Learning this phone. Keep the room quiet.', run: ad.cant ? 'Cannot keep up, the room is too loud' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Fixed level' }[ad.phase] || 'The noise follows how loud the room is');
+    setT($('gadapts'), { starting: 'Starting', cal: 'Learning this phone. Keep the room quiet.', run: ad.cant ? 'Cannot keep up, the room is too loud' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Playing at a steady level' }[ad.phase] || 'The noise follows how loud the room is');
     gstatSync();
     $('adpanel').hidden = !act;
     $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
     $('adnz').textContent = run && ad.out != null ? ad.out.toFixed(0) : '--';
-    const plain = run ? (ad.mode === 'match' ? 'Keeping the noise ' + ad.off + ' dB above the room.' : 'Holding the noise at about ' + ad.target + ' dB(A), estimated.') : '';
-    const msg = (ad.msg || plain) + (ad.note ? (ad.msg || plain ? '. ' : '') + ad.note : '');
+    const msg = ad.msg + (ad.note ? (ad.msg ? '. ' : '') + ad.note : ''); // nothing to say while all is well
+    const fixed = ad.phase === 'fixed'; // no measurement: the readouts and level sliders would do nothing
+    $('adnums').hidden = fixed;
     setT($('adm'), msg); $('adm').hidden = !msg;
-    $('adoffw').hidden = ad.mode !== 'match'; $('adtgw').hidden = ad.mode !== 'hold';
+    $('adoffw').hidden = fixed || ad.mode !== 'match'; $('adtgw').hidden = fixed || ad.mode !== 'hold';
     $('adoffv').textContent = '+' + ad.off + ' dB'; $('adtgv').textContent = ad.target + ' dB(A)';
     $('adcev').textContent = ad.ceil + ' dB(A)';
     setT($('nsnote'), act ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.');
@@ -2307,7 +2285,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       const t = $('gadt');
       t.classList.toggle('warn', run && ad.cant || ad.phase === 'fixed');
       const html = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>learning</b>'
-        : ad.phase === 'fixed' ? 'Adaptive <b>fixed level</b>' : ad.cant ? 'Can\'t keep up, room too loud'
+        : ad.phase === 'fixed' ? 'Adaptive <b>steady level</b>' : ad.cant ? 'Can’t keep up, room too loud'
         : 'Adapting · room <b>' + (ad.bg == null ? '--' : ad.bg.toFixed(0)) + '</b> · noise <b>' + (ad.out == null ? '--' : ad.out.toFixed(0)) + '</b> dB(A)';
       if (html !== gadtHtml) t.innerHTML = gadtHtml = html;
     }
@@ -2562,7 +2540,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function bandUI() {
     const c = curBand(); if (c === shownBand) return; shownBand = c;
     $('bands').querySelectorAll('button').forEach((bt, i) => bt.setAttribute('aria-pressed', String(i === c)));
-    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = 'Tap LISTEN, or tap a bar, to read what lives in that range.'; }
+    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = (listening ? 'Tap a bar' : 'Tap LISTEN, or tap a bar,') + ' to read what lives in that range.'; }
     else { $('bdt').textContent = BHZ[c] + ' · ' + BN[c]; $('bdp').textContent = BD[c]; }
   }
   function drawSpec() {
@@ -2699,7 +2677,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function echoUI() {
     const st = { idle: 'Idle', armed: 'Armed', capturing: 'Capturing', done: 'Done' }[E.state];
     $('echo-st').textContent = st;
-    $('echobtn').textContent = E.state === 'armed' || E.state === 'capturing' ? 'Cancel the echo test' : 'Test this room\'s echo';
+    $('echobtn').textContent = E.state === 'armed' || E.state === 'capturing' ? 'Cancel the echo test' : 'Test this room’s echo';
     $('echo-out').hidden = E.state === 'idle' && !E.res && !E.msg;
     $('echobtn').classList.toggle('armed', E.state === 'armed' || E.state === 'capturing');
     const r = E.res;
@@ -2768,26 +2746,6 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('echobtn').onclick = echoArm;
   if (TEST) window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
 
-  // ---- aim for a level ----
-  const TG = { t: 75, tol: 1 };
-  { const v = load('target', null); if (v && Number.isFinite(v.t)) TG.t = cl(Math.round(v.t), 30, 110); if (v && [0.5, 1, 2, 3].includes(v.tol)) TG.tol = v.tol; }
-  let aimOn = load('aimOn', false) === true;
-  const fmtT = t => String(+t.toFixed(1));
-  function refLine(db) {
-    if (!aimOn) return describe(db);
-    const diff = db - TG.t;
-    return Math.abs(diff) <= TG.tol ? 'On target at ' + fmtT(TG.t) + ' dB' : 'Aim for ' + fmtT(TG.t) + '. Turn ' + (diff > 0 ? 'down ' : 'up ') + Math.abs(diff).toFixed(0) + ' dB';
-  }
-  function setTarget(t) { TG.t = cl(Math.round(t), 30, 110); save('target', { t: TG.t, tol: TG.tol }); aimSync(); }
-  function aimSync() {
-    $('aimsw').setAttribute('aria-checked', String(aimOn)); $('aimbox').hidden = !aimOn; $('aimv').textContent = fmtT(TG.t) + ' dB(A)';
-    if (ctx && lastDb !== null) $('ref').textContent = refLine(lastDb);
-    drawDial();
-  }
-  $('aimsw').onclick = () => { aimOn = !aimOn; save('aimOn', aimOn); aimSync(); };
-  $('aimbox').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) setTarget(TG.t + +b.dataset.d); });
-  $('tgen').onclick = () => { genPinkOnly(); };
-
   // ===================== Tuner =====================
   // Settings. Concert pitch, names transposed for display only.
   const TN_INS = ['chromatic', 'guitar', 'bass', 'ukulele', 'violin', 'viola', 'cello'];
@@ -2803,7 +2761,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
     nameKey: null, nameCand: null, nameCnt: 0, nc: null, last: 0, away: false, level: -120,
     tracks: new Map(), hist: [], sel: null, selEff: null, cres: null,
-    pt: null, partsOn: false, pexag: false, pnum: false, pg: [], pin: -1
+    pt: null, partsOn: load('disc_tune', false) === true, pexag: false, pnum: false, pg: [], pin: -1
   };
   const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
   const midiOf = f => 69 + 12 * Math.log2(f / A4);
@@ -3115,7 +3073,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function renderNote(d, force) {
     const strs = $('tn-strings');
     if (!d) {
-      setName(null); $('tn-f').textContent = '--'; $('tn-c').textContent = '-- c'; $('tn-c').className = 'tcent';
+      setName(null); $('tn-f').textContent = '--'; $('tn-c').textContent = '-- cents'; $('tn-c').className = 'tcent';
       $('tn-msg').textContent = tn.on ? 'Listening. Play a note.' : 'Not listening';
       $('tn-stable').classList.remove('on'); $('tn-pad').setAttribute('aria-label', 'Tuner reading, no note. Press to hold');
       strs.querySelectorAll('button').forEach(b => b.classList.remove('near'));
@@ -3129,7 +3087,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     }
     $('tn-f').textContent = d.f.toFixed(2);
     const inTune = Math.abs(d.cents) <= 2;
-    $('tn-c').textContent = fmtC(d.cents) + ' c'; $('tn-c').className = 'tcent' + (inTune ? ' in' : '');
+    $('tn-c').textContent = fmtC(d.cents) + ' cents'; $('tn-c').className = 'tcent' + (inTune ? ' in' : '');
     $('tn-stable').classList.toggle('on', !!d.stable);
     $('tn-msg').textContent = inTune ? 'In tune' : d.cents < 0 ? 'Flat. Tune up.' : 'Sharp. Tune down.';
     strs.querySelectorAll('button').forEach((b, i) => b.classList.toggle('near', i === d.idx));
@@ -3192,10 +3150,10 @@ input[type=range]:focus-visible{outline-offset:2px}
       if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'nchip'; b.dataset.k = k; b.innerHTML = '<span class="cn"></span><span class="cc c1"></span><span class="cc c2"></span><span class="cb"><i></i></span>'; }
       have.delete(k);
       const f = Math.pow(2, t.d.lf), x = midiOf(f), m = Math.round(x), cents = (x - m) * 100, info = nmInfo(m);
-      b.children[0].innerHTML = info.base + '<b>' + info.oct + '</b>'; b.children[1].textContent = fmtC(cents) + ' c'; b.children[2].textContent = f.toFixed(1) + ' Hz';
+      b.children[0].innerHTML = info.base + '<b>' + info.oct + '</b>'; b.children[1].textContent = fmtC(cents) + ' cents'; b.children[2].textContent = f.toFixed(1) + ' Hz';
       b.children[3].firstChild.style.width = Math.round(t.d.conf * 100) + '%';
       b.setAttribute('aria-pressed', String(t.key === tn.selEff)); b.classList.toggle('fade', t.miss > 0);
-      b.setAttribute('aria-label', info.name + ', ' + fmtC(cents) + ' cents, ' + f.toFixed(1) + ' hertz, confidence ' + Math.round(t.d.conf * 100) + ' percent. Show its partials');
+      b.setAttribute('aria-label', info.name + ', ' + fmtC(cents) + ' cents, ' + f.toFixed(1) + ' hertz, confidence ' + Math.round(t.d.conf * 100) + ' percent. Show its overtones');
       if (el.children[i] !== b) el.insertBefore(b, el.children[i] || null);
     });
     have.forEach(b => b.remove());
@@ -3232,7 +3190,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!pt) {
       for (let n = 1; n <= PG_N; n++) h += row(n, '--', '--', '--', '--');
       body.innerHTML = h; $('tp-title').textContent = 'Overtones'; $('tp-sub').textContent = '';
-      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its partials.') : 'Tap LISTEN, then play a note.';
+      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its overtones.') : 'Tap LISTEN, then play a note.';
       tn.pg = null; drawParts(); return;
     }
     const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= PG_N), mx = Math.max(1e-12, ...sh.map(p => p.amp));
@@ -3385,14 +3343,14 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('a4chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === A4)));
     syncTr(TR); syncIn(INS); a4Rul.sync();
     $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
-    $('detbtn2').setAttribute('aria-expanded', String(tn.partsOn)); $('tp-wrap').hidden = !tn.partsOn;
+    $('detbtn2').setAttribute('aria-expanded', String(tn.partsOn)); $('tp-wrap').hidden = !tn.partsOn; $('tmark').hidden = note;
     $('tp-exag').setAttribute('aria-pressed', String(tn.pexag)); $('tp-num').setAttribute('aria-pressed', String(tn.pnum)); $('tp-tab').hidden = !tn.pnum;
     $('tn-refbtn').setAttribute('aria-pressed', String(!!refTone));
     $('tn-refbtn').setAttribute('aria-label', refTone ? 'Stop the reference tone' : 'Play the reference tone for the current note');
     $('tn-refbtn').textContent = refTone ? 'Stop the note' : 'Play this note';
     $('tn-strings').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(tn.pin === i)));
   }
-  $('detbtn2').onclick = () => { tn.partsOn = !tn.partsOn; tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
+  $('detbtn2').onclick = () => { tn.partsOn = !tn.partsOn; save('disc_tune', tn.partsOn); tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
   $('tp-exag').onclick = () => { tn.pexag = !tn.pexag; syncTunerUI(); drawParts(); };
   $('tp-num').onclick = () => { tn.pnum = !tn.pnum; syncTunerUI(); renderParts(); };
   window.addEventListener('resize', () => tunerDraw(0));
@@ -3415,7 +3373,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const FB = { low: [20, 250], mid: [250, 2000], high: [2000, 16000] };
   const FB_LAB = { low: 'Low pitch', mid: 'Mid pitch', high: 'High pitch', lock: 'Locked' };
   const FHINT = {
-    radar: "The phone's body blocks sound from behind, so the loudest direction is where you were facing.",
+    radar: "The phone’s body blocks sound from behind, so the loudest direction is where you were facing.",
     closer: 'Walk slowly. Louder means hotter. Every 6 dB louder is roughly half the distance outdoors.'
   };
   const PTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -3652,6 +3610,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     else { sec.textContent = fd.scanning ? 'Done' : 'Scan'; sec.setAttribute('aria-pressed', String(fd.scanning)); }
     setT($('h-where'), FHINT[fd.mode]);
     setT($('f-bl'), FB_LAB[fd.band]);
+    keySync();
   }
   function bandNote() {
     let s = '';
@@ -3704,7 +3663,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     stereoStep(now);
     // Draw at about 20 frames a second, and when not listening only if something on the screen has changed.
     if (now - fd.drawT < 48) return;
-    const sig = [fd.mode, fd.band, Math.round(h), fd.h0, fd.scanning, fd.motion, fd.compass, fd.cmp, $('f-cv').parentElement.clientWidth].join();
+    const sig = [fd.mode, fd.band, Math.round(h), fd.h0, fd.scanning, fd.motion, fd.compass, fd.cmp, $('f-cv').parentElement.clientWidth, window.innerHeight].join();
     if (listening || fd.scanning || sig !== fd.sig || fd.res !== fd.drawn) { fd.drawT = now; fd.sig = sig; fd.drawn = fd.res; findRender(now); }
   }
   function closerCalc(now) {
@@ -3719,7 +3678,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   // ---- drawing ----
   function findRender(now) {
     if (tab !== 'find') return;
-    const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 350); if (w <= 0) return;
+    const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 320, Math.max(240, window.innerHeight - 569)); if (w <= 0) return; // short enough that the key under it stays above the tab bar
     const r = fd.h0 === null ? 0 : mod(fd.h - fd.h0), closer = fd.mode === 'closer', res = fd.res;
     let big = '--', dim = true, sub = '', turn = '', on = false, cells = ['--', '--', '--'], an = null;
     if (closer) {
@@ -4157,7 +4116,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (b && !tone && inR(b.c, 4000, 8000)) add('cicada', x.swell ? 2 : 1, 'Cicadas', 'In summer, near trees: does the buzz swell and fade?');
     if (tone && inR(f, 2000, 8000) && x.shifting && !out.length) add('bird', 1, 'Birds', 'Listen for changing chirps and look up into the trees.');
     const thin = tone && !steady ? cad === 'pulsing' || cad === 'beeps' || !cad : tone;
-    if (thin && inR(f, 15000, 19500)) add('mosq', 1, 'A "mosquito" teen deterrent or pest repeller', 'Is it near a shop entrance, a garden or a parking lot?');
+    if (thin && inR(f, 15000, 19500)) add('mosq', 1, 'A “mosquito” teen deterrent or pest repeller', 'Is it near a shop entrance, a garden or a parking lot?');
     if (steady && inR(f, 1000, 20000)) add('coil', 1, 'Coil whine from electronics (charger, power supply, LED driver, TV)', 'Unplug things, or change what they are doing, and see whether the pitch changes.');
     if (steady && inR(f, 15580, 15770)) add('crt', 0, 'An old tube (CRT) television or monitor, rare outdoors', 'Switch the screen off and listen again.');
     if (tone && inR(f, 18000, 22000)) add('ultra', 0, 'An ultrasonic sensor, alarm or beacon', 'Follow its direction with Find direction.');
@@ -4306,6 +4265,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('pf-hold').setAttribute('aria-pressed', String(PF.hold)); $('pf-catch').setAttribute('aria-pressed', String(PF.catching));
     $('pf-state').textContent = !PF.on ? 'Off' : PF.hold ? 'Held' : 'Live'; $('pf-statew').classList.toggle('on', PF.on && !PF.hold);
     caughtUi();
+    if (PF.on && !PF.read) pfBig('--', 'Hz', 'Listening.', true);
     if (!PF.on) { PF.read = null; pfBig('--', 'Hz', 'Tap LISTEN, then point the phone at the sound.', true); cardsUi([], null); }
   }
   $('pf-hold').onclick = () => { PF.hold = !PF.hold; if (!PF.hold) PF.last = 0; pfUi(); };
@@ -4330,7 +4290,10 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncLayers(); makeSync();
   adUi(); slRender(); noiseSync(); warmNoise();
-  syncHold(); aimSync(); hintsSync(); findInit();
+  if (!pureColour()) setDiscl('mixbtn', 'mixbox', true); // a saved blend is shown, not tucked away
+  syncHold(); findInit();
+
+  ['aimOn', 'target', 'welcomed', 'hints'].forEach(k => { try { localStorage.removeItem(K + k); } catch {} }); // from removed features
 
   // Install prompt
   let deferred = null;
@@ -4349,7 +4312,6 @@ input[type=range]:focus-visible{outline-offset:2px}
   setTab(tab, false);
   setNight(load('night', false) === true, false);
   syncListen();
-  if (!load('welcomed', false)) openSheet('welcome', null, $('wgot'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
   if (document.fonts?.ready) document.fonts.ready.then(() => { drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); });
 })();
