@@ -3630,7 +3630,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     findKeys(); bandNote(); chkSync();
   }
   function fdSetBand(v) {
-    fd.band = v; if (v !== 'lock') save('findBand', v); fd.scanning = false; // a locked pitch lasts for this visit only binsReset(); fd.ref = null; fd.refPending = true; fd.series = [];
+    fd.band = v; if (v !== 'lock') save('findBand', v); fd.scanning = false; // a locked pitch lasts for this visit only
+    binsReset(); fd.ref = null; fd.refPending = true; fd.series = [];
     fd.accP = 0; fd.accN = 0; fd.lvl = null;
     findKeys(); bandNote();
   }
