@@ -16,7 +16,7 @@ The app icon changed in this version. To see the new icon, uninstall the app and
 
 Each screen reads the same way, top to bottom: a segmented switch that picks the question, one display with one big answer, one big key, then the details.
 
-- **LISTEN** has three questions: HOW LOUD, WHAT NOTE and WHERE FROM. One LISTEN key turns the one microphone on for all three, so you can switch questions without stopping. The top bar shows a single light and the word LISTENING (or PLAYING while MAKE is making sound, or OFF).
+- **LISTEN** has three questions: HOW LOUD, WHAT PITCH and WHERE FROM. One LISTEN key turns the one microphone on for all three, so you can switch questions without stopping. The top bar shows a single light and the word LISTENING (or PLAYING while MAKE is making sound, or OFF).
 - **MAKE** has two choices: NOISE and TONE. One PLAY key, one volume, and STOP AFTER.
 - The gear in the top bar opens Settings. A short hint sits under each display and disappears after you have used that screen three times.
 
@@ -28,11 +28,29 @@ A dial from 20 to 120 dB(A) with a damped needle, a peak tick and a plain descri
 
 - **Last minute:** a trace, plus how long you could stay at this level before it risks your hearing (NIOSH, 85 dB(A), 3 dB exchange rate) and how much of the daily limit you have used.
 - **Details:** average, highest, lowest, peaks (L10), background (L90) and the unweighted peak, the listening time and RESET. **Aim for a level** is a switch here: it shows a target band on the dial and says in words how far off you are. A key plays pink noise to set it.
-- **What's in this sound:** sound by pitch in octave bands from 63 Hz to 16 kHz (tap a bar to read what lives in that range), the strongest pitch in hertz when one stands out, one plain sentence that describes the sound (steady, fluctuating or sharp, and rumble, hum, voices, hiss or a single tone), which of five shapes fits, and **Test this room's echo** (clap once, read RT60).
+- **What's in this sound:** sound by pitch in octave bands from 63 Hz to 16 kHz (tap a bar to read what lives in that range), the strongest pitch in hertz when one stands out (tap it to open WHAT PITCH), one plain sentence that describes the sound (steady, fluctuating or sharp, and rumble, hum, voices, hiss or a single tone), which of five shapes fits, and **Test this room's echo** (clap once, read RT60).
 
 The meter is fixed at A-weighting. Response (fast or slow) and a calibration offset are in Settings. Time with the screen off is not measured, and is left out of the listening time and averages.
 
-### What note
+### What pitch
+
+Two views on one switch: **FIND** (the default) and **TUNE**.
+
+#### Find
+
+For "what is that sound". Tap WHAT PITCH, then LISTEN.
+
+- **One big answer:** the main pitch, whether it is steady, wavering, pulsing or comes and goes, and how far it stands above the background. When nothing stands out it says so, and describes the sound (broadband hiss, rumble, mixed, or a band of noise and its range).
+- **Spectrum:** a log scale from 20 Hz to the phone's real ceiling (half the sample rate), with a faint max-hold trace and the peak marked. Above 16 kHz is shaded, because phone microphones hear less up there.
+- **Waterfall:** the last 15 seconds on the same scale, newest on top. Each column shows the loudest of the frequencies it covers, so a thin high tone is not lost. Colours span a fixed -105 to -35 dB (relative). Tap either graph to read a pitch.
+- **HOLD** freezes the screen. **CATCH** keeps the strongest peak since you tapped it, with the time, for sounds that come and go. **FIND DIRECTION** opens Where from, listening to that one pitch.
+- **Could be:** up to three suggestions, each marked likely, possible or long shot, with something to try. They are simple rules on pitch, width, harmonics and on/off pattern (hum, fans, alarms, insects, birds, electronics, deterrents, hiss). A pitch alone rarely proves a source. Decibel is not a smoke or carbon monoxide alarm monitor.
+
+Many phones capture little above 18 to 20 kHz, so no peak does not mean no source.
+
+How it detects: unweighted FFTs of 8192 points (main), 32768 (pitch below 300 Hz) and 2048 (pulses and beeps). Power is averaged over about 0.7 s. A peak must stand 10 dB above the median around it, be narrow, and be present in 6 of the last 10 frames. The thresholds are named constants in `index.html`, set on test signals, so expect to tune them on real phones.
+
+#### Tune
 
 The tuner reads the raw microphone signal (echo cancellation, noise suppression and automatic gain are off). It shows the note, a needle, the exact frequency to 0.01 Hz and the cents error. STABLE lights after a second under half a cent. Tap the display to hold the last stable note. With an instrument chosen in Settings, the nearest string is shown and you can tap one to pin it.
 
@@ -52,7 +70,7 @@ An estimate of direction, made by turning with the phone. It is approximate, and
   - Confidence is HIGH when the peak stands 6 dB or more above the median and the lobe is 60 degrees wide or less, MEDIUM at 3 dB or more, otherwise LOW, which says "No clear direction. The sound may be all around you or reflecting." A second lobe within 3 dB of the peak and more than 90 degrees away is flagged as "Two possible directions" and drawn too.
   - The phone buzzes once when you face the sound. With no motion sensor (a desktop, for example) you can drag across the plot to simulate a turn.
 - **Hotter / colder:** walk toward the sound and watch the change in dB against where you started (SET START LEVEL resets it), a 20 second graph, and buzzes that speed up as it gets louder.
-- **Pitch** chooses what to listen for: LOW (under 250 Hz), MID (250 Hz to 2 kHz) or HIGH (over 2 kHz, the default and best for direction). On a phone with two real microphones, a left and right strip also appears.
+- **Pitch** chooses what to listen for: LOW (under 250 Hz), MID (250 Hz to 2 kHz) or HIGH (over 2 kHz, the default and best for direction). A fourth choice, the locked frequency (for example 15.6 kHz), appears after FIND DIRECTION: it follows that pitch plus or minus 1% (at least 30 Hz) with the noise beside it taken away. On a phone with two real microphones, a left and right strip also appears.
 - A setup card appears only when something needs attention, such as motion permission.
 
 Feedback is by vibration only, so nothing you hear pollutes the microphone.
@@ -62,9 +80,9 @@ Feedback is by vibration only, so nothing you hear pollutes the microphone.
 One mixer. The meter keeps running while you play.
 
 - **Noise:** WHITE, PINK or BROWN, and one volume. **Adapt to the room** is a switch: the noise sets its own level from the microphone on the same phone. It starts LISTEN for you, so the microphone is needed, and stops it again when adaptive stops. It first runs a 3 second test that plays the noise at a known level and learns how loud the speaker sounds to the microphone. If the test fails (too quiet, too loud or no microphone) it says so and the noise stays at a fixed level. To avoid hearing itself it combines two background estimates and uses the lower one: the heard level minus the level the speaker is predicted to add, and the energy inside three narrow notches (near 1.2, 2.5 and 4.5 kHz) cut into the noise. Changing the blend or shape scales what it learned, without a new test. If the room estimate rises in step with the noise itself (the phone volume was turned up, say), it eases the noise down briefly and measures the speaker again.
-  - **Room level** keeps the noise 0 to +15 dB above the room (default +6). **Fixed level** aims for a set level of 30 to 70 dB(A), shown as estimated.
+  - **Room level** keeps the noise 0 to +25 dB above the room (default +6). **Fixed level** aims for a set level of 30 to 70 dB(A), shown as estimated.
   - **Day** follows the room within a few seconds. **Night** follows only the quiet background (the level the room stays above 90% of the time, over 2 minutes), ignores spikes such as a door or a cough, changes by about 2 dB per minute up and 1 dB per minute down, fades in over 30 seconds and dims the screen with the night theme. It uses pink noise by default (brown is offered).
-  - **Safety:** LOUDEST ALLOWED defaults to 70 dB(A) and raising it past 70 needs a second tap. Volume is also a limit. If the room is too loud to reach the target under those limits, it shows "Can't keep up, room too loud" instead of climbing. In the fixed-level fallback the noise gain is capped.
+  - **Safety:** LOUDEST ALLOWED defaults to 80 dB(A) and raising it past 80 needs a second tap. Volume is also a limit. If the room is too loud to reach the target under those limits, it shows "Can't keep up, room too loud" instead of climbing. In the fixed-level fallback the noise gain is capped.
 - **Tone:** a big frequency (tap to type one), the note (tap it to pick a note, or snap to the nearest), a frequency ruler, octave keys (divide and multiply by 2), and four wave shapes. **Add a tone** layers up to four, shown as chips with a mute and a remove key each. PRESETS holds six built in and up to six of your own, and RESET.
   - **Ruler:** a tuning tape under a fixed orange hairline, log scale from 20 Hz to 20 kHz. Drag to scrub: slow drags move about 1 cent per pixel, fast drags up to a semitone per 10 pixels, and a flick keeps gliding. Pinch, or tap ZOOM, to switch between wide and narrow (one octave with note names). Keyboard: arrow keys are 1 Hz below 1 kHz and 10 Hz above, Shift is a semitone, PageUp and PageDown an octave, Home and End the limits.
 - **Volume** is saved, and is 30% the first time.
@@ -86,4 +104,8 @@ Phone microphones are not calibrated, so readings are estimates, typically withi
 
 ## For developers
 
-Everything is in `index.html` (no build step), with `sw.js`, `manifest.webmanifest`, the icons and `fonts/` (Doto, Space Grotesk and Space Mono, all OFL, copied from the Bloom app and precached by the service worker). Storage keys all start with `decibel:` and the service worker cache is `decibel-v13`, as the shared-origin rules in `CLAUDE.md` require. Test hooks: `window.__decibel` (RT60, bands, adaptive noise and sleep timer), `window.__tuner` (tuner state) and `window.__find` (run a synthetic scan through the radar analysis), plus `window.__decibelGenRms`.
+Everything is in `index.html` (no build step), with `sw.js`, `manifest.webmanifest`, the icons and `fonts/` (Doto, Space Grotesk and Space Mono, all OFL, copied from the Bloom app and precached by the service worker). Storage keys all start with `decibel:` and the service worker cache is `decibel-v17`, as the shared-origin rules in `CLAUDE.md` require. Test hooks: `window.__decibel` (RT60, bands, adaptive noise and sleep timer), `window.__tuner` (tuner state) and `window.__find` (run a synthetic scan through the radar analysis), `window.__pitch` (FIND state), plus `window.__decibelGenRms`.
+
+## Credits
+
+- The waterfall uses the magma colour map by Nathaniel Smith and Stefan van der Walt ([BIDS colormap](https://bids.github.io/colormap/), CC0).

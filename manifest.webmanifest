@@ -2,7 +2,7 @@
   "id": "/decibel/",
   "name": "Decibel Meter",
   "short_name": "Decibel",
-  "description": "A pocket instrument for sound: how loud it is, what note it is, where it is coming from, and a tone and noise maker.",
+  "description": "A pocket instrument for sound: how loud it is, what pitch it is, where it is coming from, and a tone and noise maker.",
   "start_url": "/decibel/",
   "scope": "/decibel/",
   "lang": "en-CA",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Decibel</title>
-<meta name="description" content="A pocket instrument for sound: how loud it is, what note it is, where it is coming from, and a tone and noise maker.">
+<meta name="description" content="A pocket instrument for sound: how loud it is, what pitch it is, where it is coming from, and a tone and noise maker.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -167,7 +167,7 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .bands{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .bandb{border:1px solid transparent;border-radius:3px;padding:0 0 2px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:var(--screen-dim);overflow:hidden}
 .bandb .bf{font:700 10px/12px var(--f-mono);color:var(--screen-ink)}
-.bandb .bn{font:400 8px/12px var(--f-mono);text-transform:uppercase}
+.bandb .bn{font:400 10px/12px var(--f-mono);text-transform:uppercase}
 .bandb[aria-pressed="true"]{border-color:var(--screen-accent)}
 .bandb[aria-pressed="true"] .bn{color:var(--screen-ink)}
 .bdesc{margin-top:8px;padding-top:8px;border-top:1px solid var(--screen-line)}
@@ -178,7 +178,33 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .rtd{font:400 14px/1.4 var(--f-ui);color:var(--screen-ink);flex:1;min-width:140px}
 .ncsub{font:400 11px/16px var(--f-mono);letter-spacing:.08em;color:var(--screen-dim);text-transform:uppercase;min-height:16px;margin-top:4px}
 
-/* what note */
+/* what pitch: find */
+.plink{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;text-align:left;font:400 14px/1.45 var(--f-ui);color:var(--ink);border-bottom:1.5px solid var(--edge)}
+.plink::after{content:"\203A";font-size:20px;color:var(--accent)}
+.pfread{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-height:64px;margin-top:8px}
+.pfnum{font-size:64px;line-height:64px;color:var(--screen-ink);white-space:nowrap}
+.pfnum.dim{color:var(--screen-dim)}
+.pfnum.words{font:700 22px/28px var(--f-ui);white-space:normal;letter-spacing:-.01em;align-self:center}
+.pfunit{font:400 13px/16px var(--f-mono);letter-spacing:.12em;color:var(--screen-dim)}
+.pfsub{font:500 15px/22px var(--f-ui);color:var(--screen-ink);min-height:44px}
+.pfplot{position:relative;margin-top:8px;cursor:crosshair}
+#pf-wf{height:150px;image-rendering:pixelated;background:#000004}
+:root.night #pf-wf{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(5) brightness(.75)}
+.pfcur{position:absolute;top:0;bottom:0;width:1px;background:var(--screen-accent);pointer-events:none}
+.pfscale{display:flex;align-items:center;gap:8px;margin-top:8px;font:400 10px/14px var(--f-mono);letter-spacing:.06em;color:var(--screen-dim)}
+.pfscale i{flex:1;height:8px;background:linear-gradient(90deg,#000004,#3b0f70,#8c2981,#de4968,#fe9f6d,#fcfdbf)}
+.pfkeys{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px}
+.pfkeys .key{padding:0 6px;text-align:center}
+.cbe{border:1.5px solid var(--edge);border-radius:4px;background:var(--raised);padding:12px}
+.cbe.warn{border-color:var(--accent);border-width:2px}
+.cbh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cbh h3{font:700 15px/1.3 var(--f-ui)}
+.cbh .lab{flex:none;border:1px solid var(--edge);border-radius:4px;padding:2px 6px;color:var(--ink)}
+.cbe p{font:400 14px/1.45 var(--f-ui);color:var(--ink-2);margin-top:6px}
+#pf-cards{display:flex;flex-direction:column;gap:12px}
+.pfnotes{font:400 12px/1.5 var(--f-ui);color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+
+/* what pitch: tune */
 .tpad{cursor:pointer;margin:0 -12px;padding:0 12px;border-radius:4px}
 .tpad:focus-visible{outline-offset:-2px}
 .tmain{display:flex;align-items:center;gap:8px;min-height:112px}
@@ -361,7 +387,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   <div class="view" id="view-listen">
     <div class="seg" id="lseg" role="group" aria-label="What to listen for">
       <button type="button" data-v="loud" aria-pressed="true">How loud</button>
-      <button type="button" data-v="note" aria-pressed="false">What note</button>
+      <button type="button" data-v="note" aria-pressed="false">What pitch</button>
       <button type="button" data-v="where" aria-pressed="false">Where from</button>
     </div>
 
@@ -378,8 +404,18 @@ input[type=range]:focus-visible{outline-offset:2px}
       <p class="hint" id="h-loud">Tap LISTEN, then point the phone at the sound. Tap the dial to hold the reading.</p>
     </div>
 
-    <!-- hero: what note -->
+    <!-- hero: what pitch -->
     <div class="view" id="hero-note" hidden>
+      <div class="seg small" id="pseg" role="group" aria-label="Find a pitch or tune an instrument">
+        <button type="button" data-v="find" aria-pressed="true">Find</button>
+        <button type="button" data-v="tune" aria-pressed="false">Tune</button>
+      </div>
+      <section class="screen" id="pf-screen" aria-label="Main pitch">
+        <div class="mtop"><span class="lab">Main pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
+        <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
+        <p class="pfsub" id="pf-sub">Tap LISTEN, then point the phone at the sound.</p>
+      </section>
+      <div class="view" id="tune-hero" hidden>
       <section class="screen" id="tn-screen" aria-label="Note tuner display">
         <div class="mtop"><span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
         <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
@@ -401,6 +437,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="tc-name doto" id="tc-name" role="status" aria-live="polite">--</div>
         <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for its overtones."></div>
       </section>
+      </div>
       <p class="hint" id="h-note">Tap LISTEN, then play a note.</p>
     </div>
 
@@ -477,7 +514,7 @@ input[type=range]:focus-visible{outline-offset:2px}
           </div>
           <div class="bdesc" id="bdesc" aria-live="polite"><div class="bdt" id="bdt">--</div><p class="sent" id="bdp"></p></div>
         </div>
-        <p class="note" id="pitch" hidden></p>
+        <button type="button" class="plink" id="pitch" hidden></button>
         <p class="note" id="sent">Tap LISTEN and keep going for about 10 s.</p>
         <p class="note" id="shmsg"></p>
         <button id="echobtn" class="key block" type="button">Test this room's echo</button>
@@ -490,8 +527,37 @@ input[type=range]:focus-visible{outline-offset:2px}
       </section>
     </div>
 
-    <!-- more: what note -->
+    <!-- more: what pitch -->
     <div class="view" id="more-note" hidden>
+      <div class="view" id="find-more">
+        <section class="screen" aria-label="Pitch graphs">
+          <div class="mtop"><span class="lab">Spectrum</span><span class="lab" id="pf-top"></span></div>
+          <div class="pfplot" id="pf-plot">
+            <canvas id="pf-spec" role="img" aria-label="Spectrum: level at each pitch, on a log scale from 20 hertz"></canvas>
+            <div class="mtop"><span class="lab">Last 15 s</span><span class="lab">Newest on top</span></div>
+            <canvas id="pf-wf" role="img" aria-label="Waterfall: the last 15 seconds of sound, brighter where louder"></canvas>
+            <div class="pfcur" id="pf-cur" hidden></div>
+          </div>
+          <div class="pfscale"><span>-105 dB</span><i></i><span>-35 dB</span></div>
+          <div class="ncsub" id="pf-picked" aria-live="polite">No pitch picked</div>
+        </section>
+        <div class="pfkeys">
+          <button id="pf-hold" class="key" type="button" aria-pressed="false" disabled>Hold</button>
+          <button id="pf-catch" class="key" type="button" aria-pressed="false" disabled>Catch</button>
+          <button id="pf-dir" class="key" type="button">Find direction</button>
+        </div>
+        <p class="note" id="pf-caught" role="status" hidden></p>
+        <section class="sec" aria-label="What it could be">
+          <h2 class="slab">01 / Could be</h2>
+          <div id="pf-cards"></div>
+        </section>
+        <div class="pfnotes">
+          <p>Many phones capture little above 18 to 20 kHz, and many ultrasonic devices work far higher. No peak does not mean no source.</p>
+          <p>Many adults hear little above 15 kHz, so a peak you cannot hear is normal.</p>
+          <p>If you hear a tone but the phone shows nothing, anywhere you go, it may be tinnitus. See a clinician if it lasts, especially in one ear.</p>
+        </div>
+      </div>
+      <div class="view" id="tune-more" hidden>
       <section class="sec">
         <div class="switchrow">
           <span class="srl"><b id="tmode-l">Several notes</b><small>For chords and more than one instrument</small></span>
@@ -519,6 +585,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         </div>
       </section>
     </div>
+    </div>
 
     <!-- more: where from -->
     <div class="view" id="more-where" hidden>
@@ -535,6 +602,7 @@ input[type=range]:focus-visible{outline-offset:2px}
           <button type="button" data-v="low" aria-pressed="false">Low</button>
           <button type="button" data-v="mid" aria-pressed="false">Mid</button>
           <button type="button" data-v="high" aria-pressed="true">High</button>
+          <button type="button" data-v="lock" id="fb-lock" aria-pressed="false" hidden>Locked</button>
         </div>
         <p class="note" id="f-bnote"></p>
       </section>
@@ -748,7 +816,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt">
     <div class="sh"><div class="lab" id="wt">Welcome to Decibel</div></div>
     <ul class="wl">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>Listen</b><span>See how loud it is, what note is playing, or where a sound is coming from.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>Listen</b><span>See how loud it is, what pitch it is, or where a sound is coming from.</span></div></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><div><b>Make</b><span>Play noise or a steady tone. Set a timer so it stops by itself.</span></div></li>
     </ul>
     <button id="wgot" class="key primary big" type="button">Got it</button>
@@ -997,9 +1065,9 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (tab === 'find' && fd.needPerm && fd.motion === 'ask') $('c-allow').onclick(); // asked inside the tap, as iOS requires
     try { await micAcquire('listen'); } catch (e) { listenBusy = false; syncListen(); showErr(); return; }
     listening = true;
-    try { await start(); await tunerStart(); findStart(); }
+    try { await start(); await tunerStart(); findStart(); pfStart(); }
     catch (e) { // undo the half-started state and say what went wrong
-      listening = false; try { findStop(); tunerStop(); stop(); } catch {} micRelease('listen'); listenBusy = false; syncListen(); syncStatus();
+      listening = false; try { pfStop(); findStop(); tunerStop(); stop(); } catch {} micRelease('listen'); listenBusy = false; syncListen(); syncStatus();
       $('err').textContent = 'Listening could not start' + (e && e.message ? ': ' + e.message : '.') + ' Tap LISTEN to try again.'; $('err').hidden = false; return;
     }
     listenBusy = false; syncListen(); syncStatus();
@@ -1008,7 +1076,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!listening || listenBusy) return;
     ad.ownsMic = false; // listening ends here, so stopping adaptive must not try to end it again
     if (adActive()) adStop('Adaptive stopped because the microphone is off.');
-    listening = false; findStop(); tunerStop(); stop(); micRelease('listen'); syncListen(); syncStatus();
+    listening = false; pfStop(); findStop(); tunerStop(); stop(); micRelease('listen'); syncListen(); syncStatus();
   }
   document.querySelectorAll('.listen').forEach(b => b.addEventListener('click', () => listening ? listenStop() : listenStart()));
 
@@ -1201,7 +1269,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (night || theme !== 'auto') { const c = night ? META_COL.night : META_COL[theme]; metas.forEach(m => m.content = c); }
     else metas.forEach((m, i) => m.content = metaOrig[i]);
   }
-  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); findDraw(); };
+  const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); findDraw(); pfDraw(); };
   function setNight(on, persist) {
     document.documentElement.classList.toggle('night', on);
     $('nightset').setAttribute('aria-checked', on);
@@ -1219,7 +1287,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (document.visibilityState === 'hidden') MIC.wake = null;
     else { micCheck(); if (MIC.muted) micMuteWatch(); }
   });
-  window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); });
+  window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); pfDraw(); });
 
   // ===================== Sheets =====================
   const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'welcome'];
@@ -1253,17 +1321,19 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('setbtn').onclick = e => openSheet('setsheet', e.currentTarget);
 
   // ===================== Tabs =====================
-  // Two tabs: LISTEN (How loud, What note, Where from) and MAKE. Inside, `tab` keeps the page names the drawing code uses:
-  // meter = How loud, tuner = What note, find = Where from, gen = Make.
-  const SUB_TAB = { loud: 'meter', note: 'tuner', where: 'find' }, TAB_SUB = { meter: 'loud', tuner: 'note', find: 'where' };
+  // Two tabs: LISTEN (How loud, What pitch, Where from) and MAKE. Inside, `tab` keeps the page names the drawing code uses:
+  // meter = How loud, freq and tuner = What pitch (FIND and TUNE), find = Where from, gen = Make.
+  const subTab = sub => sub === 'loud' ? 'meter' : sub === 'where' ? 'find' : pmode === 'tune' ? 'tuner' : 'freq';
+  const SUBS = ['loud', 'note', 'where'], TAB_SUB = { meter: 'loud', freq: 'note', tuner: 'note', find: 'where' };
   let lsub = 'loud', topTab = 'listen';
+  let pmode = load('pmode', 'find'); if (pmode !== 'tune') pmode = 'find'; // What pitch opens on FIND
   { // Older versions stored one of four tab names. Read it once and write the new two-level choice.
     const raw = load('tab', null), ls = load('lsub', null);
     const OLD = { meter: ['listen', 'loud'], measure: ['listen', 'loud'], tuner: ['listen', 'note'], tune: ['listen', 'note'], find: ['listen', 'where'], gen: ['make', null], sound: ['make', null] };
-    if (raw === 'listen' || raw === 'make') { topTab = raw; if (SUB_TAB[ls]) lsub = ls; }
+    if (raw === 'listen' || raw === 'make') { topTab = raw; if (SUBS.includes(ls)) lsub = ls; }
     else if (OLD[raw]) { topTab = OLD[raw][0]; if (OLD[raw][1]) lsub = OLD[raw][1]; }
   }
-  let tab = topTab === 'make' ? 'gen' : SUB_TAB[lsub];
+  let tab = topTab === 'make' ? 'gen' : subTab(lsub);
   save('tab', topTab); save('lsub', lsub);
   // Hints under each display fade out once a screen has been used three times (LISTEN or PLAY pressed on it).
   let HINTS = load('hints', {}); if (!HINTS || typeof HINTS !== 'object' || Array.isArray(HINTS)) HINTS = {};
@@ -1286,15 +1356,20 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('view-listen').hidden = mk; $('view-make').hidden = !mk;
     if (!mk) {
       lsub = TAB_SUB[t];
-      ['loud', 'note', 'where'].forEach(n => { $('hero-' + n).hidden = n !== lsub; $('more-' + n).hidden = n !== lsub; });
+      SUBS.forEach(n => { $('hero-' + n).hidden = n !== lsub; $('more-' + n).hidden = n !== lsub; });
+      if (lsub === 'note') {
+        const tune = t === 'tuner';
+        $('pf-screen').hidden = tune; $('find-more').hidden = tune; $('tune-hero').hidden = !tune; $('tune-more').hidden = !tune;
+        setT($('h-note'), tune ? 'Tap LISTEN, then play a note.' : 'Tap a graph to read any pitch on it.');
+      }
       $('lseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lsub)));
     }
     document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === (mk ? 'make' : 'listen')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (persist) { save('tab', mk ? 'make' : 'listen'); if (!mk) save('lsub', lsub); }
     topbarSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
   }
-  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'make' ? 'gen' : SUB_TAB[lsub], true)));
-  $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(SUB_TAB[b.dataset.v], true); });
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'make' ? 'gen' : subTab(lsub), true)));
+  $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(subTab(b.dataset.v), true); });
 
   // ===================== Generator =====================
   const GMAX = 4, FMIN = 20, FMAX = 20000; // up to four tones at once
@@ -2421,21 +2496,6 @@ input[type=range]:focus-visible{outline-offset:2px}
   // ---- spectrum: octave bands from an unweighted 8192-point FFT tap ----
   const FC = [62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], BL = ['63', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
   let NBAND = FC.length, peakHi = 20000; // the 16 kHz band needs a sample rate of 40 kHz or more
-  // The strongest clear peak in a power spectrum between two frequencies: the loudest local maximum standing at least minProm dB above the median around it.
-  // Returns { hz, db, prominence } or null.
-  function findPeak(pow, binHz, loHz, hiHz, minProm = 12) {
-    const k0 = Math.max(2, Math.ceil(loHz / binHz)), k1 = Math.min(pow.length - 4, Math.floor(hiHz / binHz));
-    let best = -1, top = 0, prominence = 0;
-    for (let k = k0; k <= k1; k++) {
-      const v = pow[k]; if (v <= top || v < pow[k - 1] || v < pow[k + 1]) continue;
-      const half = Math.max(30, Math.round(k * 0.26)), near = pow.slice(Math.max(1, k - half), k + half + 1).sort(), prom = 10 * Math.log10(v / (near[near.length >> 1] || 1e-30));
-      if (prom >= minProm) { best = k; top = v; prominence = prom; }
-    }
-    if (best < 0) return null;
-    const la = Math.log(pow[best - 1] + 1e-30), lb = Math.log(pow[best] + 1e-30), lc = Math.log(pow[best + 1] + 1e-30), den = la - 2 * lb + lc;
-    let sum = 0; for (let k = Math.max(1, best - 3); k <= best + 3 && k < pow.length; k++) sum += pow[k];
-    return { hz: (best + (den < 0 ? cl(0.5 * (la - lc) / den, -1, 1) : 0)) * binHz, db: bandDb(2 * sum / BLK), prominence };
-  }
   let pitchSeen = 0, pitchAt = 0;
   const fmtPitch = f => f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2) + ' kHz' : Math.round(f) + ' Hz';
   function pitchClear() { pitchSeen = 0; $('pitch').hidden = true; }
@@ -2443,7 +2503,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (held) return;
     if (pk && pk.db > 25) {
       if (!pitchSeen) pitchSeen = now; pitchAt = now;
-      if (now - pitchSeen >= 300) { setT($('pitch'), 'Strongest pitch: ' + fmtPitch(pk.hz)); $('pitch').hidden = false; }
+      if (now - pitchSeen >= 300) { setT($('pitch'), 'Strongest pitch: ' + fmtPitch(pk.hz) + '. What is it?'); $('pitch').hidden = false; }
     } else if (now - pitchAt > 1500) pitchClear();
   }
   const BLK = 0.3046; // mean square of the Blackman window the analyser applies
@@ -2475,6 +2535,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!held && tab === 'meter') drawSpec();
   }
   const BN = ['Rumble', 'Hum', 'Bass', 'Voice', 'Speech', 'Clarity', 'Presence', 'Hiss', 'Whine'];
+  const BS = ['Deep', 'Hum', 'Bass', 'Voice', 'Talk', 'Crisp', 'Sharp', 'Hiss', 'Whine']; // under the bars: five letters at most, so the type stays at 10 px
   const BHZ = ['63 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz', '16 kHz'];
   const BD = [
     'Felt more than heard. Heavy traffic, trucks and buses, ventilation fans, wind, footsteps and doors through floors, subwoofers. Phone microphones under-read here.',
@@ -2493,7 +2554,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function buildBands() {
     const el = $('bands'); if (el.children.length === NBAND) return;
     el.style.gridTemplateColumns = 'repeat(' + NBAND + ',minmax(0,1fr))';
-    el.innerHTML = BL.slice(0, NBAND).map((l, b) => '<button type="button" class="bandb" data-b="' + b + '" aria-pressed="false" aria-label="' + BHZ[b] + ', ' + BN[b].toLowerCase() + '"><span class="bf">' + l + '</span><span class="bn">' + BN[b] + '</span></button>').join('');
+    el.innerHTML = BL.slice(0, NBAND).map((l, b) => '<button type="button" class="bandb" data-b="' + b + '" aria-pressed="false" aria-label="' + BHZ[b] + ', ' + BN[b].toLowerCase() + '"><span class="bf">' + l + '</span><span class="bn">' + BS[b] + '</span></button>').join('');
     $('spec').setAttribute('aria-label', 'Octave band levels from 63 hertz to ' + BHZ[NBAND - 1].replace('kHz', 'kilohertz')); if (selBand !== null && selBand >= NBAND) selBand = null; shownBand = -2;
   }
   buildBands();
@@ -3352,7 +3413,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   // bearing is the weighted centre of the top lobe. The whole analysis is one pure function, so it can be tested with synthetic scans.
   const NB = 72, BIN = 5;
   const FB = { low: [20, 250], mid: [250, 2000], high: [2000, 16000] };
-  const FB_LAB = { low: 'Low', mid: 'Mid', high: 'High' };
+  const FB_LAB = { low: 'Low pitch', mid: 'Mid pitch', high: 'High pitch', lock: 'Locked' };
   const FHINT = {
     radar: "The phone's body blocks sound from behind, so the loudest direction is where you were facing.",
     closer: 'Walk slowly. Louder means hotter. Every 6 dB louder is roughly half the distance outdoors.'
@@ -3424,7 +3485,22 @@ input[type=range]:focus-visible{outline-offset:2px}
     const b = bandHz(); if (!b) return;
     const k0 = Math.max(1, Math.ceil(b[0] / binHz)), k1 = Math.min(fbuf.length - 1, Math.floor(b[1] / binHz)); if (k1 < k0) return;
     let t = 0; for (let k = k0; k <= k1; k++) { const v = fbuf[k]; if (v > -200) t += Math.pow(10, v / 10); }
+    if (fd.band === 'lock') t = Math.max(t - floorBeside(k0, k1) * (k1 - k0 + 1), t * 0.02); // take away the noise either side of the tone
     fd.accP += t; fd.accN++;
+  }
+
+  // The mean noise per bin beside a locked tone, from the median of up to 20 bins each side (the median of noise power is 0.69 of its mean).
+  const sideBuf = new Float32Array(40);
+  function floorBeside(k0, k1) {
+    let n = 0;
+    for (let d = 3; d < 23; d++) { if (k0 - d >= 1) sideBuf[n++] = Math.pow(10, Math.max(-200, fbuf[k0 - d]) / 10); if (k1 + d < fbuf.length) sideBuf[n++] = Math.pow(10, Math.max(-200, fbuf[k1 + d]) / 10); }
+    return n ? selectNth(sideBuf, n, n >> 1) / 0.69 : 0;
+  }
+  function fdLock(f) { // Where from, listening to one pitch only: f plus or minus 30 Hz or 1%, whichever is wider
+    const w = Math.max(30, f * 0.01), name = fmtPitch(f);
+    FB.lock = [f - w, f + w]; FB_LAB.lock = 'Locked ' + name;
+    $('fb-lock').textContent = name; $('fb-lock').hidden = false; syncFBand('lock'); fdSetBand('lock', true);
+    setTab('find', true);
   }
 
   // ---- scan bins ----
@@ -3575,12 +3651,13 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (fd.mode === 'closer') { sec.textContent = 'Set start level'; sec.removeAttribute('aria-pressed'); }
     else { sec.textContent = fd.scanning ? 'Done' : 'Scan'; sec.setAttribute('aria-pressed', String(fd.scanning)); }
     setT($('h-where'), FHINT[fd.mode]);
-    setT($('f-bl'), FB_LAB[fd.band] + ' pitch');
+    setT($('f-bl'), FB_LAB[fd.band]);
   }
   function bandNote() {
     let s = '';
     if (fd.band === 'low') s = 'Low pitches bend around you, so the direction will be vague.';
     else if (fd.band === 'high') s = 'Best for direction. Everything above 2 kHz.';
+    else if (fd.band === 'lock') s = 'Pure tones reflect off walls. Scan from two spots, then use Hotter / colder.';
     else s = 'Voices and most everyday sounds, 250 Hz to 2 kHz.';
     setT($('f-bnote'), s);
   }
@@ -3594,7 +3671,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     findKeys(); bandNote(); chkSync();
   }
   function fdSetBand(v) {
-    fd.band = v; save('findBand', v); fd.scanning = false; binsReset(); fd.ref = null; fd.refPending = true; fd.series = [];
+    fd.band = v; if (v !== 'lock') save('findBand', v); fd.scanning = false; // a locked pitch lasts for this visit only binsReset(); fd.ref = null; fd.refPending = true; fd.series = [];
     fd.accP = 0; fd.accN = 0; fd.lvl = null;
     findKeys(); bandNote();
   }
@@ -3682,7 +3759,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('f-adv').hidden = !(res && res.conf === 'LOW' && !closer && !fd.scanning);
     $('f-lr').hidden = !(fd.stereo === 'ok' && !closer && listening); $('f-lri').style.left = (50 + fd.lrPos * 48) + '%';
     cv.style.touchAction = (fd.motion !== 'ok' && !closer) ? 'none' : 'auto';
-    setT($('f-bl'), FB_LAB[fd.band] + ' pitch'); bandNote();
+    setT($('f-bl'), FB_LAB[fd.band]); bandNote();
     const g = fitCanvas(cv, w, H);
     if (closer) drawCloser(g, w, H, now); else drawRadar(g, w, H, r, an, res, on);
   }
@@ -3795,7 +3872,461 @@ input[type=range]:focus-visible{outline-offset:2px}
     },
     state: () => ({ playing, master: A ? A.master.gain.value : null, ctx: A ? A.ctx.state : null, sleepOn: sl.on, sleepRemMs: sl.on ? sl.end - Date.now() : 0, fade: sl.fade, nightClass: document.documentElement.classList.contains('night') })
   });
+  // ===================== What pitch: FIND =====================
+  // Answers "what pitch is that, and what might be making it". Everything here reads the raw, unweighted microphone tap.
+  // The thresholds are starting points chosen on test signals, not measurements of real devices.
+  const PF_FFT = 8192, PF_FFT_LOW = 32768, PF_FFT_CAD = 2048; // main view; precise pitch below PF_LOW_HZ; pulses and beeps
+  const PF_LOW_HZ = 300;          // below this the long FFT finds and refines the pitch
+  const PF_MIN_HZ = 30, PF_MAX_HZ = 20000, PF_TOP_MARGIN = 0.95; // peaks are looked for up to 20 kHz or 5% under Nyquist
+  const PF_TAU = 0.7;             // seconds: averaging of linear power for detection
+  const PF_TAU_VIEW = 0.15;       // seconds: averaging for the spectrum trace
+  const PF_FRAME_MS = 48;         // about 20 frames a second
+  const PF_FILL_MS = 700;         // wait this long for the FFT windows to fill before looking for peaks
+  const PF_PROM_DB = 10;          // a peak must stand this far above the local floor
+  const PF_PROM_CATCH_DB = 20;    // CATCH works on single frames, so it asks for more
+  const PF_SEEN = 6, PF_OF = 10;  // present in 6 of the last 10 frames
+  const PF_MATCH = 0.015;         // two frames are the same peak within 1.5%
+  const PF_HARM_MAX = 10, PF_HARM_DB = 30; // a harmonic is n <= 10 times a fundamental that is no more than 30 dB weaker
+  const PF_STEADY_DRIFT = 0.003, PF_STEADY_DB = 3, PF_STEADY_MS = 3000; // under 0.3% drift and 3 dB over 3 s is steady
+  const PF_WF_ROWS = 300, PF_WF_MIN = -105, PF_WF_MAX = -35; // waterfall: 15 s at 20 rows a second, fixed dB colour range
+  const PF_SP_MIN = -120, PF_SP_MAX = -20;  // spectrum scale, relative dB
+  const PF_FMIN = 20;             // left edge of the log axis
+  // Magma colour map, 256 RGB entries (BIDS colormap by Nathaniel Smith and Stefan van der Walt, CC0).
+  const MAGMA_HEX = '00000401000501010601010802010902020b02020d03030f03031204041405041606051806051a07061c08071e0907200a08220b09240c09260d0a290e0b2b100b2d110c2f120d31130d34140e36150e38160f3b180f3d19103f1a10421c10441d11471e114920114b21114e22115024125325125527125829115a2a115c2c115f2d11612f116331116533106734106936106b38106c390f6e3b0f703d0f713f0f72400f74420f75440f764510774710784910784a10794c117a4e117b4f127b51127c52137c54137d56147d57157e59157e5a167e5c167f5d177f5f187f601880621980641a80651a80671b80681c816a1c816b1d816d1d816e1e81701f81721f817320817521817621817822817922827b23827c23827e24828025828125818326818426818627818827818928818b29818c29818e2a81902a81912b81932b80942c80962c80982d80992d809b2e7f9c2e7f9e2f7fa02f7fa1307ea3307ea5317ea6317da8327daa337dab337cad347cae347bb0357bb2357bb3367ab5367ab73779b83779ba3878bc3978bd3977bf3a77c03a76c23b75c43c75c53c74c73d73c83e73ca3e72cc3f71cd4071cf4070d0416fd2426fd3436ed5446dd6456cd8456cd9466bdb476adc4869de4968df4a68e04c67e24d66e34e65e44f64e55064e75263e85362e95462ea5661eb5760ec5860ed5a5fee5b5eef5d5ef05f5ef1605df2625df2645cf3655cf4675cf4695cf56b5cf66c5cf66e5cf7705cf7725cf8745cf8765cf9785df9795df97b5dfa7d5efa7f5efa815ffb835ffb8560fb8761fc8961fc8a62fc8c63fc8e64fc9065fd9266fd9467fd9668fd9869fd9a6afd9b6bfe9d6cfe9f6dfea16efea36ffea571fea772fea973feaa74feac76feae77feb078feb27afeb47bfeb67cfeb77efeb97ffebb81febd82febf84fec185fec287fec488fec68afec88cfeca8dfecc8ffecd90fecf92fed194fed395fed597fed799fed89afdda9cfddc9efddea0fde0a1fde2a3fde3a5fde5a7fde7a9fde9aafdebacfcecaefceeb0fcf0b2fcf2b4fcf4b6fcf6b8fcf7b9fcf9bbfcfbbdfcfdbf';
+  const MAGMA = new Uint8Array(768);
+  for (let i = 0; i < 768; i++) MAGMA[i] = parseInt(MAGMA_HEX.substr(i * 2, 2), 16);
+
+  const PF = {
+    on: false, raf: 0, last: 0, hold: false, away: true, an: null, lo: null, cad: null, bin: 1, binLo: 1, binCad: 1, top: PF_MAX_HZ, ny: 24000,
+    db: null, dbLo: null, dbCad: null, inst: null, instLo: null, avg: null, avgLo: null, view: null, max: null,
+    tracks: Array.from({ length: 10 }, () => ({ mask: 0, hz: 0, db: 0, prom: 0, seenAt: 0 })),
+    hist: [], dom: null, pulses: [], watch: 0, watchProm: 20, onAt: 0, offAt: 0, high: false, listenAt: 0,
+    band: null, char: '', bursts: [], frames: 0, pick: 0, catching: false, caught: null, cards: new Map(), cardsKey: null, cardT: 0,
+    cols: 0, colLo: null, colHi: null, spW: 0, img: null, rows: 0, read: null, drawn: false
+  };
+
+  // ---- detection ----
+  const selBuf = new Float32Array(PF_FFT_LOW / 2);
+  function selectNth(a, n, k) { // quickselect in place: the k-th smallest of the first n values
+    let l = 0, r = n - 1;
+    while (l < r) {
+      const p = a[(l + r) >> 1]; let i = l, j = r;
+      while (i <= j) { while (a[i] < p) i++; while (a[j] > p) j--; if (i <= j) { const t = a[i]; a[i] = a[j]; a[j] = t; i++; j--; } }
+      if (k <= j) r = j; else if (k >= i) l = i; else break;
+    }
+    return a[k];
+  }
+  // Local floor: the median of the bins within 1/6 octave each side (at least 300 Hz each side), leaving out 4 bins around the candidate.
+  const FLOOR_MIN_HZ = 300, FLOOR_DOWN = 1 - Math.pow(2, -1 / 6), FLOOR_UP = Math.pow(2, 1 / 6) - 1, FLOOR_SKIP = 4;
+  function localFloor(pow, k, binHz) {
+    const f = k * binHz, lo = Math.max(1, Math.round((f - Math.max(f * FLOOR_DOWN, FLOOR_MIN_HZ)) / binHz)), hi = Math.min(pow.length - 1, Math.round((f + Math.max(f * FLOOR_UP, FLOOR_MIN_HZ)) / binHz));
+    let n = 0; for (let j = lo; j <= hi && n < selBuf.length; j++) if (j < k - FLOOR_SKIP || j > k + FLOOR_SKIP) selBuf[n++] = pow[j];
+    return n ? selectNth(selBuf, n, n >> 1) || 1e-30 : 1e-30;
+  }
+  // A tone is narrow: it also stands above the bins just beside it (5 to 12 bins away), on each side. The edge of a noise band does not.
+  const SHOULDER = 3.2; // about 5 dB
+  function narrow(pow, k) {
+    let l = 0, ln = 0, r = 0, rn = 0;
+    for (let d = 5; d <= 12; d++) { if (k - d >= 1) { l += pow[k - d]; ln++; } if (k + d < pow.length) { r += pow[k + d]; rn++; } }
+    return pow[k] * ln > SHOULDER * l && pow[k] * rn > SHOULDER * r;
+  }
+  function refine(pow, k) { // parabola through the dB values of the three bins around the peak
+    const a = Math.log(pow[k - 1] + 1e-30), b = Math.log(pow[k] + 1e-30), c = Math.log(pow[k + 1] + 1e-30), den = a - 2 * b + c;
+    return k + (den < 0 ? cl(0.5 * (a - c) / den, -1, 1) : 0);
+  }
+  const levelAt = (pow, k) => { let s = 0; for (let j = Math.max(1, k - 3); j <= k + 3 && j < pow.length; j++) s += pow[j]; return bandDb(2 * s / BLK); };
+  const peakSlots = Array.from({ length: 12 }, () => ({ pow: 0, k: 0, hz: 0, db: 0, prom: 0 }));
+  // Up to 12 narrow peaks between two frequencies standing at least minProm dB above the local floor. Returns how many are in peakSlots, strongest first.
+  function findPeaks(pow, binHz, loHz, hiHz, minProm) {
+    const k0 = Math.max(2, Math.ceil(loHz / binHz)), k1 = Math.min(pow.length - 4, Math.floor(hiHz / binHz)), need = Math.pow(10, minProm / 10);
+    let n = 0;
+    for (let k = k0; k <= k1; k++) {
+      const v = pow[k]; if (v < pow[k - 1] || v <= pow[k + 1] || v <= 1e-20 || !narrow(pow, k)) continue;
+      if (n === peakSlots.length && v <= peakSlots[n - 1].pow) continue;
+      const floor = localFloor(pow, k, binHz); if (v < floor * need) continue;
+      let i = n < peakSlots.length ? n++ : n - 1; const s = peakSlots[i];
+      s.pow = v; s.k = k; s.prom = 10 * Math.log10(v / floor);
+      while (i > 0 && peakSlots[i - 1].pow < v) { const t = peakSlots[i - 1]; peakSlots[i - 1] = peakSlots[i]; peakSlots[i] = t; i--; }
+    }
+    for (let i = 0; i < n; i++) { const s = peakSlots[i]; s.hz = refine(pow, s.k) * binHz; s.db = levelAt(pow, s.k); }
+    return n;
+  }
+  // The strongest of them, as { hz, db, prominence } or null.
+  function findPeak(pow, binHz, loHz, hiHz, minProm = 12) {
+    if (!findPeaks(pow, binHz, loHz, hiHz, minProm)) return null;
+    const s = peakSlots[0]; return { hz: s.hz, db: s.db, prominence: s.prom };
+  }
+
+  // ---- microphone ----
+  function pfStart() { // part of the one shared listening state
+    const c = MIC.ctx; if (!c) return;
+    const mk = size => { const a = c.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = 0; MIC.src.connect(a); return a; };
+    PF.an = mk(PF_FFT); PF.lo = mk(PF_FFT_LOW); PF.cad = mk(PF_FFT_CAD);
+    PF.ny = c.sampleRate / 2; PF.bin = c.sampleRate / PF_FFT; PF.binLo = c.sampleRate / PF_FFT_LOW; PF.binCad = c.sampleRate / PF_FFT_CAD;
+    PF.top = Math.min(PF_MAX_HZ, PF.ny * PF_TOP_MARGIN);
+    const f = n => new Float32Array(n);
+    PF.db = f(PF_FFT / 2); PF.inst = f(PF_FFT / 2); PF.avg = f(PF_FFT / 2); PF.view = f(PF_FFT / 2);
+    PF.dbLo = f(PF_FFT_LOW / 2); PF.instLo = f(PF_FFT_LOW / 2); PF.avgLo = f(PF_FFT_LOW / 2); PF.dbCad = f(PF_FFT_CAD / 2);
+    PF.on = true; PF.hold = false; PF.caught = null; PF.catching = false; PF.pick = 0; PF.cols = 0;
+    pfReset(); pfUi(); if (!PF.raf) PF.raf = requestAnimationFrame(pfLoop);
+  }
+  function pfStop() {
+    cancelAnimationFrame(PF.raf); PF.raf = 0; PF.on = false; PF.catching = false; PF.hold = false;
+    try { if (MIC.src) [PF.an, PF.lo, PF.cad].forEach(a => { if (a) MIC.src.disconnect(a); }); } catch {}
+    PF.an = PF.lo = PF.cad = null; PF.dom = null; PF.cards.clear(); PF.cardsKey = null;
+    pfUi(); pfDraw();
+  }
+  function pfReset() { // forget the past: after a start, or after the screen has been away
+    PF.tracks.forEach(t => { t.mask = 0; }); PF.hist.length = 0; PF.pulses.length = 0; PF.dom = null; PF.watch = 0; PF.high = false; PF.onAt = 0; PF.offAt = 0;
+    PF.band = null; PF.char = ''; PF.bursts.length = 0; PF.frames = 0; PF.cards.clear(); PF.cardsKey = null; PF.away = true; PF.last = 0; PF.cardT = 0;
+    if (PF.avg) { PF.avg.fill(0); PF.avgLo.fill(0); PF.view.fill(0); }
+    if (PF.max) PF.max.fill(-200);
+    const c = $('pf-wf'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+  function pfLoop(now) {
+    PF.raf = 0; if (!PF.on) return;
+    PF.raf = requestAnimationFrame(pfLoop);
+    const seen = tab === 'freq' && !document.hidden;
+    if (PF.hold) return;
+    if ((!seen && !PF.catching) || MIC.muted) { PF.away = true; return; }
+    if (PF.away && !PF.catching) pfReset();
+    if (PF.away) { PF.away = false; if (!PF.catching || !PF.listenAt) PF.listenAt = now; }
+    cadStep(now); // every frame, so short beeps and gaps are not missed
+    if (PF.last && now - PF.last < PF_FRAME_MS) return;
+    const dt = PF.last ? Math.min(0.5, (now - PF.last) / 1000) : PF_FRAME_MS / 1000; PF.last = now;
+    pfAnalyse(now, dt);
+    if (seen) { pfText(now); pfPaintRow(); pfDrawSpec(); }
+  }
+  function toPower(db, out, n) { for (let k = 0; k < n; k++) { const v = db[k]; out[k] = v > -200 ? Math.pow(10, v / 10) : 0; } }
+  function pfAnalyse(now, dt) {
+    const { db, inst, avg, view, dbLo, instLo, avgLo } = PF;
+    PF.an.getFloatFrequencyData(db); PF.lo.getFloatFrequencyData(dbLo);
+    const nLo = Math.min(dbLo.length, Math.ceil((PF_LOW_HZ + 2 * FLOOR_MIN_HZ) / PF.binLo) + 16);
+    toPower(db, inst, inst.length); toPower(dbLo, instLo, nLo);
+    // the long FFT needs 0.7 s to fill, and a running mean until the time constant takes over keeps one odd frame from looking like a peak
+    const ready = now - PF.listenAt > PF_FILL_MS; PF.frames = ready ? PF.frames + 1 : 0;
+    const a = Math.max(1 - Math.exp(-dt / PF_TAU), 1 / Math.max(1, PF.frames)), av = ready ? 1 - Math.exp(-dt / PF_TAU_VIEW) : 1;
+    for (let k = 0; k < inst.length; k++) { avg[k] += (inst[k] - avg[k]) * a; view[k] += (inst[k] - view[k]) * av; }
+    for (let k = 0; k < nLo; k++) avgLo[k] += (instLo[k] - avgLo[k]) * a;
+
+    // tracks: which peaks have been there for long enough
+    const T0 = PF.tracks; T0.forEach(t => { t.mask = (t.mask << 1) & ((1 << PF_OF) - 1); });
+    const take = (n, binHz) => {
+      for (let i = 0; i < n; i++) {
+        const p = peakSlots[i];
+        let t = T0.find(t => t.mask && !(t.mask & 1) && Math.abs(t.hz - p.hz) <= Math.max(t.hz * PF_MATCH, 2 * binHz));
+        if (!t) { t = T0.find(t => !t.mask); if (!t) continue; }
+        t.mask |= 1; t.hz = p.hz; t.db = p.db; t.prom = p.prom; t.seenAt = now;
+      }
+    };
+    if (ready) take(findPeaks(avgLo, PF.binLo, PF_MIN_HZ, PF_LOW_HZ, PF_PROM_DB), PF.binLo);
+    if (ready) take(findPeaks(avg, PF.bin, PF_LOW_HZ, PF.top, PF_PROM_DB), PF.bin);
+    chirpStep(now, ready);
+
+    // group harmonics under their fundamental, then keep up to three, strongest first
+    const bits = m => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+    const ok = T0.filter(t => bits(t.mask) >= PF_SEEN).sort((x, y) => x.hz - y.hz), groups = [];
+    for (const t of ok) {
+      const g = groups.find(g => { const n = Math.round(t.hz / g.hz); return n >= 2 && n <= PF_HARM_MAX && Math.abs(t.hz / g.hz - n) <= n * PF_MATCH && g.base >= t.db - PF_HARM_DB; });
+      if (g) { g.harm++; if (t.db > g.db) { g.db = t.db; g.prom = t.prom; } } else groups.push({ hz: t.hz, db: t.db, base: t.db, prom: t.prom, harm: 0 });
+    }
+    groups.sort((x, y) => y.db - x.db); groups.length = Math.min(3, groups.length);
+    let top = groups[0] || null;
+    const prev = PF.dom && groups.find(g => Math.abs(g.hz - PF.dom.hz) <= PF.dom.hz * PF_MATCH);
+    if (top && prev && top.db < prev.db + 3) top = prev; // do not flip between two peaks of about the same level
+    if (top) {
+      const low = top.hz < PF_LOW_HZ, pow = low ? instLo : inst, bin = low ? PF.binLo : PF.bin, c = Math.round(top.hz / bin), r = Math.max(2, Math.round(top.hz * PF_MATCH / bin));
+      let k = c; for (let j = Math.max(2, c - r); j <= Math.min(pow.length - 3, c + r); j++) if (pow[j] > pow[k]) k = j;
+      PF.hist.push({ t: now, hz: refine(pow, k) * bin, db: levelAt(pow, k), main: top.hz, on: pow[k] > localFloor(pow, k, bin) * 6 }); // this frame's reading, the averaged one, and whether it is sounding right now
+      if (!PF.watch || Math.abs(top.hz - PF.watch) > PF.watch * 0.03) { PF.watch = top.hz; PF.pulses.length = 0; PF.high = false; PF.offAt = 0; }
+      PF.watchProm = top.prom;
+    }
+    while (PF.hist.length && PF.hist[0].t < now - 6000) PF.hist.shift();
+    PF.dom = top;
+    spectralShape();
+
+    if (PF.catching && findPeaks(inst, PF.bin, PF_MIN_HZ, PF.top, PF_PROM_CATCH_DB)) {
+      const p = peakSlots[0];
+      if (!PF.caught || p.db > PF.caught.db) { PF.caught = { hz: p.hz, db: p.db, prom: p.prom, at: new Date() }; caughtUi(); }
+    }
+    for (let x = 0; x < PF.cols; x++) { const v = colDb(x, inst); PF.max[x] = Math.max(v, PF.max[x] - 0.8 * dt); }
+  }
+
+  // Broad shape of the averaged spectrum: a hump of noise, rumble, hiss or mixed. 1/6 octave levels from 100 Hz to 16 kHz.
+  const SB_N = 45, sbDens = new Float32Array(SB_N), sbHz = i => 100 * Math.pow(2, i / 6);
+  function spectralShape() {
+    const avg = PF.avg, bin = PF.bin, sum = (lo, hi) => { let s = 0; for (let k = Math.max(1, Math.ceil(lo / bin)), k1 = Math.min(avg.length - 1, Math.floor(hi / bin)); k <= k1; k++) s += avg[k]; return s; };
+    let m = 0;
+    for (let i = 0; i < SB_N; i++) { const lo = sbHz(i - 0.5), hi = sbHz(i + 0.5), n = Math.max(1, Math.floor(hi / bin) - Math.ceil(lo / bin) + 1); sbDens[i] = 10 * Math.log10(sum(lo, hi) / n + 1e-20); if (sbDens[i] > sbDens[m]) m = i; }
+    let a = m, b = m; while (a > 0 && sbDens[a - 1] > sbDens[m] - 8) a--; while (b < SB_N - 1 && sbDens[b + 1] > sbDens[m] - 8) b++;
+    // a band of noise: at most 1.5 octaves wide, with much less sound two thirds of an octave either side
+    PF.band = a >= 4 && b < SB_N - 4 && b - a <= 9 && sbDens[a - 4] < sbDens[m] - 10 && sbDens[b + 4] < sbDens[m] - 10 ? { lo: sbHz(a - 0.5), hi: sbHz(b + 0.5), c: Math.sqrt(sbHz(a - 0.5) * sbHz(b + 0.5)), db: bandDb(2 * sum(sbHz(a - 0.5), sbHz(b + 0.5)) / BLK) } : null;
+    const low = sum(30, 250), mid = sum(250, 2000), high = sum(2000, 16000), all = low + mid + high;
+    let lg = 0, ar = 0, n = 0; for (let k = Math.ceil(500 / bin), k1 = Math.floor(12000 / bin); k <= k1; k++) { lg += Math.log(avg[k] + 1e-20); ar += avg[k]; n++; }
+    const flat = ar > 0 ? Math.exp(lg / n) / (ar / n) : 0; // spectral flatness: near 1 for noise, near 0 for tones
+    PF.char = bandDb(2 * all / BLK) < 30 ? 'Very quiet here' : low > high * 6.3 && low > mid ? 'Mostly low rumble' : flat > 0.2 && high * 4 > mid ? 'Broadband hiss' : 'A mixed sound';
+  }
+
+  // ---- pulses: when the watched pitch switches on and off ----
+  function cadStep(now) {
+    const f = PF.watch; if (f < 200) return;
+    const d = PF.dbCad; PF.cad.getFloatFrequencyData(d);
+    const k = Math.round(f / PF.binCad); if (k < 2 || k > d.length - 22) return;
+    const pk = Math.max(d[k - 1], d[k], d[k + 1]);
+    let s = 0, n = 0; for (let j = 6; j <= 20; j++) { if (k - j >= 1) { s += Math.max(-200, d[k - j]); n++; } s += Math.max(-200, d[k + j]); n++; }
+    const prom = pk - s / n, on = cl(PF.watchProm - 10, 12, 22), high = prom > (PF.high ? on - 5 : on);
+    if (high === PF.high) return;
+    if (high) {
+      const lastP = PF.pulses[PF.pulses.length - 1];
+      if (lastP && now - lastP.off < 60) { PF.pulses.pop(); PF.onAt = lastP.on; } // a very short gap is part of the same pulse
+      else PF.onAt = now;
+    } else if (now - PF.onAt >= 30) {
+      // a pulse already sounding when listening began has no known start
+      PF.pulses.push({ on: PF.onAt, off: now, cut: PF.onAt - PF.listenAt < 400 });
+      if (PF.pulses.length > 24) PF.pulses.shift();
+    }
+    PF.high = high;
+  }
+  // A low-battery chirp is too short and too rare for the averaged peak, so it is followed frame by frame: short bursts at the same pitch.
+  function chirpStep(now, ready) {
+    if (!ready || !findPeaks(PF.inst, PF.bin, 2000, 5000, PF_PROM_CATCH_DB)) return;
+    const f = peakSlots[0].hz, last = PF.bursts[PF.bursts.length - 1];
+    if (last && now - last.off < 200 && Math.abs(f - last.f) <= last.f * 0.02) last.off = now;
+    else { PF.bursts.push({ f, on: now, off: now }); if (PF.bursts.length > 12) PF.bursts.shift(); }
+  }
+  function chirps(now) { // two short bursts at one pitch, 25 to 70 s apart
+    const B = PF.bursts, b = B[B.length - 1]; if (!b || b.off - b.on > 450 || now - b.on > 90000) return null;
+    for (let i = B.length - 2; i >= 0; i--) {
+      const a = B[i]; if (Math.abs(a.f - b.f) > b.f * 0.02) continue;
+      const every = b.on - a.on; return every >= 25000 && every <= 70000 && a.off - a.on <= 450 ? { type: 'chirp', period: every / 1000, f: b.f } : null;
+    }
+    return null;
+  }
+  const midOf = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  // Returns { type, period } where type is t3 (three beeps, pause), t4 (four, pause), chirp, beeps, pulsing or irregular; or null.
+  function cadence(now) {
+    const chirp = chirps(now); if (chirp) return chirp;
+    const P = PF.pulses; if (!P.length) return null;
+    const last = P[P.length - 1], quiet = PF.high ? 0 : now - last.off, W = P.filter(p => !p.cut);
+    if (quiet > 8000) return null;
+    // groups separated by a pause
+    const R = P.filter(p => p.off > now - 30000);
+    const groups = []; let g = [];
+    R.forEach((p, i) => { if (i && p.on - R[i - 1].off > 850) { groups.push(g); g = []; } g.push(p); });
+    if (g.length) groups.push(g);
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const gr = groups[i], before = i > 0 || (!gr[0].cut && gr[0].on - PF.listenAt > 2000), after = i < groups.length - 1 ? groups[i + 1][0].on - gr[gr.length - 1].off : quiet;
+      if (!before || after <= 850) continue;
+      const len = gr.map(p => p.off - p.on);
+      if (gr.length === 3 && len.every(d => d > 250 && d < 800) && after < 2600) return { type: 't3', period: 4 };
+      if (gr.length === 4 && len.every(d => d < 300) && after > 2500) return { type: 't4', period: 5.8 };
+    }
+    const r = W.filter(p => p.off > now - 10000);
+    if (r.length >= 4) {
+      const per = r.slice(1).map((p, i) => p.on - r[i].on), m = midOf(per), duty = midOf(r.map(p => p.off - p.on)) / m;
+      // fast pulsing needs more in a row, so that the four quick beeps of a CO alarm are not taken for it
+      const run = m < 600 ? 6 : 3;
+      if (per.length >= run && per.slice(-Math.max(run, 4)).every(x => Math.abs(x - m) <= m * 0.15) && quiet < 2.5 * m) return { type: m < 600 ? 'pulsing' : m <= 1600 && duty > 0.15 && duty < 0.8 ? 'beeps' : 'irregular', period: m / 1000 };
+    }
+    return P.filter(p => p.off > now - 6000).length >= 2 ? { type: 'irregular', period: 0 } : null;
+  }
+  function steadiness(now, cad) {
+    if (cad && (cad.type === 'beeps' || cad.type === 'pulsing' || cad.type === 't3' || cad.type === 't4')) return 'Pulsing';
+    if (cad || now - Math.max(0, ...PF.tracks.filter(t => t.mask && Math.abs(t.hz - PF.dom.hz) <= PF.dom.hz * PF_MATCH).map(t => t.seenAt)) > 400) return 'Comes and goes';
+    const h = PF.hist.filter(x => x.t >= now - PF_STEADY_MS && Math.abs(x.hz - PF.dom.hz) <= PF.dom.hz * 0.03);
+    if (h.length < 20) return 'Checking';
+    if (h.filter(x => !x.on).length > h.length * 0.2) return 'Comes and goes';
+    const hz = h.map(x => x.hz).sort((a, b) => a - b), lv = h.map(x => x.db).sort((a, b) => a - b), q = (a, p) => a[Math.round(p * (a.length - 1))];
+    return (q(hz, 0.95) - q(hz, 0.05)) / q(hz, 0.5) < PF_STEADY_DRIFT && q(lv, 0.95) - q(lv, 0.05) < PF_STEADY_DB ? 'Steady' : 'Wavering';
+  }
+
+  // ---- could be: rules from pitch, width, harmonics and on/off pattern. A pitch alone rarely proves a source. ----
+  const CONF = ['Long shot', 'Possible', 'Likely'];
+  function couldBe(x) {
+    const out = [], add = (id, conf, title, test, rank = 0) => out.push({ id, conf, title, test, rank });
+    const f = x.f, cad = x.cad && x.cad.type, steady = x.state === 'Steady', tone = f > 0, b = x.band, inR = (v, lo, hi) => v >= lo && v <= hi;
+    const NOT = ' Do not rely on this phone to warn you.';
+    if (tone && cad === 't3') add('smoke', inR(f, 2800, 3500) ? 2 : 1, 'A smoke alarm (three beeps, then a pause)', 'Treat it as real until you know otherwise. Check the alarms nearby and get out if there is smoke.' + NOT, 3);
+    if (tone && cad === 't4') add('co', inR(f, 2800, 3500) ? 2 : 1, 'A carbon monoxide alarm (four beeps, then a pause)', 'Get fresh air and check it.' + NOT, 3);
+    if (tone && cad === 'chirp' && inR(f, 2000, 5000)) add('batt', 2, 'An alarm with a low battery (one chirp every ' + Math.round(x.cad.period) + ' s)', 'Stand under each smoke or CO alarm and wait for the next chirp.', 2);
+    if (tone && cad === 'beeps' && inR(f, 900, 1600)) add('reverse', 2, 'A reversing alarm on a vehicle', 'Does the sound move with a truck or machine?');
+    const mains = tone && [50, 60, 100, 120].find(h => Math.abs(f - h) <= h * 0.015);
+    if (mains) add('hum', x.harm >= 1 ? 2 : 1, 'Electrical hum (transformer, mains or a light ballast)', 'Walk toward it. It often gets stronger near the device.');
+    else if ((tone && inR(f, 100, 500) && !cad) || (!tone && b && inR(b.c, 100, 500))) add('fan', 1, 'A fan, pump, HVAC unit or idling engine', 'Listen for a few minutes. Does it cycle on and off?');
+    if (tone && cad === 'pulsing' && inR(f, 3000, 5000)) add('cricket', 2, 'Crickets or katydids', 'Does it fit the season? They slow down as the air cools.');
+    if (b && !tone && inR(b.c, 4000, 8000)) add('cicada', x.swell ? 2 : 1, 'Cicadas', 'In summer, near trees: does the buzz swell and fade?');
+    if (tone && inR(f, 2000, 8000) && x.shifting && !out.length) add('bird', 1, 'Birds', 'Listen for changing chirps and look up into the trees.');
+    const thin = tone && !steady ? cad === 'pulsing' || cad === 'beeps' || !cad : tone;
+    if (thin && inR(f, 15000, 19500)) add('mosq', 1, 'A "mosquito" teen deterrent or pest repeller', 'Is it near a shop entrance, a garden or a parking lot?');
+    if (steady && inR(f, 1000, 20000)) add('coil', 1, 'Coil whine from electronics (charger, power supply, LED driver, TV)', 'Unplug things, or change what they are doing, and see whether the pitch changes.');
+    if (steady && inR(f, 15580, 15770)) add('crt', 0, 'An old tube (CRT) television or monitor, rare outdoors', 'Switch the screen off and listen again.');
+    if (tone && inR(f, 18000, 22000)) add('ultra', 0, 'An ultrasonic sensor, alarm or beacon', 'Follow its direction with Find direction.');
+    if (!tone && !b && x.char === 'Broadband hiss') add('hiss', 1, 'Running water, a vent, steam or wind', 'Move toward it, or out of the wind. If you smell gas, leave and call for help.');
+    return out.sort((p, q) => q.rank - p.rank || q.conf - p.conf).slice(0, 3);
+  }
+  function cardsStep(now, state, cad) {
+    if (now - PF.cardT < 500 || now - PF.listenAt < 1500) return; PF.cardT = now; // wait for the averages to fill
+    const d = PF.dom;
+    const hz = PF.hist.filter(x => x.on).map(x => x.main), shifting = hz.length > 20 && (Math.max(...hz) - Math.min(...hz)) > 0.03 * hz[hz.length - 1];
+    let swell = false; if (PF.band) { PF.bandDbs = (PF.bandDbs || []).filter(x => x[0] > now - 8000); PF.bandDbs.push([now, PF.band.db]); const l = PF.bandDbs.map(x => x[1]); swell = Math.max(...l) - Math.min(...l) > 4; }
+    // between chirps and beeps there may be no peak at all: keep reasoning about the pitch that made them
+    const f = cad && cad.type === 'chirp' ? cad.f : d ? d.hz : cad ? PF.watch : 0;
+    const now3 = couldBe({ f, harm: d ? d.harm : 0, state: d ? state : '', cad, band: PF.band, char: PF.char, shifting, swell });
+    const keep = now3.some(c => c.rank) ? 8000 : 2500;
+    now3.forEach(c => PF.cards.set(c.id, { c, at: now }));
+    PF.cards.forEach((v, id) => { if (now - v.at > keep || (now3.length && !now3.some(c => c.id === id) && now - v.at > 1500)) PF.cards.delete(id); });
+    const list = [...PF.cards.values()].map(v => v.c).sort((p, q) => q.rank - p.rank || q.conf - p.conf).slice(0, 3);
+    cardsUi(list, d);
+  }
+  function cardsUi(list, d) {
+    const key = list.map(c => c.id + c.conf + c.title).join() + (list.length ? '' : d ? 't' : '');
+    if (key === PF.cardsKey) return; PF.cardsKey = key;
+    $('pf-cards').innerHTML = list.map(c => '<article class="cbe' + (c.rank >= 2 ? ' warn' : '') + '" data-id="' + c.id + '"><div class="cbh"><h3>' + esc(c.title) + '</h3><span class="lab">' + CONF[c.conf] + '</span></div><p>' + esc(c.test) + '</p></article>').join('') ||
+      '<p class="note">' + (d ? 'No suggestion for this pitch. Follow it with Find direction.' : PF.on ? 'Nothing to suggest yet.' : 'Suggestions appear here while listening.') + '</p>';
+  }
+
+  // ---- words ----
+  const fmtKHz = (f, d = 2) => f >= 1000 ? (f / 1000).toFixed(d) + ' kHz' : Math.round(f) + ' Hz';
+  function pfBig(big, unit, sub, dim) {
+    setT($('pf-num'), big); setT($('pf-unit'), unit); setT($('pf-sub'), sub);
+    $('pf-num').classList.toggle('dim', !!dim); $('pf-num').classList.toggle('words', big.length > 9);
+  }
+  function pfText(now) {
+    const d = PF.dom, cad = cadence(now);
+    let state = '';
+    if (d) {
+      state = steadiness(now, cad);
+      const khz = d.hz >= 999.5, num = khz ? (d.hz / 1000).toFixed(2) : state === 'Steady' ? d.hz.toFixed(1) : String(Math.round(d.hz));
+      pfBig(num, khz ? 'kHz' : 'Hz', state + '  ·  ' + Math.round(d.prom) + ' dB above the background');
+      announce(fmtKHz(d.hz) + ', ' + state.toLowerCase());
+    } else {
+      const b = PF.band;
+      pfBig('No single pitch stands out', '', cad && cad.type === 'chirp' ? 'A short chirp at ' + fmtKHz(cad.f) + ' every ' + Math.round(cad.period) + ' s' : b ? 'A band of noise from ' + fmtKHz(b.lo, 1) + ' to ' + fmtKHz(b.hi, 1) : PF.char);
+    }
+    PF.read = { hz: d ? d.hz : 0, prom: d ? d.prom : 0, state, cad: cad ? cad.type : null, period: cad ? cad.period : 0, harm: d ? d.harm : 0, char: PF.char, band: PF.band && { lo: PF.band.lo, hi: PF.band.hi } };
+    cardsStep(now, state, cad);
+    if (PF.pick) pickText();
+  }
+
+  // ---- graphs: one log frequency axis from 20 Hz to Nyquist, shared by the spectrum and the waterfall ----
+  const xOfF = (f, w) => w * Math.log(f / PF_FMIN) / Math.log(PF.ny / PF_FMIN);
+  const fOfX = (x, w) => PF_FMIN * Math.pow(PF.ny / PF_FMIN, x / w);
+  function pfSize(w) { // map each pixel column to the FFT bins it covers
+    if (w === PF.cols || !PF.on) return;
+    PF.cols = w; PF.colLo = new Uint16Array(w); PF.colHi = new Uint16Array(w); PF.max = new Float32Array(w).fill(-200);
+    const n = PF_FFT / 2;
+    for (let x = 0; x < w; x++) {
+      let a = Math.ceil(fOfX(x, w) / PF.bin), b = Math.ceil(fOfX(x + 1, w) / PF.bin) - 1;
+      if (b < a) a = b = Math.round(fOfX(x + 0.5, w) / PF.bin); // at the low end one bin covers several columns
+      PF.colLo[x] = cl(a, 1, n - 1); PF.colHi[x] = cl(b, 1, n - 1);
+    }
+    const c = $('pf-wf'); c.width = w; c.height = PF_WF_ROWS; PF.img = c.getContext('2d').createImageData(w, 1);
+  }
+  // Each column takes the MAXIMUM of its bins, so a thin high tone is not averaged away.
+  function colDb(x, pow) { let m = 0; for (let k = PF.colLo[x], k1 = PF.colHi[x]; k <= k1; k++) if (pow[k] > m) m = pow[k]; return m > 0 ? 10 * Math.log10(m) : -200; }
+  function pfPaintRow() { // shift the picture down one row and paint only the new one
+    const c = $('pf-wf'); if (!PF.cols || c.width !== PF.cols) return;
+    const g = c.getContext('2d'), d = PF.img.data;
+    g.drawImage(c, 0, 0, PF.cols, PF_WF_ROWS - 1, 0, 1, PF.cols, PF_WF_ROWS - 1);
+    for (let x = 0; x < PF.cols; x++) {
+      const i = cl(Math.round((colDb(x, PF.inst) - PF_WF_MIN) / (PF_WF_MAX - PF_WF_MIN) * 255), 0, 255) * 3, o = x * 4;
+      d[o] = MAGMA[i]; d[o + 1] = MAGMA[i + 1]; d[o + 2] = MAGMA[i + 2]; d[o + 3] = 255;
+    }
+    g.putImageData(PF.img, 0, 0);
+  }
+  const PF_TICKS = [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'], [20000, '20k']];
+  function pfDrawSpec() {
+    if (tab !== 'freq') return;
+    const cv = $('pf-spec'), w = $('pf-plot').clientWidth, h = 164; if (w <= 0) return;
+    pfSize(w);
+    const g = fitCanvas(cv, w, h), top = 16, base = h - 16, Y = v => base - (base - top) * (cl(v, PF_SP_MIN, PF_SP_MAX) - PF_SP_MIN) / (PF_SP_MAX - PF_SP_MIN);
+    g.font = '400 10px ' + T.mono; g.lineWidth = 1; g.textBaseline = 'bottom'; g.textAlign = 'left';
+    if (PF.ny > 16000) { // shaded: above 16 kHz phone microphones vary and often fall away
+      const x = xOfF(16000, w); g.fillStyle = T.ink; g.globalAlpha = 0.14; g.fillRect(x, 0, w - x, base); g.globalAlpha = 1;
+      g.fillStyle = T.dim; g.textAlign = 'right'; g.fillText('phones hear less up here', w - 1, 11);
+    }
+    g.textAlign = 'left'; g.fillStyle = T.dim; g.fillText('dB (relative)', 0, 11);
+    for (let v = -100; v <= -40; v += 20) { const y = Math.round(Y(v)) + .5; g.strokeStyle = T.line; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.fillStyle = T.dim; g.fillText(v, 0, y - 1); }
+    g.textBaseline = 'top';
+    for (const [f, l] of PF_TICKS) {
+      if (f > PF.ny) continue;
+      const x = Math.round(xOfF(f, w)) + .5; g.strokeStyle = T.line; g.beginPath(); g.moveTo(x, base); g.lineTo(x, base + 3); g.stroke();
+      g.fillStyle = T.dim; g.textAlign = 'center'; g.fillText(l, Math.min(w - 9, x), base + 4);
+    }
+    g.strokeStyle = T.line; g.beginPath(); g.moveTo(0, base + .5); g.lineTo(w, base + .5); g.stroke();
+    if (!PF.cols || !PF.view) return;
+    g.beginPath(); for (let x = 0; x < PF.cols; x++) { const y = Y(PF.max[x]); if (x) g.lineTo(x + .5, y); else g.moveTo(.5, y); }
+    g.strokeStyle = T.dim; g.globalAlpha = 0.55; g.stroke(); g.globalAlpha = 1;
+    g.beginPath(); for (let x = 0; x < PF.cols; x++) { const y = Y(colDb(x, PF.view)); if (x) g.lineTo(x + .5, y); else g.moveTo(.5, y); }
+    g.strokeStyle = T.ink; g.lineWidth = 1.25; g.stroke();
+    const d = PF.dom;
+    if (d) { // the peak: a small orange triangle and its pitch
+      const x = xOfF(d.hz, w), cx = Math.round(x), y = Math.max(top + 14, Y(Math.max(...[cx - 1, cx, cx + 1].map(i => colDb(cl(i, 0, PF.cols - 1), PF.view)))) - 3);
+      g.fillStyle = T.accent; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y - 7); g.lineTo(x + 4, y - 7); g.closePath(); g.fill();
+      g.textBaseline = 'bottom'; g.textAlign = x > w - 36 ? 'right' : x < 36 ? 'left' : 'center'; g.fillText(fmtKHz(d.hz), x, y - 8);
+    }
+  }
+  function pfDraw() { // a full redraw, used when nothing is moving (theme, hold, stop, resize)
+    if (tab !== 'freq') return;
+    $('pf-top').textContent = PF.on ? fmtKHz(PF.ny, PF.ny % 1000 ? 2 : 0) + ' top' : '';
+    pfDrawSpec(); pfCursor();
+  }
+
+  // ---- tap to read a pitch from either graph ----
+  function pickText() {
+    const x = cl(Math.round(xOfF(PF.pick, PF.cols)), 0, PF.cols - 1), v = PF.view ? colDb(x, PF.view) : -200;
+    setT($('pf-picked'), 'Picked ' + fmtKHz(PF.pick) + (v > -200 ? '  ·  ' + Math.round(v) + ' dB' : ''));
+  }
+  function pfCursor() {
+    const cur = $('pf-cur');
+    if (!PF.pick || !PF.cols) { cur.hidden = true; setT($('pf-picked'), 'No pitch picked'); return; }
+    cur.hidden = false; cur.style.left = (xOfF(PF.pick, $('pf-plot').clientWidth) - 0.5) + 'px'; pickText();
+  }
+  $('pf-plot').addEventListener('click', e => {
+    if (!PF.cols || !PF.view) return;
+    const r = $('pf-plot').getBoundingClientRect(), x = cl(Math.round((e.clientX - r.left) / r.width * PF.cols), 0, PF.cols - 1);
+    if (PF.pick && Math.abs(xOfF(PF.pick, PF.cols) - x) < 5) PF.pick = 0;
+    else { // snap to the strongest column within a finger's width
+      let best = x; for (let i = Math.max(0, x - 8); i <= Math.min(PF.cols - 1, x + 8); i++) if (colDb(i, PF.view) > colDb(best, PF.view) + 0.5) best = i;
+      const k0 = PF.colLo[best], k1 = PF.colHi[best]; let k = k0; for (let j = k0; j <= k1; j++) if (PF.view[j] > PF.view[k]) k = j;
+      PF.pick = refine(PF.view, cl(k, 1, PF.view.length - 2)) * PF.bin;
+    }
+    pfCursor();
+  });
+
+  // ---- keys ----
+  const clock = d => p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+  function caughtUi() {
+    const c = PF.caught;
+    $('pf-caught').hidden = !c && !PF.catching;
+    setT($('pf-caught'), c ? 'Caught ' + fmtKHz(c.hz) + ', ' + Math.round(c.prom) + ' dB above the background, at ' + clock(c.at) + '.' : 'Waiting for a sound that stands out.');
+  }
+  function pfUi() {
+    $('pf-hold').disabled = !PF.on; $('pf-catch').disabled = !PF.on;
+    $('pf-hold').setAttribute('aria-pressed', String(PF.hold)); $('pf-catch').setAttribute('aria-pressed', String(PF.catching));
+    $('pf-state').textContent = !PF.on ? 'Off' : PF.hold ? 'Held' : 'Live'; $('pf-statew').classList.toggle('on', PF.on && !PF.hold);
+    caughtUi();
+    if (!PF.on) { PF.read = null; pfBig('--', 'Hz', 'Tap LISTEN, then point the phone at the sound.', true); cardsUi([], null); }
+  }
+  $('pf-hold').onclick = () => { PF.hold = !PF.hold; if (!PF.hold) PF.last = 0; pfUi(); };
+  $('pf-catch').onclick = () => { PF.catching = !PF.catching; if (PF.catching) { PF.caught = null; PF.hold = false; } pfUi(); };
+  $('pf-dir').onclick = () => {
+    const f = PF.pick || (PF.dom && PF.dom.hz) || (PF.caught && PF.caught.hz);
+    if (!f) { toast('No pitch to follow yet'); return; }
+    fdLock(f);
+  };
+  // FIND or TUNE inside What pitch
+  const pmodeSync = seg('pseg', pmode, v => { pmode = v; save('pmode', v); setTab(v === 'tune' ? 'tuner' : 'freq', true); });
+  $('pitch').onclick = () => { pmode = 'find'; save('pmode', pmode); pmodeSync(pmode); setTab('freq', true); };
+  if (TEST) window.__pitch = { // test hook
+    state: () => ({ on: PF.on, hold: PF.hold, catching: PF.catching, sr: PF.ny * 2, pick: PF.pick, read: PF.read && { ...PF.read },
+      big: $('pf-num').textContent + ' ' + $('pf-unit').textContent, sub: $('pf-sub').textContent,
+      cards: [...$('pf-cards').querySelectorAll('.cbe')].map(c => ({ id: c.dataset.id, conf: c.querySelector('.lab').textContent, title: c.querySelector('h3').textContent })),
+      caught: PF.caught && { hz: PF.caught.hz, prom: PF.caught.prom, at: clock(PF.caught.at) }, pulses: PF.pulses.map(p => [Math.round(p.on), Math.round(p.off - p.on)]) })
+  };
+
   buildStrings(); syncTunerUI(); renderNote(null); renderChord(); renderParts();
+  pfUi();
 
   renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncLayers(); makeSync();
   adUi(); slRender(); noiseSync(); warmNoise();
