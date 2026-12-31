@@ -91,6 +91,7 @@ Old saved values are still read and tidied (`shell.js`, `generator.js`, `main.js
 - Requests are network first, revalidating with the server. After 3 seconds on a slow connection the cached copy is used, and the network reply still refreshes the cache.
 - If a page itself came from the cache, its styles and scripts come from the cache too, so one load does not mix two versions.
 - The manifest is never cached. Activating a new version deletes only older `decibel-` caches.
+- A new version installs and takes control at once. If the open page was already running an older version, `js/main.js` shows "New version ready. Tap to reload." instead of reloading in the middle of a measurement. An app left open in the background checks for an update when it returns to the front, at most every 30 minutes.
 - A new file must be added to `SHELL` in `sw.js`, and its folder to `.github/workflows/pages.yml`.
 
 ## Test hooks

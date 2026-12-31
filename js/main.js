@@ -68,5 +68,19 @@ $('installx').onclick = () => { save('installDismissed', Date.now()); $('install
 setTab(tab, false);
 setNight(load('night', false) === true, false);
 syncListen();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+// Updates: the new service worker takes over at once (skipWaiting, clients.claim). If this page was already
+// controlled by an older one, offer a reload rather than reloading mid-measurement. An app left open in the
+// background asks for updates when it comes back to the front, at most every 30 minutes.
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) $('upd').hidden = false; });
+  $('upd').onclick = () => location.reload();
+  navigator.serviceWorker.register('sw.js', { scope: './' }).then(reg => {
+    let lastCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastCheck < 30 * 60e3) return;
+      lastCheck = Date.now(); reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+}
 if (document.fonts?.ready) document.fonts.ready.then(() => { drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); });
