@@ -483,7 +483,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       <section class="sec">
         <button id="detbtn" class="drow" type="button" aria-expanded="false" aria-controls="det-loud"><span class="slab">Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <div class="dbody" id="det-loud" hidden>
-          <p class="note" id="exponote">Full dose uses the average level over the last minute of listening. Session shows how much of a daily dose was recorded since reset. Both are estimates. The NIOSH workplace reference is 85 dB(A) for 8 hours. Each 3 dB increase halves that time.</p>
+          <p class="note" id="exponote">Full dose uses the average level over the last minute of listening. Session shows how much of a daily dose was recorded since reset. Both are estimates. The NIOSH workplace reference is 85 dB(A) for 8 hours. Each 3 dB increase halves that time. Levels below 80 dB(A) are not counted.</p>
           <div class="readouts" aria-label="Session statistics">
             <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average (Leq)</div><div class="val" id="leq">--</div></div>
             <div class="cell" title="Highest level since reset"><div class="lab">Highest</div><div class="val" id="max">--</div></div>
@@ -1020,7 +1020,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       const dbc = cl(db, 0, HB / 10 - 0.05), f = cl(10 * Math.log10(fastLv + 1e-12) + BASE + offset, 0, 140), p = 20 * Math.log10(sampPk + 1e-9) + BASE + offset;
       sampPk = 0; hist[Math.floor(dbc * 10)]++; histN++;
       S.push({ t: elapsed, db: dbc, f, p }); while (S.length && S[0].t < elapsed - 60) S.shift();
-      dose += (took / 60) / safeMin(dbc) * 100;
+      if (dbc >= 80) dose += (took / 60) / safeMin(dbc) * 100; // NIOSH dosimetry threshold: levels under 80 dB(A) add nothing
     }
     const si = Math.floor(elapsed);
     if (sec && si !== sec.i) { pushRow(sec, false); sec = null; }
@@ -2275,7 +2275,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function adUi() {
     const act = adActive(), run = ad.phase === 'run';
     $('gadapt').setAttribute('aria-checked', String(act));
-    setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Playing at a steady level' }[ad.phase] || 'Uses the microphone to adjust playback.');
+    setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Room not measured. Playing at a fixed level.' }[ad.phase] || 'Uses the microphone to adjust playback.');
     gstatSync();
     $('adpanel').hidden = !act;
     $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
@@ -2300,7 +2300,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       const t = $('gadt');
       t.classList.toggle('warn', run && ad.cant || ad.phase === 'fixed');
       const html = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>measuring</b>'
-        : ad.phase === 'fixed' ? 'Adaptive <b>steady level</b>' : ad.cant ? 'Cannot reach the target level'
+        : ad.phase === 'fixed' ? 'Adaptive <b>room not measured</b>' : ad.cant ? 'Cannot reach the target level'
         : 'Adapting · room <b>' + (ad.bg == null ? '--' : ad.bg.toFixed(0)) + '</b> · noise <b>' + (ad.out == null ? '--' : ad.out.toFixed(0)) + '</b> dB(A)';
       if (html !== gadtHtml) t.innerHTML = gadtHtml = html;
     }
