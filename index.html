@@ -154,9 +154,11 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .unit{font:400 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--screen-dim);margin-top:8px}
 .ref{position:absolute;left:0;right:0;top:calc(var(--cy,150px) + var(--r,118px) * .5 + 12px);font:500 15px/22px var(--f-ui);text-align:center;color:var(--screen-ink);padding:0 20px;pointer-events:none}
 .expo{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--screen-line);font:700 12px/16px var(--f-mono);letter-spacing:.08em;color:var(--screen-ink)}
-.expo span:last-child{color:var(--screen-dim);font-weight:400}
+.expo .up{text-transform:uppercase;color:inherit;font-weight:inherit}
+.expo>span:last-child{color:var(--screen-dim);font-weight:400}
 .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--edge);border-radius:4px;overflow:hidden;background:var(--raised)}
-.cell{padding:10px 12px;min-width:0}
+.cell{padding:10px 8px;min-width:0}
+.cell .lab{letter-spacing:.02em;white-space:nowrap}
 .cell:nth-child(n+4){border-top:1.5px solid var(--edge)}
 .cell:not(:nth-child(3n+1)){border-left:1.5px solid var(--edge)}
 .cell .val{font:700 22px/28px var(--f-mono)}
@@ -199,8 +201,8 @@ main{max-width:560px;margin:0 auto;padding:20px var(--gut) calc(var(--tab) + 28p
 .pfcur{position:absolute;top:0;bottom:0;width:1px;background:var(--screen-accent);pointer-events:none}
 .pfscale{display:flex;align-items:center;gap:8px;margin-top:8px;font:400 10px/14px var(--f-mono);letter-spacing:.06em;color:var(--screen-dim)}
 .pfscale i{flex:1;height:8px;background:linear-gradient(90deg,#000004,#3b0f70,#8c2981,#de4968,#fe9f6d,#fcfdbf)}
-.pfkeys{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px}
-.pfkeys .key{padding:0 6px;text-align:center}
+.pfkeys{display:grid;grid-template-columns:1fr 1.35fr 1.55fr;gap:10px}
+.pfkeys .key{padding:0 4px;text-align:center;letter-spacing:.06em}
 .cbe{border:1.5px solid var(--edge);border-radius:4px;background:var(--raised);padding:12px}
 .cbe.warn{border-color:var(--accent);border-width:2px}
 .cbh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -314,6 +316,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 .rul canvas:focus-visible{outline-offset:-3px}
 .rzoom{display:flex;gap:8px}
 .rzoom .key{flex:1;padding:0 4px}
+#kzoom{flex:1.7;letter-spacing:.06em}
 .lchips{display:flex;flex-direction:column;gap:8px}
 .lchip{display:flex;border:1.5px solid var(--edge);border-radius:4px;background:var(--raised);overflow:hidden;min-height:48px}
 .lchip button{min-height:48px;font:400 11px/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
@@ -401,10 +404,10 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="dial" id="dialw" role="button" tabindex="0" aria-pressed="false" aria-label="Sound level, no reading. Press to hold">
           <canvas id="dial" aria-hidden="true"></canvas>
           <div class="dread"><span class="num doto" id="num">--</span><span class="unit" id="unit">dB(A)</span></div>
-          <div class="ref" id="ref">Tap LISTEN to measure</div>
+          <div class="ref" id="ref">Not listening</div>
         </div>
       </section>
-      <p class="hint" id="h-loud">Tap LISTEN, then point the phone at the sound. Tap the dial to hold the reading.</p>
+      <p class="hint" id="h-loud">Point the phone at the sound. Tap the dial to hold a reading.</p>
     </div>
 
     <!-- hero: what pitch -->
@@ -413,10 +416,10 @@ input[type=range]:focus-visible{outline-offset:2px}
         <button type="button" data-v="find" aria-pressed="true">Find</button>
         <button type="button" data-v="tune" aria-pressed="false">Tune</button>
       </div>
-      <section class="screen" id="pf-screen" aria-label="Main pitch">
-        <div class="mtop"><span class="lab">Main pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
+      <section class="screen" id="pf-screen" aria-label="Strongest pitch">
+        <div class="mtop"><span class="lab">Strongest pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
         <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
-        <p class="pfsub" id="pf-sub">Tap LISTEN, then point the phone at the sound.</p>
+        <p class="pfsub" id="pf-sub">Point the phone at the sound.</p>
       </section>
       <div class="view" id="tune-hero" hidden>
       <section class="screen" id="tn-screen" aria-label="Note tuner display">
@@ -441,7 +444,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for its overtones."></div>
       </section>
       </div>
-      <p class="hint" id="h-note">Tap LISTEN, then play a note.</p>
+      <p class="hint" id="h-note">Play a sustained note for a clearer reading.</p>
     </div>
 
     <!-- hero: where from -->
@@ -480,19 +483,20 @@ input[type=range]:focus-visible{outline-offset:2px}
       <section class="sec">
         <button id="detbtn" class="drow" type="button" aria-expanded="false" aria-controls="det-loud"><span class="slab">Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <div class="dbody" id="det-loud" hidden>
+          <p class="note" id="exponote">Full dose uses the average level over the last minute of listening. Session shows how much of a daily dose was recorded since reset. Both are estimates. The NIOSH workplace reference is 85 dB(A) for 8 hours. Each 3 dB increase halves that time.</p>
           <div class="readouts" aria-label="Session statistics">
-            <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average</div><div class="val" id="leq">--</div></div>
+            <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average (Leq)</div><div class="val" id="leq">--</div></div>
             <div class="cell" title="Highest level since reset"><div class="lab">Highest</div><div class="val" id="max">--</div></div>
             <div class="cell" title="Lowest level since reset"><div class="lab">Lowest</div><div class="val" id="min">--</div></div>
             <div class="cell" title="Loud moments: the level exceeded 10% of the time (L10)"><div class="lab">Loud moments</div><div class="val"><span id="l10">--</span><small>L10</small></div></div>
-            <div class="cell" title="Background: the level the sound stays above 90% of the time (L90)"><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
-            <div class="cell" title="Peak: the highest instant of the signal, without A-weighting"><div class="lab">Peak</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
+            <div class="cell" title="Background (L90) is the level exceeded for 90% of the session."><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
+            <div class="cell" title="Peak is the highest instantaneous level without A-weighting."><div class="lab">Peak</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
           </div>
           <div class="detrow"><span class="lab">Listening time <b id="dur">0:00</b></span><button id="reset" class="key sm" type="button" aria-label="Reset session statistics">Reset</button></div>
           <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
           <button id="echobtn" class="key block" type="button">Test this room’s echo</button>
           <div class="screen vscr" id="echo-out" aria-label="Echo test" hidden>
-            <div class="mtop"><span class="lab">Echo time</span><span class="lab" id="echo-st">Idle</span></div>
+            <div class="mtop"><span class="lab">Echo time</span><span class="lab" id="echo-st">Ready</span></div>
             <div class="echo-big"><span class="rtv doto" id="rtv">--</span><span class="rtd" id="rtd">Clap once in the room to measure the echo.</span></div>
             <div class="ncsub" id="rtb"></div>
             <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
@@ -502,7 +506,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       <section class="sec" aria-label="What is in this sound">
         <h2 class="slab">02 / What’s in this sound</h2>
         <div class="screen vscr">
-          <div class="mtop"><span class="lab">Sound by pitch</span><span class="lab">dB · 1 s</span></div>
+          <div class="mtop"><span class="lab">Octave bands</span><span class="lab">dB · 1 s</span></div>
           <div class="bandwrap" id="bandwrap">
             <canvas id="spec" role="img" aria-label="Octave band levels from 63 hertz to 16 kilohertz"></canvas>
             <div class="bands" id="bands" role="group" aria-label="Octave bands. Choose one to read what it means."></div>
@@ -510,7 +514,7 @@ input[type=range]:focus-visible{outline-offset:2px}
           <div class="bdesc" id="bdesc" aria-live="polite"><div class="bdt" id="bdt">--</div><p class="sent" id="bdp"></p></div>
         </div>
         <button type="button" class="plink" id="pitch" hidden></button>
-        <p class="note" id="sent">Tap LISTEN and keep going for about 10 s.</p>
+        <p class="note" id="sent">A sound description takes about 10 seconds of listening.</p>
         <p class="note" id="shmsg"></p>
       </section>
     </div>
@@ -527,22 +531,22 @@ input[type=range]:focus-visible{outline-offset:2px}
             <div class="pfcur" id="pf-cur" hidden></div>
           </div>
           <div class="pfscale"><span>-105 dB</span><i></i><span>-35 dB</span></div>
-          <div class="ncsub" id="pf-picked" aria-live="polite">No pitch picked</div>
+          <div class="ncsub" id="pf-picked" aria-live="polite">No pitch selected</div>
         </section>
         <div class="pfkeys">
           <button id="pf-hold" class="key" type="button" aria-pressed="false" disabled>Hold</button>
-          <button id="pf-catch" class="key" type="button" aria-pressed="false" disabled>Catch</button>
+          <button id="pf-catch" class="key" type="button" aria-pressed="false" disabled>Track peak</button>
           <button id="pf-dir" class="key" type="button">Find direction</button>
         </div>
         <p class="note" id="pf-caught" role="status" hidden></p>
-        <section class="sec" aria-label="What it could be">
-          <h2 class="slab">01 / Could be</h2>
+        <section class="sec" aria-label="Possible sources">
+          <h2 class="slab">01 / Possible sources</h2>
           <div id="pf-cards"></div>
         </section>
         <div class="pfnotes">
           <p>Many phones capture little above 18 to 20 kHz, and many ultrasonic devices work far higher. No peak does not mean no source.</p>
           <p>Many adults hear little above 15 kHz, so a peak you cannot hear is normal.</p>
-          <p>If you hear a tone but the phone shows nothing, anywhere you go, it may be tinnitus. See a clinician if it lasts, especially in one ear.</p>
+          <p>A phone can miss a real sound. If you keep hearing a tone, especially in one ear, speak to a health professional.</p>
         </div>
       </div>
       <div class="view" id="tune-more" hidden>
@@ -557,14 +561,14 @@ input[type=range]:focus-visible{outline-offset:2px}
           <section class="screen vscr" id="tp-screen" aria-label="Overtones">
             <div class="mtop"><span class="lab" id="tp-title">Overtones</span><span class="lab" id="tp-sub"></span></div>
             <canvas id="tp-chart" role="img" aria-label="Graph of the sound’s overtones. Each line is one part of the sound, drawn at its frequency."></canvas>
-            <p class="shmsg" id="tp-expl">Each line is one part of the sound. Lines off their dashed marks mean the string is slightly stretched (normal on pianos).</p>
+            <p class="shmsg" id="tp-expl">Each line shows a measured frequency. Dashed marks show exact multiples of the fundamental. On a piano, higher partials often sit above those marks.</p>
             <div class="tp-b" id="tp-b" aria-live="polite">--</div>
             <table class="tp-tab" id="tp-tab" hidden><caption class="sr">Overtones 1 to 10: measured frequency, ideal frequency, difference in cents and level</caption>
-              <thead><tr><th scope="col">No.</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Off (cents)</th><th scope="col">Level dB</th></tr></thead>
+              <thead><tr><th scope="col">No.</th><th scope="col">Measured</th><th scope="col">Ideal</th><th scope="col">Cents off</th><th scope="col">Level dB</th></tr></thead>
               <tbody id="tp-body"></tbody></table>
           </section>
           <div class="seg small" role="group" aria-label="Overtone graph options">
-            <button id="tp-exag" type="button" aria-pressed="false">Exaggerate</button>
+            <button id="tp-exag" type="button" aria-pressed="false">Show drift ×10</button>
             <button id="tp-num" type="button" aria-pressed="false" aria-controls="tp-tab">Numbers</button>
           </div>
           <button id="tn-refbtn" class="key block" type="button" aria-pressed="false">Play this note</button>
@@ -580,7 +584,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         <h2 class="slab">01 / Method</h2>
         <div class="seg" id="fmode" role="group" aria-label="Method">
           <button type="button" data-v="radar" aria-pressed="true">Radar</button>
-          <button type="button" data-v="closer" aria-pressed="false">Hotter / colder</button>
+          <button type="button" data-v="closer" aria-pressed="false">Compare levels</button>
         </div>
       </section>
       <section class="sec">
@@ -603,7 +607,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="crow"><i class="led" id="c-motion-l"></i><span class="lab">Motion</span><span class="cres" id="c-motion-t">Not checked yet</span></div>
         <button id="c-allow" class="key" type="button" hidden>Allow motion</button>
       </section>
-      <p class="note" id="f-adv" hidden>No clear direction. Try the High pitch, or move away from walls.</p>
+      <p class="note" id="f-adv" hidden>No clear direction. Try High or move away from walls.</p>
     </div>
   </div>
 
@@ -654,7 +658,7 @@ input[type=range]:focus-visible{outline-offset:2px}
           <div class="fader"><div class="row"><label class="lab" for="nbb">Brown</label><output id="nbbv" for="nbb"></output></div><input id="nbb" type="range" min="0" max="100" step="1" value="0"></div>
           <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
         </div>
-        <button id="shapebtn" class="drow" type="button" aria-expanded="false" aria-controls="shapebox"><span class="slab">Shape</span><span class="dmark" id="shapemark" hidden>Changed</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button id="shapebtn" class="drow" type="button" aria-expanded="false" aria-controls="shapebox"><span class="slab">Shape</span><span class="dmark" id="shapemark" hidden>Custom</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         <div class="dbody" id="shapebox" hidden>
           <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
           <div class="fader"><div class="row"><label class="lab" for="nsh">High tone</label><output id="nshv" for="nsh"></output></div><input id="nsh" type="range" min="-12" max="12" step="1" value="0"></div>
@@ -665,7 +669,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       </section>
       <section class="sec" id="adsec">
         <div class="switchrow">
-          <span class="srl"><b id="gadapt-l">Adapt to the room</b><small id="gadapts">The noise follows how loud the room is</small></span>
+          <span class="srl"><b id="gadapt-l">Adaptive noise</b><small id="gadapts">Uses the microphone to adjust playback.</small></span>
           <button id="gadapt" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="gadapt-l"><i></i></button>
         </div>
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
@@ -678,10 +682,10 @@ input[type=range]:focus-visible{outline-offset:2px}
             <div class="grp view" style="gap:8px"><span class="lab" id="adnl">Time of day</span>
               <div class="seg" id="adnseg" role="group" aria-labelledby="adnl"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="night" aria-pressed="false">Night</button></div></div>
             <div class="grp view" style="gap:8px"><span class="lab" id="admdl">Mode</span>
-              <div class="seg" id="admseg" role="group" aria-labelledby="admdl"><button type="button" data-v="match" aria-pressed="true">Follow the room</button><button type="button" data-v="hold" aria-pressed="false">Hold a level</button></div></div>
-            <div class="grp view" style="gap:8px"><span class="lab" id="adel">Loudest allowed</span>
-              <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the loudest allowed level">&minus;</button><output id="adcev">80 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the loudest allowed level">+</button></div></div>
-            <p class="note" id="adnote">Day follows the room within a few seconds. Night follows only the quiet background, ignores doors and coughs, changes very slowly and dims the screen. Volume is the limit. All levels are estimates.</p>
+              <div class="seg" id="admseg" role="group" aria-labelledby="admdl"><button type="button" data-v="match" aria-pressed="true">Follow the room</button><button type="button" data-v="hold" aria-pressed="false">Steady level</button></div></div>
+            <div class="grp view" style="gap:8px"><span class="lab" id="adel">Maximum level</span>
+              <div class="stepper" role="group" aria-labelledby="adel"><button type="button" class="key" id="adcm" aria-label="Lower the maximum level">&minus;</button><output id="adcev">80 dB(A)</output><button type="button" class="key" id="adcp" aria-label="Raise the maximum level">+</button></div></div>
+            <p class="note" id="adnote">Day responds within seconds. Night dims the screen and responds slowly to background noise, so brief sounds have less effect. Volume limits playback in both modes. All levels are estimates.</p>
           </div>
         </div>
       </section>
@@ -694,7 +698,7 @@ input[type=range]:focus-visible{outline-offset:2px}
         <div class="rzoom">
           <button id="khalf" class="key" type="button" aria-label="Down one octave">&divide;2</button>
           <button id="kdbl" class="key" type="button" aria-label="Up one octave">&times;2</button>
-          <button id="kzoom" class="key" type="button" aria-pressed="false" aria-label="Zoom: wide span. Switch to narrow"><span id="kzs">Zoom wide</span></button>
+          <button id="kzoom" class="key" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
         </div>
       </section>
       <section class="sec">
@@ -746,7 +750,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     <div class="grp" id="gsavedg"><span class="lab" id="gsavedh">Saved</span><div class="plist" id="gusr"></div></div>
     <button id="gsave" class="key big" type="button">Save current</button>
     <button id="grst" class="key big" type="button">Reset sound</button>
-    <p class="note">Start quiet. High frequencies and square or saw waves can sound much louder than they read.</p>
+    <p class="note">Start at low volume. High tones and square or sawtooth waves can be loud. The display cannot tell you the sound level at your ear.</p>
   </div>
 </div>
 
@@ -780,8 +784,8 @@ input[type=range]:focus-visible{outline-offset:2px}
       <h3 class="slab">02 / Microphone</h3>
       <div class="grp"><span class="lab" id="cl">Calibration offset (dB)</span>
         <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div></div>
-      <button id="export" class="key block" type="button">Export session CSV</button>
-      <p class="note">Phone microphones are uncalibrated and weak below about 100 Hz, so low pitches, echo and direction results are estimates.</p>
+      <button id="export" class="key block" type="button">Export session readings (CSV)</button>
+      <p class="note">Phone microphones vary, especially at low frequencies. Sound levels, exposure, echo times and directions are estimates. A calibration offset adjusts readings to match a reference meter.</p>
     </div>
 
     <div class="sec">
@@ -796,10 +800,10 @@ input[type=range]:focus-visible{outline-offset:2px}
       <div class="dbody" id="advbox" hidden>
       <div class="grp"><span class="lab" id="rl">Response</span>
         <div class="seg" id="rseg" role="group" aria-labelledby="rl"><button type="button" data-v="fast" aria-pressed="true">Fast</button><button type="button" data-v="slow" aria-pressed="false">Slow</button></div></div>
-      <div class="grp"><div class="detrow"><span class="lab" id="a4l">A4 reference</span><output class="lab" id="a4v" style="color:var(--ink)"></output></div>
+      <div class="grp"><div class="detrow"><span class="lab" id="a4l">Tuning reference (A4)</span><output class="lab" id="a4v" style="color:var(--ink)"></output></div>
         <div class="screen rul"><canvas id="ra4" role="slider" tabindex="0" aria-labelledby="a4l" aria-orientation="horizontal"></canvas></div>
         <div class="seg small" id="a4chips" role="group" aria-labelledby="a4l"><button type="button" data-v="432" aria-pressed="false">432</button><button type="button" data-v="440" aria-pressed="true">440</button><button type="button" data-v="442" aria-pressed="false">442</button><button type="button" data-v="443" aria-pressed="false">443</button></div></div>
-      <div class="grp"><span class="lab" id="trl">Transpose</span>
+      <div class="grp"><span class="lab" id="trl">Instrument key</span>
         <div class="seg" id="trseg" role="group" aria-labelledby="trl"><button type="button" data-v="C" aria-pressed="true" aria-label="C, concert pitch">C</button><button type="button" data-v="Bb" aria-pressed="false" aria-label="B flat">B&flat;</button><button type="button" data-v="Eb" aria-pressed="false" aria-label="E flat">E&flat;</button><button type="button" data-v="F" aria-pressed="false">F</button></div></div>
       </div>
     </div>
@@ -883,7 +887,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     try { MIC.wake?.release?.(); } catch {} MIC.wake = null;
   }
   // The system can take the microphone away (a call, another app, a suspended audio engine). Stop cleanly and say so.
-  const ERR_LOST = 'The microphone stopped sending sound, so listening has stopped. Tap LISTEN to start again.';
+  const ERR_LOST = 'Microphone disconnected. Start listening again.';
   function micLost() {
     if (!MIC.ctx) return;
     if (listenBusy) { setTimeout(micLost, 100); return; }
@@ -998,7 +1002,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     ['min','leq','max','l10','l90','pk'].forEach(id => $(id).textContent = '--'); $('dur').textContent = '0:00';
     $('expo').textContent = '--'; $('dose').textContent = '';
     if (!ctx) {
-      $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Tap LISTEN to measure'; lastDb = null; nd.x = null; nd.v = 0;
+      $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Not listening'; lastDb = null; nd.x = null; nd.v = 0;
       dialTxt = 'no reading'; setDialLabel(); $('dialw').removeAttribute('data-needle');
       drawDial();
     }
@@ -1033,7 +1037,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // One shared listening state: a single LISTEN key controls the one microphone for MEASURE, TUNE and FIND.
   let listening = false, listenBusy = false;
-  const ERR_MIC = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then tap LISTEN again.';
+  const ERR_MIC = 'Allow microphone access for this site in your browser settings, then start listening again.';
   const showErr = () => { $('err').textContent = ERR_MIC; $('err').hidden = false; };
   function syncStatus() {
     $('statl').textContent = listening ? 'LISTENING' : playing ? 'PLAYING' : 'OFF'; $('statl').style.color = '';
@@ -1059,7 +1063,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     try { await start(); await tunerStart(); findStart(); pfStart(); }
     catch (e) { // undo the half-started state and say what went wrong
       listening = false; try { pfStop(); findStop(); tunerStop(); stop(); } catch {} micRelease('listen'); listenBusy = false; syncListen(); syncStatus();
-      $('err').textContent = 'Listening could not start' + (e && e.message ? ': ' + e.message : '.') + ' Tap LISTEN to try again.'; $('err').hidden = false; return;
+      $('err').textContent = 'Could not start listening. Try again.' + (e && e.message ? ' (' + e.message + ')' : ''); $('err').hidden = false; return;
     }
     listenBusy = false; syncListen(); syncStatus();
   }
@@ -1141,16 +1145,19 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   function fmtDur(min) {
     if (min >= 480) return '8 h+';
-    if (min < 1) return Math.max(1, Math.round(min * 60)) + ' s';
-    const h = Math.floor(min / 60), m = Math.round(min - h * 60);
-    return h ? h + ' h ' + m + ' m' : Math.round(min) + ' m';
+    if (min < 59.5 / 60) return Math.max(1, Math.round(min * 60)) + ' s';
+    const t = Math.round(min), h = Math.floor(t / 60); // round once, so it never reads 1 h 60 m
+    if (t >= 480) return '8 h+';
+    return h ? h + ' h ' + (t - h * 60) + ' m' : t + ' m';
   }
+  // The label is set in capitals by the stylesheet; the units after it keep their own case.
+  const expoSet = (id, label, value) => { $(id).innerHTML = '<span class="up">' + label + '</span> ' + value; };
   function exposureText() {
     const cut = elapsed - 60, win = S.filter(x => x.t >= cut);
-    if (!win.length) { $('expo').textContent = 'SAFE FOR --'; $('dose').textContent = 'LIMIT USED ' + dose.toFixed(1) + '%'; return; }
+    if (!win.length) { expoSet('expo', 'Full dose', '--'); expoSet('dose', 'Session', dose.toFixed(1) + '%'); return; }
     const leq = 10 * Math.log10(win.reduce((a, x) => a + Math.pow(10, x.db / 10), 0) / win.length);
-    $('expo').textContent = 'SAFE FOR ' + fmtDur(safeMin(leq));
-    $('dose').textContent = 'LIMIT USED ' + (dose < 10 ? dose.toFixed(1) : Math.round(dose)) + '%';
+    expoSet('expo', 'Full dose', fmtDur(safeMin(leq)));
+    expoSet('dose', 'Session', (dose < 10 ? dose.toFixed(1) : Math.round(dose)) + '%');
   }
 
   function fitCanvas(c, w, h) {
@@ -1349,7 +1356,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       if (lsub === 'note') {
         const tune = t === 'tuner';
         $('pf-screen').hidden = tune; $('find-more').hidden = tune; $('tune-hero').hidden = !tune; $('tune-more').hidden = !tune;
-        setT($('h-note'), tune ? 'Tap LISTEN, then play a note.' : 'Tap a graph to read any pitch on it.');
+        setT($('h-note'), tune ? 'Play a sustained note for a clearer reading.' : 'Tap either graph to select a pitch.');
       }
       $('lseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lsub)));
     }
@@ -1364,7 +1371,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   const GMAX = 4, FMIN = 20, FMAX = 20000; // up to four tones at once
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const WAVES = ['sine', 'square', 'triangle', 'sawtooth'];
-  const WAVE_LABEL = { sine: 'Sine', square: 'Square', triangle: 'Tri', sawtooth: 'Saw' };
+  const WAVE_LABEL = { sine: 'Sine', square: 'Square', triangle: 'Triangle', sawtooth: 'Sawtooth' };
   const COLORS = ['white', 'pink', 'brown'];
   const WAVE_PATH = {
     sine: 'M1 7C5 0 9 0 14 7C19 14 23 14 27 7',
@@ -1673,7 +1680,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       $('dfv').textContent = pureColour() ? n.color.toUpperCase() : 'BLEND'; $('dhz').textContent = ''; $('dfreq').disabled = true;
       $('dfreq').setAttribute('aria-label', noiseName());
       $('dnote').hidden = true;
-      $('dtune').className = 'tune'; $('dtune').textContent = auto ? 'Follows the room' : 'Volume ' + G.vol + '%';
+      $('dtune').className = 'tune'; $('dtune').textContent = auto ? 'Adaptive noise' : 'Volume ' + G.vol + '%';
     } else {
       const i = noteInfo(L.freq), off = i.inRange && Math.abs(i.cents) > 5, ok = i.inRange && !off, ch = chordOfTones(), nT = tones().length;
       $('dlab').textContent = ch ? 'Tones · ' + ch : nT > 1 ? 'Tone ' + (G.slots.indexOf(L) + 1) + ' of ' + nT : 'Tone';
@@ -1853,7 +1860,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   const ST = Math.pow(2, 1 / 12);
   const fRul = makeRuler({
-    cv: $('rf'), mode: 'log', min: FMIN, max: FMAX, fine: 1 / 1200, fast: 1 / 120, zoom: true, offText: 'Noise has no frequency',
+    cv: $('rf'), mode: 'log', min: FMIN, max: FMAX, fine: 1 / 1200, fast: 1 / 120, zoom: true, offText: 'Noise contains many frequencies.',
     off: () => !curL(), get: () => { const L = curL(); return L ? L.freq : 440; },
     commit: v => { const L = curL(); if (!L) return; const f = clamp(+v.toFixed(2), FMIN, FMAX); if (f === L.freq) return; L.freq = f; applyTone(L, 'freq'); changed(); },
     vtext: f => { const i = noteInfo(f); return fmtHz(f) + ' hertz' + (i.inRange ? ', ' + i.name + (Math.abs(i.cents) >= 1 ? ' ' + cstr(i.cents) + ' cents' : '') : ''); },
@@ -1864,7 +1871,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       if (e.key === 'PageUp') return f * 2; if (e.key === 'PageDown') return f / 2;
       if (e.key === 'Home') return FMIN; if (e.key === 'End') return FMAX; return null;
     },
-    onZoom: z => { $('kzoom').setAttribute('aria-pressed', String(!!z)); $('kzs').textContent = z ? 'Zoom: narrow' : 'Zoom: wide'; $('kzoom').setAttribute('aria-label', 'Zoom: ' + (z ? 'narrow, one octave' : 'wide, whole range') + '. Switch to ' + (z ? 'wide' : 'narrow')); }
+    onZoom: z => { $('kzoom').setAttribute('aria-pressed', String(!!z)); $('kzs').textContent = z ? 'Zoom: narrow' : 'Zoom: wide'; $('kzoom').setAttribute('aria-label', z ? 'Narrow zoom, one octave. Switch to a wider range' : 'Wide zoom. Switch to a narrower range'); }
   });
   $('kzoom').onclick = () => fRul.setZoom(fRul.zoom ? 0 : 1);
   const syncRulers = () => { RL.forEach(r => r.sync()); };
@@ -1889,9 +1896,9 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (d) i = (i + d + n) % n; else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = n - 1; else return;
     e.preventDefault(); pickWave(bs[i].dataset.v); wk.querySelectorAll('button')[i].focus();
   });
-  const NC_NOTE = { white: 'Even across all pitches. Bright and hissy.', pink: 'Softer, like steady rain. A good all-round choice.', brown: 'Deep and soft, like a distant waterfall.' };
+  const NC_NOTE = { white: 'Bright and hissy, with equal power per hertz.', pink: 'Softer than white noise, like steady rain.', brown: 'Deep and soft, like a distant waterfall.' };
   const ncs = $('ncseg');
-  ncs.innerHTML = COLORS.map(c => '<button type="button" class="wv" data-v="' + c + '" aria-pressed="false">' + glyph('noise_' + c) + '<span>' + c + '</span></button>').join('');
+  ncs.innerHTML = COLORS.map(c => '<button type="button" class="wv" data-v="' + c + '" aria-pressed="false">' + glyph('noise_' + c) + '<span>' + c.charAt(0).toUpperCase() + c.slice(1) + '</span></button>').join('');
   const NB_FADERS = [['nbw', 'mix', 'white'], ['nbp', 'mix', 'pink'], ['nbb', 'mix', 'brown'], ['nsl', 'low'], ['nsh', 'high'], ['nsw', 'width'], ['nss', 'swell']];
   const nget = (k, c) => c ? G.noise.mix[c] : G.noise[k];
   const nfmt = (k, v) => k === 'low' || k === 'high' ? (v > 0 ? '+' + v : String(v)) + ' dB' : k === 'swell' && v === 0 ? 'Off' : k === 'width' && v === 0 ? 'Mono' : v + '%';
@@ -1901,7 +1908,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('ncnote').textContent = pc ? NC_NOTE[pc] : 'A blend of colours. Tap a colour to go back to one.';
     NB_FADERS.forEach(([id, k, c]) => { const el = $(id), v = nget(k, c); if (+el.value !== v) el.value = v; fillRange(el); $(id + 'v').textContent = nfmt(k, v); });
     $('shapemark').hidden = NB_FADERS.every(([, k, c]) => c || G.noise[k] === NB_DEF[k]);
-    $('nsnote').textContent = adActive() ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
+    $('nsnote').textContent = adActive() ? 'Swell is off while adaptive noise uses the microphone.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.';
   }
   const syncColour = noiseSync;
   function noiseEdited(rescale) { // after any blend or shape change
@@ -1940,10 +1947,15 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- key row ----
   let armT = 0, armed = null;
-  function disarm() { clearTimeout(armT); if (armed) { armed.btn.classList.remove('armed'); armed.btn.textContent = armed.label; armed.btn.removeAttribute('aria-label'); if (armed.aria) armed.btn.setAttribute('aria-label', armed.aria); armed = null; } }
-  function twoTap(btn, label, confirm, action, aria) {
+  function disarm() {
+    clearTimeout(armT); if (!armed) return; const a = armed; armed = null;
+    a.btn.classList.remove('armed'); a.btn.textContent = a.label;
+    if (a.was === null) a.btn.removeAttribute('aria-label'); else a.btn.setAttribute('aria-label', a.was);
+    if (a.undo) a.undo();
+  }
+  function twoTap(btn, label, confirm, action, aria, undo) {
     if (armed && armed.btn === btn) { disarm(); action(); return; }
-    disarm(); armed = { btn, label, aria }; btn.classList.add('armed'); btn.textContent = confirm;
+    disarm(); armed = { btn, label, was: btn.getAttribute('aria-label'), undo }; btn.classList.add('armed'); btn.textContent = confirm;
     btn.setAttribute('aria-label', 'Tap again to confirm: ' + (aria || label));
     armT = setTimeout(disarm, 3000);
   }
@@ -1999,7 +2011,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   // ---- reset (two-tap confirm) ----
   let toastT = 0;
   const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, Math.min(2200, Math.max(1300, t.length * 60))); }; // short, and in the top bar, clear of the controls
-  $('grst').onclick = () => twoTap($('grst'), 'Reset sound', 'Tap again', () => {
+  $('grst').onclick = () => twoTap($('grst'), 'Reset sound', 'Tap again to reset sound', () => {
     closeSheets(false);
     if (playing) stopAll(); else if (A) rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
@@ -2012,11 +2024,11 @@ input[type=range]:focus-visible{outline-offset:2px}
   const T3 = (w, f, l) => ({ wave: w, freq: f, level: l });
   const PRESETS = [
     ['1 kHz reference', [T3('sine', 1000, 50)]],
-    ['A 440', [T3('sine', 440, 50)]],
-    ['Major chord (A C# E)', [T3('sine', 440, 40), T3('sine', 554.37, 40), T3('sine', 659.26, 40)]],
-    ['Octaves 110/220/440', [T3('sine', 110, 50), T3('sine', 220, 40), T3('sine', 440, 30)]],
-    ['Beat 440 + 443', [T3('sine', 440, 50), T3('sine', 443, 50)]],
-    ['Low hum 50/100/150', [T3('sine', 50, 50), T3('sine', 100, 35), T3('sine', 150, 25)]]
+    ['A4 at 440 Hz', [T3('sine', 440, 50)]],
+    ['A major (A, C♯, E)', [T3('sine', 440, 40), T3('sine', 554.37, 40), T3('sine', 659.26, 40)]],
+    ['Octaves at 110, 220 and 440 Hz', [T3('sine', 110, 50), T3('sine', 220, 40), T3('sine', 440, 30)]],
+    ['Beats from 440 and 443 Hz', [T3('sine', 440, 50), T3('sine', 443, 50)]],
+    ['Low hum at 50, 100 and 150 Hz', [T3('sine', 50, 50), T3('sine', 100, 35), T3('sine', 150, 25)]]
   ];
   let U = load('presets', []);
   U = (Array.isArray(U) ? U : []).filter(p => p && typeof p.name === 'string' && Array.isArray(p.layers)).slice(0, 6);
@@ -2117,7 +2129,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (playing) respawnNoise(); else await play();
     if (gone()) { orphan(); return; }
     if (!playing || !A) { ad.phase = 'off'; adUi(); orphan(); return; }
-    ad.phase = 'cal'; ad.msg = 'Learning this phone’s speaker and microphone. Keep the room quiet for a moment.';
+    ad.phase = 'cal'; ad.msg = 'Keep the room quiet while Decibel checks the speaker and microphone.';
     const t = A.ctx.currentTime;
     A.adg.gain.cancelScheduledValues(t); A.adg.gain.setValueAtTime(0, t);
     glide(A.nGain.gain, 1, 0.02); glide(A.dry.gain, 0, 0.02); glide(A.wet.gain, 1, 0.02); applyNoise(A);
@@ -2211,8 +2223,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     glide(A.adg.gain, ad.fadeFrom + (target - ad.fadeFrom) * fade, 0.4);
     adWatch(dbOfP(ad.k * geNow * geNow));
     ad.out = dbOfP(ad.k * geNow * geNow); ad.want = want;
-    ad.msg = ad.cant ? 'Can’t keep up, room too loud' : '';
-    ad.note = ad.cant ? (adCap() < ad.ceil ? 'Volume is the limit. Turn it up to go louder.' : 'The loudest allowed level is the limit.') : '';
+    ad.msg = ad.cant ? 'Cannot reach the target level' : '';
+    ad.note = ad.cant ? (adCap() < ad.ceil ? 'The Volume setting limits playback.' : 'Playback has reached the maximum level you set.') : '';
   }
   // If the room estimate has climbed in step with our own output, it may be our own noise. Measure the coupling again.
   function adWatch(ours) {
@@ -2263,7 +2275,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function adUi() {
     const act = adActive(), run = ad.phase === 'run';
     $('gadapt').setAttribute('aria-checked', String(act));
-    setT($('gadapts'), { starting: 'Starting', cal: 'Learning this phone. Keep the room quiet.', run: ad.cant ? 'Cannot keep up, the room is too loud' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Playing at a steady level' }[ad.phase] || 'The noise follows how loud the room is');
+    setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Playing at a steady level' }[ad.phase] || 'Uses the microphone to adjust playback.');
     gstatSync();
     $('adpanel').hidden = !act;
     $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
@@ -2272,20 +2284,23 @@ input[type=range]:focus-visible{outline-offset:2px}
     const fixed = ad.phase === 'fixed'; // no measurement: the readouts and level sliders would do nothing
     $('adnums').hidden = fixed;
     setT($('adm'), msg); $('adm').hidden = !msg;
+    $('adm').classList.toggle('sr', ad.phase === 'cal'); // the line under the switch already shows that it is measuring; this one is only spoken
     $('adoffw').hidden = fixed || ad.mode !== 'match'; $('adtgw').hidden = fixed || ad.mode !== 'hold';
     $('adoffv').textContent = '+' + ad.off + ' dB'; $('adtgv').textContent = ad.target + ' dB(A)';
-    $('adcev').textContent = ad.ceil + ' dB(A)';
-    setT($('nsnote'), act ? 'Swell rests while adaptive is on, so the room reading stays steady.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.');
+    const ceil = $('adcev'); // while a higher ceiling waits for its second tap, the proposed number is shown
+    setT(ceil, adPend ? '→ ' + adPend + ' dB(A)' : ad.ceil + ' dB(A)');
+    if (adPend) ceil.setAttribute('aria-label', 'Proposed maximum level ' + adPend + ' decibels, not applied yet'); else ceil.removeAttribute('aria-label');
+    setT($('nsnote'), act ? 'Swell is off while adaptive noise uses the microphone.' : 'Low and High tilt the sound. Width goes from mono to wide. Swell is a slow rise and fall, like waves.');
   }
-  let gadtHtml = '';
+  let gadtHtml = '', adPend = 0;
   function gstatSync() {
     const adOn = adActive(), run = ad.phase === 'run';
     $('gsl').hidden = !sl.on; $('gad').hidden = !adOn; $('gstat').hidden = !sl.on && !adOn;
     if (adOn) {
       const t = $('gadt');
       t.classList.toggle('warn', run && ad.cant || ad.phase === 'fixed');
-      const html = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>learning</b>'
-        : ad.phase === 'fixed' ? 'Adaptive <b>steady level</b>' : ad.cant ? 'Can’t keep up, room too loud'
+      const html = ad.phase === 'starting' ? 'Adaptive <b>starting</b>' : ad.phase === 'cal' ? 'Adaptive <b>measuring</b>'
+        : ad.phase === 'fixed' ? 'Adaptive <b>steady level</b>' : ad.cant ? 'Cannot reach the target level'
         : 'Adapting · room <b>' + (ad.bg == null ? '--' : ad.bg.toFixed(0)) + '</b> · noise <b>' + (ad.out == null ? '--' : ad.out.toFixed(0)) + '</b> dB(A)';
       if (html !== gadtHtml) t.innerHTML = gadtHtml = html;
     }
@@ -2406,7 +2421,9 @@ input[type=range]:focus-visible{outline-offset:2px}
   $('adcm').onclick = () => { disarm(); ad.ceil = Math.max(40, ad.ceil - 5); adSave(); adUi(); };
   $('adcp').onclick = () => { // above 80 dB(A) needs a second tap
     if (ad.ceil >= 90) return; const nv = ad.ceil + 5, go = () => { ad.ceil = nv; adSave(); adUi(); };
-    if (nv > 80) twoTap($('adcp'), '+', 'Sure?', go, 'raise the loudest allowed level to ' + nv + ' decibels'); else go();
+    if (nv <= 80) { go(); return; }
+    twoTap($('adcp'), '+', 'Raise', go, 'raise the maximum level to ' + nv + ' decibels', () => { adPend = 0; adUi(); });
+    if ($('adcp').classList.contains('armed')) { adPend = nv; adUi(); }
   };
 
   // ---- drawing (scope on the top half of the display, spectrum strip below) ----
@@ -2516,13 +2533,13 @@ input[type=range]:focus-visible{outline-offset:2px}
   const BS = ['Deep', 'Hum', 'Bass', 'Voice', 'Talk', 'Crisp', 'Sharp', 'Hiss', 'Whine']; // under the bars: five letters at most, so the type stays at 10 px
   const BHZ = ['63 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz', '16 kHz'];
   const BD = [
-    'Felt more than heard. Heavy traffic, trucks and buses, ventilation fans, wind, footsteps and doors through floors, subwoofers. Phone microphones under-read here.',
-    'Electrical hum lives here (60, 120 and 180 Hz in North America). Fridges, transformers, pumps, idling engines, and bass from music through walls.',
+    'Traffic, fans, footsteps and subwoofers can produce a low rumble. A 60 Hz mains hum falls in this band. Some phones understate these low frequencies.',
+    'Listen for a low buzz from fridges, pumps or transformers. A 120 Hz hum falls in this band.',
     'Engine and motor tone, low male voices, and room boom. Walls and windows let this through more easily than higher sounds.',
-    'The body of most voices, appliances and machinery. A peak here with a fluctuating level usually means people talking.',
-    'The middle of speech, TV and radio. Most everyday sound has energy here; it is the reference point for sound level.',
+    'Voices and appliances can both be strong here. A changing level alone cannot identify the source.',
+    'Speech, TV and radio often stand out here. Many everyday sounds include this range.',
     'Consonants that make speech understandable, plus beeps, keyboards and dishes. Noise here makes conversation tiring.',
-    'Where hearing is most sensitive. Alarms, smoke detectors, crying, squealing brakes and whistles. Noise-induced hearing loss often shows up here first.',
+    'Alarms, whistles and squealing brakes can stand out here. Hearing is particularly sensitive in this range.',
     'Air and water: vents, sprinklers, steam, rain, cymbals and S sounds. Also electronic whine. High-frequency hearing fades with age.',
     'The top of hearing. High electronic whine from chargers, power supplies, LED drivers and pest repellers. Many adults hear little of it, and phone microphones vary a lot up here.'
   ];
@@ -2540,7 +2557,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function bandUI() {
     const c = curBand(); if (c === shownBand) return; shownBand = c;
     $('bands').querySelectorAll('button').forEach((bt, i) => bt.setAttribute('aria-pressed', String(i === c)));
-    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = (listening ? 'Tap a bar' : 'Tap LISTEN, or tap a bar,') + ' to read what lives in that range.'; }
+    if (c === null) { $('bdt').textContent = 'Pick a band'; $('bdp').textContent = listening ? 'Tap a bar for examples of sounds in that range.' : 'Tap a bar for examples, even when the microphone is off.'; }
     else { $('bdt').textContent = BHZ[c] + ' · ' + BN[c]; $('bdp').textContent = BD[c]; }
   }
   function drawSpec() {
@@ -2563,11 +2580,11 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- analyze: what the shape means ----
   const SHAPES = [
-    { k: 'slope', n: 'Sloping down', d: 'Traffic, ventilation, distant city, most outdoor noise', h: [18, 15, 12, 10, 8, 6, 5, 4] },
-    { k: 'spike', n: 'One tall spike', d: 'A tone: motor, fan, alarm, transformer or mains hum', h: [4, 4, 5, 5, 19, 5, 4, 4] },
-    { k: 'flat', n: 'Flat', d: 'Broadband: rain, running water, vents, white or pink noise', h: [11, 11, 11, 11, 11, 11, 11, 11] },
-    { k: 'hump', n: 'Middle hump', d: 'Voices, TV, radio, a busy room', h: [4, 6, 10, 16, 18, 15, 7, 4] },
-    { k: 'rise', n: 'Rising', d: 'Hiss: steam, air leaks, electronics, sprays', h: [4, 5, 7, 9, 12, 14, 17, 19] }
+    { k: 'slope', n: 'a downward slope', d: 'traffic, ventilation and distant city noise', h: [18, 15, 12, 10, 8, 6, 5, 4] },
+    { k: 'spike', n: 'a single tall peak', d: 'motors, fans, alarms and electrical hum', h: [4, 4, 5, 5, 19, 5, 4, 4] },
+    { k: 'flat', n: 'a flat pattern', d: 'rain, running water and vents', h: [11, 11, 11, 11, 11, 11, 11, 11] },
+    { k: 'hump', n: 'a broad peak in the middle', d: 'voices, TV and radio', h: [4, 6, 10, 16, 18, 15, 7, 4] },
+    { k: 'rise', n: 'an upward slope', d: 'steam, air leaks and sprays', h: [4, 5, 7, 9, 12, 14, 17, 19] }
   ];
   function matchShape() {
     if (!bandP || !dom) return undefined; // undefined: nothing to judge yet
@@ -2587,7 +2604,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function shapeUI() {
     const m = matchShape(); if (m === shownShape) return; shownShape = m;
     const sh = SHAPES.find(x => x.k === m);
-    $('shmsg').textContent = m === undefined ? '' : m === null ? 'The shape is mixed, with no single pattern.' : 'Shape: ' + sh.n.toLowerCase() + '. Typical of ' + sh.d.charAt(0).toLowerCase() + sh.d.slice(1) + '.';
+    $('shmsg').textContent = m === undefined ? '' : m === null ? 'The shape is mixed, with no single pattern.' : 'The graph shows ' + sh.n + '. Possible sources include ' + sh.d + '.';
   }
 
   // ---- room: noise character ----
@@ -2618,15 +2635,15 @@ input[type=range]:focus-visible{outline-offset:2px}
     roomRender();
   }
   const TYPICAL = {
-    'Low rumble': ['low rumble', 'typical of ventilation or traffic'], 'Mains hum': ['electrical hum', 'often from electrical equipment or lighting'],
-    'Voices / speech': ['voices or speech', 'typical of people talking nearby'], 'Broadband hiss': ['broadband hiss', 'typical of fans, air handling or running water'],
-    'Tonal': ['tone', 'typical of a whistle, alarm or motor'], 'Mixed': ['broadband sound', 'with no single source standing out']
+    'Low rumble': ['a low rumble', 'typical of ventilation or traffic'], 'Mains hum': ['a hum', 'often from electrical equipment or lighting'],
+    'Voices / speech': ['speech', 'with most energy in the range of human voices'], 'Broadband hiss': ['a broad hiss', 'typical of fans, air handling or running water'],
+    'Tonal': ['a tone', 'typical of a whistle, alarm or motor'], 'Mixed': ['broadband noise', 'with no single frequency standing out']
   };
   function roomRender() {
-    if (rc.temporal === '--') { $('sent').textContent = ctx ? 'Collecting data. Keep listening.' : 'Tap LISTEN and keep going for about 10 seconds to describe the sound.'; return; }
+    if (rc.temporal === '--') { $('sent').textContent = ctx ? 'Listening for a pattern…' : 'A sound description takes about 10 seconds of listening.'; return; }
     const [noun, why] = TYPICAL[rc.spectral];
-    let nm = noun; if (rc.spectral === 'Tonal' && rc.dom) { const n = noteInfo(rc.dom); nm = 'tone near ' + Math.round(rc.dom) + ' Hz' + (n.inRange ? ' (' + n.name + ')' : ''); }
-    $('sent').textContent = rc.temporal === 'Impulsive' ? 'Sharp, impulsive sounds over a ' + nm + ', ' + why + '.' : rc.temporal + ' ' + nm + ', ' + why + '.';
+    let nm = noun; if (rc.spectral === 'Tonal' && rc.dom) { const n = noteInfo(rc.dom); nm = 'a tone near ' + Math.round(rc.dom) + ' Hz' + (n.inRange ? ' (' + n.name + ')' : ''); }
+    $('sent').textContent = rc.temporal === 'Impulsive' ? 'Sharp bursts over ' + nm + ', ' + why + '.' : rc.temporal + ' level. The sound resembles ' + nm + ', ' + why + '.';
   }
 
   // ---- room: echo test (RT60 from a clap) ----
@@ -2675,7 +2692,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     "registerProcessor('dbl-cap',P)";
   const E = { state: 'idle', node: null, mute: null, url: null, loaded: null, bg: [], prev: null, cap: [], got: 0, timer: 0, res: null };
   function echoUI() {
-    const st = { idle: 'Idle', armed: 'Armed', capturing: 'Capturing', done: 'Done' }[E.state];
+    const st = { idle: 'Ready', armed: 'Waiting', capturing: 'Measuring', done: 'Done' }[E.state];
     $('echo-st').textContent = st;
     $('echobtn').textContent = E.state === 'armed' || E.state === 'capturing' ? 'Cancel the echo test' : 'Test this room’s echo';
     $('echo-out').hidden = E.state === 'idle' && !E.res && !E.msg;
@@ -2686,8 +2703,8 @@ input[type=range]:focus-visible{outline-offset:2px}
     else if (E.state === 'done' && r) {
       if (!r.ok) { $('rtv').textContent = '--'; $('rtd').textContent = r.msg; $('rtb').textContent = ''; }
       else {
-        $('rtv').textContent = r.rt.toFixed(2) + ' s'; $('rtd').textContent = rtWords(r.rt) + (r.estimate ? ' (estimate, clap louder)' : '');
-        const t = k => r.bands[k].rt > 0 ? r.bands[k].rt.toFixed(2) + ' s' : 'n/a';
+        $('rtv').textContent = r.rt.toFixed(2) + ' s'; $('rtd').textContent = rtWords(r.rt) + (r.estimate ? ' (rough estimate from a short decay)' : '');
+        const t = k => r.bands[k].rt > 0 ? r.bands[k].rt.toFixed(2) + ' s' : 'No reading';
         $('rtb').textContent = '500 Hz ' + t(500) + '  ·  1 kHz ' + t(1000);
       }
     } else if (E.state === 'idle') { if (!r || E.msg) { $('rtd').textContent = E.msg || 'Clap once in the room to measure the echo.'; } }
@@ -2716,7 +2733,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   async function echoArm() {
     if (E.state === 'armed' || E.state === 'capturing') { echoCancel('Cancelled.'); return; }
-    if (!ctx) { toast('Tap LISTEN first, then clap'); return; }
+    if (!ctx) { toast('Start listening before the test'); return; }
     try {
       if (!E.url) E.url = URL.createObjectURL(new Blob([WK], { type: 'text/javascript' }));
       if (E.loaded !== ctx) { await ctx.audioWorklet.addModule(E.url); E.loaded = ctx; }
@@ -3076,7 +3093,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     const strs = $('tn-strings');
     if (!d) {
       setName(null); $('tn-f').textContent = '--'; $('tn-c').textContent = '-- cents'; $('tn-c').className = 'tcent';
-      $('tn-msg').textContent = tn.on ? 'Listening. Play a note.' : 'Not listening';
+      $('tn-msg').textContent = tn.on ? 'Play a single note.' : 'Not listening';
       $('tn-stable').classList.remove('on'); $('tn-pad').setAttribute('aria-label', 'Tuner reading, no note. Press to hold');
       strs.querySelectorAll('button').forEach(b => b.classList.remove('near'));
       return;
@@ -3192,7 +3209,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (!pt) {
       for (let n = 1; n <= PG_N; n++) h += row(n, '--', '--', '--', '--');
       body.innerHTML = h; $('tp-title').textContent = 'Overtones'; $('tp-sub').textContent = '';
-      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its overtones.') : 'Tap LISTEN, then play a note.';
+      $('tp-b').textContent = tn.on ? (tn.mode === 'chord' ? 'Play a chord, then pick a note.' : 'Play a note to see its overtones.') : 'Play a sustained note for a clearer reading.';
       tn.pg = null; drawParts(); return;
     }
     const f0 = pt.f0, sh = pt.parts.filter(p => p.n <= PG_N), mx = Math.max(1e-12, ...sh.map(p => p.amp));
@@ -3227,7 +3244,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     g.textAlign = 'right'; g.fillStyle = T.dim; g.fillText('Hz', w - padR, H - 8);
     g.strokeStyle = T.dim; g.beginPath(); g.moveTo(padL, base + .5); g.lineTo(w - padR, base + .5); g.stroke();
     tn.pgLines = [];
-    if (!pg) { g.textAlign = 'center'; g.fillStyle = T.dim; g.fillText(tn.on ? 'WAITING FOR A NOTE' : 'NOT LISTENING', padL + pw / 2, (top + base) / 2); return; }
+    if (!pg) { g.textAlign = 'center'; g.fillStyle = T.dim; g.fillText(tn.on ? 'Waiting for a note' : 'Not listening', padL + pw / 2, (top + base) / 2); return; }
     // dashed marks at the ideal harmonics
     g.save(); g.setLineDash([3, 3]); g.strokeStyle = T.dim; g.globalAlpha = .9;
     for (let n = 1; n <= PG_N && n * f0 <= xmax; n++) { const x = Math.round(X(n * f0)) + .5; g.beginPath(); g.moveTo(x, top - 4); g.lineTo(x, base); g.stroke(); }
@@ -3250,7 +3267,7 @@ input[type=range]:focus-visible{outline-offset:2px}
       }
       tn.pgLines.push({ n: p.n, x, y, label });
     }
-    if (tn.pexag) { g.font = '500 10px ' + T.mono; g.fillStyle = T.accent; g.textAlign = 'right'; g.fillText('DRIFT x10', w - padR, 14); }
+    if (tn.pexag) { g.font = '500 10px ' + T.mono; g.fillStyle = T.accent; g.textAlign = 'right'; g.fillText('Drift ×10', w - padR, 14); }
   }
 
   // ---- drawing ----
@@ -3375,8 +3392,8 @@ input[type=range]:focus-visible{outline-offset:2px}
   const FB = { low: [20, 250], mid: [250, 2000], high: [2000, 16000] };
   const FB_LAB = { low: 'Low pitch', mid: 'Mid pitch', high: 'High pitch', lock: 'Locked' };
   const FHINT = {
-    radar: "The phone’s body blocks sound from behind, so the loudest direction is where you were facing.",
-    closer: 'Walk slowly. Louder means hotter. Every 6 dB louder is roughly half the distance outdoors.'
+    radar: 'Turn slowly in a full circle. The plot estimates direction from changes in level. Reflections can shift the apparent direction.',
+    closer: 'Move slowly and compare readings with the starting level. A louder reading does not tell you how far away the source is.'
   };
   const PTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const rad = Math.PI / 180, mod = a => ((a % 360) + 360) % 360, sd180 = a => { a = mod(a); return a > 180 ? a - 360 : a; };
@@ -3545,7 +3562,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     const a = radarAnalyze(fd.sum, fd.cnt);
     if (!a.ok) { fd.keep = a.cov; fd.live = a; findKeys(); return a; }
     fd.scanning = false; fd.res = a; fd.live = null; fd.keep = null;
-    announce('Sound is ' + dirText(a.bearing - (fd.h0 === null ? 0 : mod(fd.h - fd.h0))).toLowerCase() + ', ' + a.conf.toLowerCase() + ' confidence');
+    announce((fd.motion === 'ok' ? 'Estimated' : 'Simulated turn. Estimated') + ' direction ' + dirText(a.bearing - (fd.h0 === null ? 0 : mod(fd.h - fd.h0))).toLowerCase() + ', confidence ' + a.conf.toLowerCase());
     findKeys(); return a;
   }
   function dirText(b) {
@@ -3598,7 +3615,7 @@ input[type=range]:focus-visible{outline-offset:2px}
 
   // ---- UI state ----
   function chkSync() { // the setup card appears only when something needs attention
-    const T = { idle: 'Not checked yet', ask: 'Needs your permission', wait: 'Checking...', ok: 'Working', none: 'No motion sensor. Drag across the plot to simulate a turn.' };
+    const T = { idle: 'Not checked yet', ask: 'Needs your permission', wait: 'Checking…', ok: 'Working', none: 'No motion sensor. Drag across the plot to simulate a turn.' };
     setT($('c-motion-t'), T[fd.motion] || ''); const led = $('c-motion-l'); led.classList.toggle('no', fd.motion === 'none' || fd.motion === 'ask');
     $('c-allow').hidden = !(fd.needPerm && fd.motion === 'ask');
     $('f-chk').hidden = !((fd.motion === 'ask' || fd.motion === 'none') && fd.mode !== 'closer');
@@ -3618,7 +3635,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     let s = '';
     if (fd.band === 'low') s = 'Low pitches bend around you, so the direction will be vague.';
     else if (fd.band === 'high') s = 'Best for direction. Everything above 2 kHz.';
-    else if (fd.band === 'lock') s = 'Pure tones reflect off walls. Scan from two spots, then use Hotter / colder.';
+    else if (fd.band === 'lock') s = 'Reflections can mislead you. Scan from two places, then try Compare levels.';
     else s = 'Voices and most everyday sounds, 250 Hz to 2 kHz.';
     setT($('f-bnote'), s);
   }
@@ -3687,14 +3704,14 @@ input[type=range]:focus-visible{outline-offset:2px}
     if (closer) {
       const c = closerCalc(now);
       if (fd.refPending && c && fd.series.length >= 12) { fd.ref = c.cur; fd.refPending = false; }
-      if (!listening) { turn = 'Tap LISTEN, then walk toward the sound.'; }
+      if (!listening) { turn = 'Start listening to compare levels.'; }
       else if (c && fd.ref !== null) {
         const dl = c.cur - fd.ref; dim = false;
         big = (dl >= 0 ? '+' : '-') + Math.abs(dl).toFixed(1) + ' dB';
         sub = (c.trend > 0 ? '▲ rising' : c.trend < 0 ? '▼ falling' : '▬ steady') + '  ·  start ' + fd.ref.toFixed(1) + ' dB';
-        turn = dl >= 0.5 ? 'HOTTER. Keep going.' : dl <= -0.5 ? 'COLDER. Try another way.' : 'About the same as where you started.';
+        turn = dl >= 0.5 ? 'Louder than at the start.' : dl <= -0.5 ? 'Quieter than at the start.' : 'About the same as at the start.';
         if (dl > 1 && c.trend > 0) { const per = Math.min(4, 0.7 + dl / 2.5); if (now - fd.pulseT > 1000 / per) { vib(18); fd.pulseT = now; } }
-        announce(big + ' ' + (dl >= 0.5 ? 'hotter' : dl <= -0.5 ? 'colder' : 'same'));
+        announce(dl >= 0.5 ? dl.toFixed(1) + ' dB louder' : dl <= -0.5 ? (-dl).toFixed(1) + ' dB quieter' : 'unchanged');
       } else turn = 'Hold still for a moment. Setting the starting level.';
     } else {
       an = fd.scanning ? fd.live : res;
@@ -3702,19 +3719,21 @@ input[type=range]:focus-visible{outline-offset:2px}
         const cov = fd.keep !== null ? fd.keep : (fd.live ? fd.live.cov : covered());
         big = cov + '°'; dim = false; turn = 'Keep turning, ' + cov + '° of 360° scanned'; cells = ['--', '--', cov + '°'];
       } else if (res) {
-        cells = [res.conf, '±' + Math.round(res.half) + '°', res.cov + '°']; dim = false;
+        cells = [res.conf.charAt(0) + res.conf.slice(1).toLowerCase(), '±' + Math.round(res.half) + '°', res.cov + '°']; dim = false;
         if (res.conf === 'LOW') { cells[1] = '--'; big = 'UNCLEAR'; turn = 'No clear direction. The sound may be all around you or reflecting.'; }
         else {
           const diff = sd180(res.bearing - r), al = Math.abs(diff) <= 10;
           big = dirText(diff); on = al;
-          turn = al ? 'On it. The sound is straight ahead.' : 'Turn ' + Math.round(Math.abs(diff)) + '° ' + (diff > 0 ? 'right' : 'left');
+          turn = al ? 'Strongest signal ahead.' : 'Turn ' + Math.round(Math.abs(diff)) + '° ' + (diff > 0 ? 'right' : 'left');
           if (res.second) sub = 'Two possible directions: also ' + dirText(sd180(res.second.bearing - r));
           else { const cp = compassAt(res.bearing); if (cp) sub = 'Toward ' + cp + ' on the compass'; }
           if (al && !fd.aligned && now - fd.lastVib > 600) { vib(30); fd.lastVib = now; }
-          fd.aligned = al; if (al) announce('Aligned with the sound');
+          fd.aligned = al; if (al) announce('Strongest signal ahead');
         }
-      } else { turn = listening ? 'Tap SCAN, then turn slowly in a full circle.' : 'Tap LISTEN first.'; fd.aligned = false; }
+      } else { turn = listening ? 'Tap SCAN, then turn slowly in a full circle.' : 'Start listening to scan.'; fd.aligned = false; }
     }
+    // without a motion sensor the turn comes from dragging the plot, so the result says so
+    setT($('f-title'), !closer && fd.motion !== 'ok' && (fd.scanning || res) ? 'Simulated turn' : 'Direction');
     setT($('f-big'), big); $('f-big').classList.toggle('dim', dim);
     $('f-cells').hidden = closer; setT($('f-c1'), cells[0]); setT($('f-c2'), cells[1]); setT($('f-c3'), cells[2]);
     $('f-sub').hidden = !sub; setT($('f-sub'), sub); setT($('f-turn'), turn); $('f-turn').classList.toggle('on', on);
@@ -3791,7 +3810,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
   function drawCloser(g, w, H, now) {
     const pts = fd.series; g.font = '400 10px ' + T.mono; g.textBaseline = 'middle';
-    if (pts.length < 2) { g.fillStyle = T.dim; g.textAlign = 'center'; g.fillText(listening ? 'WAITING FOR SOUND' : 'NOT LISTENING', w / 2, H / 2); return; }
+    if (pts.length < 2) { g.fillStyle = T.dim; g.textAlign = 'center'; g.fillText(listening ? 'Waiting for sound' : 'Not listening', w / 2, H / 2); return; }
     let lo = Infinity, hi = -Infinity; pts.forEach(p => { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; });
     if (fd.ref !== null) { lo = Math.min(lo, fd.ref); hi = Math.max(hi, fd.ref); }
     const mid = (hi + lo) / 2, span = Math.max(10, hi - lo); lo = mid - span / 2 - 1; hi = mid + span / 2 + 1;
@@ -4103,27 +4122,26 @@ input[type=range]:focus-visible{outline-offset:2px}
   }
 
   // ---- could be: rules from pitch, width, harmonics and on/off pattern. A pitch alone rarely proves a source. ----
-  const CONF = ['Long shot', 'Possible', 'Likely'];
+  const CONF = ['Weak match', 'Possible', 'Good match'];
   function couldBe(x) {
     const out = [], add = (id, conf, title, test, rank = 0) => out.push({ id, conf, title, test, rank });
     const f = x.f, cad = x.cad && x.cad.type, steady = x.state === 'Steady', tone = f > 0, b = x.band, inR = (v, lo, hi) => v >= lo && v <= hi;
-    const NOT = ' Do not rely on this phone to warn you.';
-    if (tone && cad === 't3') add('smoke', inR(f, 2800, 3500) ? 2 : 1, 'A smoke alarm (three beeps, then a pause)', 'Treat it as real until you know otherwise. Check the alarms nearby and get out if there is smoke.' + NOT, 3);
-    if (tone && cad === 't4') add('co', inR(f, 2800, 3500) ? 2 : 1, 'A carbon monoxide alarm (four beeps, then a pause)', 'Get fresh air and check it.' + NOT, 3);
-    if (tone && cad === 'chirp' && inR(f, 2000, 5000)) add('batt', 2, 'An alarm with a low battery (one chirp every ' + Math.round(x.cad.period) + ' s)', 'Stand under each smoke or CO alarm and wait for the next chirp.', 2);
-    if (tone && cad === 'beeps' && inR(f, 900, 1600)) add('reverse', 2, 'A reversing alarm on a vehicle', 'Does the sound move with a truck or machine?');
+    if (tone && cad === 't3') add('smoke', inR(f, 2800, 3500) ? 2 : 1, 'Smoke alarm (three beeps, then a pause)', 'If a smoke alarm sounds, get everyone outside immediately. Stay outside and call 911. Do not rely on this phone to warn you.', 3);
+    if (tone && cad === 't4') add('co', inR(f, 2800, 3500) ? 2 : 1, 'Carbon monoxide alarm (four beeps, then a pause)', 'If a carbon monoxide alarm sounds, get everyone outside immediately. Call 911 from outside and stay out until emergency services say you can return. Do not rely on this phone to warn you.', 3);
+    if (tone && cad === 'chirp' && inR(f, 2000, 5000)) add('batt', 2, 'Alarm chirp every ' + Math.round(x.cad.period) + ' s', 'A single chirp every 30 to 60 seconds usually means a low battery or an alarm at end of life. Repeated beeping with a pause is an emergency pattern: get outside.', 2);
+    if (tone && cad === 'beeps' && inR(f, 900, 1600)) add('reverse', 2, 'Vehicle reversing alarm', 'Does the sound move with a truck or machine?');
     const mains = tone && [50, 60, 100, 120].find(h => Math.abs(f - h) <= h * 0.015);
-    if (mains) add('hum', x.harm >= 1 ? 2 : 1, 'Electrical hum (transformer, mains or a light ballast)', 'Walk toward it. It often gets stronger near the device.');
-    else if ((tone && inR(f, 100, 500) && !cad) || (!tone && b && inR(b.c, 100, 500))) add('fan', 1, 'A fan, pump, HVAC unit or idling engine', 'Listen for a few minutes. Does it cycle on and off?');
+    if (mains) add('hum', x.harm >= 1 ? 2 : 1, 'Electrical hum', 'Transformers, power supplies and light ballasts can hum. It usually gets louder as you get closer.');
+    else if ((tone && inR(f, 100, 500) && !cad) || (!tone && b && inR(b.c, 100, 500))) add('fan', 1, 'Fan, pump, ventilation system or idling engine', 'Listen for a few minutes. Does it cycle on and off?');
     if (tone && cad === 'pulsing' && inR(f, 3000, 5000)) add('cricket', 2, 'Crickets or katydids', 'Does it fit the season? They slow down as the air cools.');
     if (b && !tone && inR(b.c, 4000, 8000)) add('cicada', x.swell ? 2 : 1, 'Cicadas', 'In summer, near trees: does the buzz swell and fade?');
     if (tone && inR(f, 2000, 8000) && x.shifting && !out.length) add('bird', 1, 'Birds', 'Listen for changing chirps and look up into the trees.');
     const thin = tone && !steady ? cad === 'pulsing' || cad === 'beeps' || !cad : tone;
-    if (thin && inR(f, 15000, 19500)) add('mosq', 1, 'A “mosquito” teen deterrent or pest repeller', 'Is it near a shop entrance, a garden or a parking lot?');
-    if (steady && inR(f, 1000, 20000)) add('coil', 1, 'Coil whine from electronics (charger, power supply, LED driver, TV)', 'Unplug things, or change what they are doing, and see whether the pitch changes.');
-    if (steady && inR(f, 15580, 15770)) add('crt', 0, 'An old tube (CRT) television or monitor, rare outdoors', 'Switch the screen off and listen again.');
-    if (tone && inR(f, 18000, 22000)) add('ultra', 0, 'An ultrasonic sensor, alarm or beacon', 'Follow its direction with Find direction.');
-    if (!tone && !b && x.char === 'Broadband hiss') add('hiss', 1, 'Running water, a vent, steam or wind', 'Move toward it, or out of the wind. If you smell gas, leave and call for help.');
+    if (thin && inR(f, 15000, 19500)) add('mosq', 1, 'High-pitched deterrent (“mosquito”) or pest repeller', 'Is it near a shop entrance, a garden or a parking lot?');
+    if (steady && inR(f, 1000, 20000)) add('coil', 1, 'Coil whine', 'Chargers, power supplies and screens can whine. Does the pitch change as the device works harder?');
+    if (steady && inR(f, 15580, 15770)) add('crt', 0, 'Tube television or monitor (CRT)', 'Switch the screen off and listen again.');
+    if (tone && inR(f, 18000, 22000)) add('ultra', 0, 'Ultrasonic sensor, alarm or beacon', 'Follow its direction with Find direction.');
+    if (!tone && !b && x.char === 'Broadband hiss') add('hiss', 1, 'Running water, a vent, steam or wind', 'If you suspect a gas leak, leave immediately. Do not use switches or phones inside. Call 911 from a safe distance outside.');
     return out.sort((p, q) => q.rank - p.rank || q.conf - p.conf).slice(0, 3);
   }
   function cardsStep(now, state, cad) {
@@ -4237,11 +4255,11 @@ input[type=range]:focus-visible{outline-offset:2px}
   // ---- tap to read a pitch from either graph ----
   function pickText() {
     const x = cl(Math.round(xOfF(PF.pick, PF.cols)), 0, PF.cols - 1), v = PF.view ? colDb(x, PF.view) : -200;
-    setT($('pf-picked'), 'Picked ' + fmtKHz(PF.pick) + (v > -200 ? '  ·  ' + Math.round(v) + ' dB' : ''));
+    setT($('pf-picked'), 'Selected ' + fmtKHz(PF.pick) + (v > -200 ? ' · ' + Math.round(v) + ' dB' : ''));
   }
   function pfCursor() {
     const cur = $('pf-cur');
-    if (!PF.pick || !PF.cols) { cur.hidden = true; setT($('pf-picked'), 'No pitch picked'); return; }
+    if (!PF.pick || !PF.cols) { cur.hidden = true; setT($('pf-picked'), 'No pitch selected'); return; }
     cur.hidden = false; cur.style.left = (xOfF(PF.pick, $('pf-plot').clientWidth) - 0.5) + 'px'; pickText();
   }
   $('pf-plot').addEventListener('click', e => {
@@ -4261,7 +4279,7 @@ input[type=range]:focus-visible{outline-offset:2px}
   function caughtUi() {
     const c = PF.caught;
     $('pf-caught').hidden = !c && !PF.catching;
-    setT($('pf-caught'), c ? 'Caught ' + fmtKHz(c.hz) + ', ' + Math.round(c.prom) + ' dB above the background, at ' + clock(c.at) + '.' : 'Waiting for a sound that stands out.');
+    setT($('pf-caught'), c ? 'Strongest peak at ' + clock(c.at) + ' was ' + fmtKHz(c.hz) + ', ' + Math.round(c.prom) + ' dB above the background.' : 'Waiting for a distinct peak.');
   }
   function pfUi() {
     $('pf-hold').disabled = !PF.on; $('pf-catch').disabled = !PF.on;
@@ -4269,7 +4287,7 @@ input[type=range]:focus-visible{outline-offset:2px}
     $('pf-state').textContent = !PF.on ? 'Off' : PF.hold ? 'Held' : 'Live'; $('pf-statew').classList.toggle('on', PF.on && !PF.hold);
     caughtUi();
     if (PF.on && !PF.read) pfBig('--', 'Hz', 'Listening.', true);
-    if (!PF.on) { PF.read = null; pfBig('--', 'Hz', 'Tap LISTEN, then point the phone at the sound.', true); cardsUi([], null); }
+    if (!PF.on) { PF.read = null; pfBig('--', 'Hz', 'Point the phone at the sound.', true); cardsUi([], null); }
   }
   $('pf-hold').onclick = () => { PF.hold = !PF.hold; if (!PF.hold) PF.last = 0; pfUi(); };
   $('pf-catch').onclick = () => { PF.catching = !PF.catching; if (PF.catching) { PF.caught = null; PF.hold = false; } pfUi(); };

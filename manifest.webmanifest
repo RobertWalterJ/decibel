@@ -1,6 +1,6 @@
 {
   "id": "/decibel/",
-  "name": "Decibel Meter",
+  "name": "Decibel",
   "short_name": "Decibel",
   "description": "A pocket instrument for sound: how loud it is, what pitch it is, where it is coming from, and a tone and noise maker.",
   "start_url": "/decibel/",
