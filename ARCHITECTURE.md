@@ -11,7 +11,8 @@ A map of the code. Decibel is static files: one page, a few stylesheets, native 
 | `js/main.js` | Entry point: starts each module in order, first screen, install prompt, service worker, test hooks |
 | `js/util.js` | Saved settings, DOM and canvas helpers, note names, calibration offset. Imports nothing |
 | `js/widgets.js` | Segmented keys, disclosure rows, sheets, faders, two-tap confirm, frequency ruler |
-| `js/mic.js` | The one shared microphone stream and AudioContext, and the worklet's address |
+| `js/mic.js` | The one shared microphone stream and AudioContext, which input device it opens, and the worklet's address |
+| `js/micpick.js` | Settings, Microphone: the input list, restart on change, what is in use, headset notes |
 | `js/shell.js` | Tabs, the shared listening state, status line, announcements, theme and night vision |
 | `js/meter.js` | A-weighting, How loud: dial, statistics, dose, CSV |
 | `js/bands.js` | Octave bands, strongest pitch, sound description |
@@ -41,7 +42,7 @@ Native ES modules, loaded by `<script type="module" src="js/main.js">`. Each fil
 
 There is one AudioContext for the microphone (`mic.js`) and one for output (`generator.js`).
 
-Input. The microphone is opened with echo cancellation, noise suppression and automatic gain off, asking for two channels:
+Input. `openStream` in `mic.js` is the only call to `getUserMedia`. It asks for the saved device (`exact` only when one was picked, matched by id and then by label) and falls back to the phone default if that fails. The microphone is opened with echo cancellation, noise suppression and automatic gain off, asking for two channels:
 
 ```
 getUserMedia -> source -> channel splitter -+- channel 0 -> MIC.src
@@ -75,7 +76,9 @@ Saved settings are in `localStorage`, every key starting `decibel:`, through `lo
 |---|---|
 | `tab`, `lsub`, `pmode` | Which screen was open |
 | `theme`, `night` | Look (also read by the small script in `index.html`) |
-| `response`, `offset` | Meter response and calibration offset |
+| `response` | Meter response |
+| `mic` | The chosen input, `{ id, label }`, or `null` for the phone default |
+| `offsets` | Calibration offset for each microphone, keyed by `default` or the device label. An older single `offset` becomes `default` |
 | `gen`, `presets`, `adaptive`, `sleep` | The sound, saved presets, adaptive noise, timer |
 | `a4`, `transpose`, `instrument`, `tunerMode` | Tuner |
 | `findMode`, `findBand`, `findCompass` | Where from |

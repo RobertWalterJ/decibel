@@ -2,6 +2,12 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
+## v23 (2026-12-31)
+
+- Choose the microphone in Settings. Each one keeps its own calibration offset, and changing it starts a new session.
+- Notes about Bluetooth headset microphones, and the Find graphs stop at the input's real bandwidth where the browser reports it.
+- The top of the Find spectrum is now labelled as soon as listening starts.
+
 ## v21 (2026-12-31)
 
 - The single page is split into stylesheets in `css/` and ES modules in `js/`, with the AudioWorklet in its own file. No change to what the app does or how it looks.

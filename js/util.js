@@ -6,10 +6,17 @@ export const save = (k, v) => { try { localStorage.setItem(K + k, JSON.stringify
 
 // Full-scale sine ~ this many dB SPL on a typical phone mic. Tuned by the user's offset.
 export const BASE = 94;
-// Calibration offset in dB, set in Settings.
-export let offset = load('offset', 0);
-if (!Number.isFinite(offset)) offset = 0;
-export const setOffset = v => { offset = v; save('offset', v); };
+// Calibration offset in dB, set in Settings, one for each microphone: the key is 'default' for the phone default, otherwise the device label.
+let offsets = load('offsets', null);
+if (!offsets || typeof offsets !== 'object') { // older versions had a single offset: it becomes the phone default's
+  offsets = {}; const old = load('offset', 0); if (Number.isFinite(old) && old) { offsets.default = old; save('offsets', offsets); }
+}
+try { localStorage.removeItem(K + 'offset'); } catch {}
+export const offsetFor = key => Object.prototype.hasOwnProperty.call(offsets, key) && Number.isFinite(offsets[key]) ? offsets[key] : 0;
+export let offKey = (load('mic', null) || {}).label || 'default';
+export let offset = offsetFor(offKey);
+export const useOffset = key => { offKey = key; offset = offsetFor(key); };
+export const setOffset = v => { offset = v; offsets[offKey] = v; save('offsets', offsets); };
 
 export const $ = id => document.getElementById(id);
 export const TEST = new URLSearchParams(location.search).has('test'); // test hooks exist only when the address has ?test

@@ -24,7 +24,7 @@ let sheetOpener = null;
 export const setSheetOpener = o => { sheetOpener = o; };
 export const openSheet = (id, opener, focusEl) => {
   $(id).hidden = false; sheetOpener = opener || null;
-  const first = focusEl || $(id).querySelector('button:not(:disabled),input');
+  const first = focusEl || $(id).querySelector('button:not(:disabled),input,select');
   if (first) first.focus();
 };
 export function closeSheets(refocus = true) {
@@ -195,7 +195,7 @@ export function initWidgets() {
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }
     else if (e.key === 'Tab') {
-      const f = [...$(open).querySelectorAll('button:not(:disabled),input,[tabindex="0"]')].filter(x => x.getClientRects().length), i = f.indexOf(document.activeElement);
+      const f = [...$(open).querySelectorAll('button:not(:disabled),input,select,[tabindex="0"]')].filter(x => x.getClientRects().length), i = f.indexOf(document.activeElement);
       if (!f.length) return;
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }

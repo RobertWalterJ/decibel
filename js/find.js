@@ -1,6 +1,6 @@
 // What pitch, FIND: main pitch, spectrum, waterfall, Track peak and the source cards.
 import { $, BLK, T, TEST, bandDb, cl, esc, fitCanvas, p2, setT, toast } from './util.js';
-import { MIC } from './mic.js';
+import { MIC, micRate } from './mic.js';
 import { announce, tab } from './shell.js';
 import { FLOOR_MIN_HZ, PF_FFT, PF_FFT_CAD, PF_FFT_LOW, findPeaks, levelAt, localFloor, peakSlots, refine } from './dsp.js';
 import { fdLock } from './direction.js';
@@ -40,13 +40,13 @@ export function pfStart() { // part of the one shared listening state
   const c = MIC.ctx; if (!c) return;
   const mk = size => { const a = c.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = 0; MIC.src.connect(a); return a; };
   PF.an = mk(PF_FFT); PF.lo = mk(PF_FFT_LOW); PF.cad = mk(PF_FFT_CAD);
-  PF.ny = c.sampleRate / 2; PF.bin = c.sampleRate / PF_FFT; PF.binLo = c.sampleRate / PF_FFT_LOW; PF.binCad = c.sampleRate / PF_FFT_CAD;
+  PF.ny = micRate() / 2; PF.bin = c.sampleRate / PF_FFT; PF.binLo = c.sampleRate / PF_FFT_LOW; PF.binCad = c.sampleRate / PF_FFT_CAD;
   PF.top = Math.min(PF_MAX_HZ, PF.ny * PF_TOP_MARGIN);
   const f = n => new Float32Array(n);
   PF.db = f(PF_FFT / 2); PF.inst = f(PF_FFT / 2); PF.avg = f(PF_FFT / 2); PF.view = f(PF_FFT / 2);
   PF.dbLo = f(PF_FFT_LOW / 2); PF.instLo = f(PF_FFT_LOW / 2); PF.avgLo = f(PF_FFT_LOW / 2); PF.dbCad = f(PF_FFT_CAD / 2);
   PF.on = true; PF.hold = false; PF.caught = null; PF.catching = false; PF.pick = 0; PF.cols = 0;
-  pfReset(); pfUi(); if (!PF.raf) PF.raf = requestAnimationFrame(pfLoop);
+  pfReset(); pfUi(); pfDraw(); if (!PF.raf) PF.raf = requestAnimationFrame(pfLoop);
 }
 export function pfStop() {
   cancelAnimationFrame(PF.raf); PF.raf = 0; PF.on = false; PF.catching = false; PF.hold = false;

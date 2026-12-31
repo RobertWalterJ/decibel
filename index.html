@@ -26,6 +26,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 <link rel="modulepreload" href="js/util.js">
 <link rel="modulepreload" href="js/widgets.js">
 <link rel="modulepreload" href="js/mic.js">
+<link rel="modulepreload" href="js/micpick.js">
 <link rel="modulepreload" href="js/shell.js">
 <link rel="modulepreload" href="js/meter.js">
 <link rel="modulepreload" href="js/bands.js">
@@ -452,8 +453,15 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 
     <div class="sec">
       <h3 class="slab">02 / Microphone</h3>
+      <div class="grp"><label class="lab" for="micsel">Microphone</label>
+        <select id="micsel" class="sel"><option value="">Phone default</option></select>
+        <p class="note small" id="micuse"></p>
+        <p class="note small" id="micwait" hidden>The list fills in after you first allow the microphone.</p>
+        <p class="note small" id="miccall" hidden>On Android, a Bluetooth headset microphone usually puts the headset in call mode, which also lowers playback quality.</p>
+        <p class="note small" id="micnarrow" hidden>Bluetooth headset microphones usually send phone-call quality sound, cut off around 4 to 8 kHz. Loudness reads lower, and high pitches will not show. Use the phone's microphone for measuring.</p></div>
       <div class="grp"><span class="lab" id="cl">Calibration offset (dB)</span>
-        <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div></div>
+        <div class="stepper" role="group" aria-labelledby="cl"><button type="button" class="key" id="calm" aria-label="Decrease offset">&minus;</button><output id="calv">0</output><button type="button" class="key" id="calp" aria-label="Increase offset">+</button></div>
+        <p class="note small" id="calfor"></p></div>
       <button id="export" class="key block" type="button">Export session readings (CSV)</button>
       <p class="note">Phone microphones vary, especially at low frequencies. Sound levels, exposure, echo times and directions are estimates. A calibration offset adjusts readings to match a reference meter.</p>
     </div>

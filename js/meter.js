@@ -1,5 +1,5 @@
 // How loud: A-weighting, the level meter and its dial, session statistics, noise dose and CSV export.
-import { $, BASE, T, cl, colorFor, fitCanvas, load, offset, p2, reduced, save, setOffset, toast } from './util.js';
+import { $, BASE, T, cl, colorFor, fitCanvas, load, offKey, offset, offsetFor, p2, reduced, save, setOffset, setT, toast } from './util.js';
 import { discl, seg } from './widgets.js';
 import { MIC, micAcquire, micRelease } from './mic.js';
 import { announce, showErr, syncStatus, tab, updateChip } from './shell.js';
@@ -18,6 +18,8 @@ export let level = null, fastLv = null, sumEnergy = 0, count = 0, min = Infinity
 const HB = 1400;
 let hist = new Uint32Array(HB + 1), histN = 0;
 export let S = [], rows = [], sec = null, dose = 0, held = false, sampPk = 0, lastSamp = 0, wall0 = Date.now();
+let sessKey = null; // calibration key of the microphone this session was recorded with
+const sessOff = () => offsetFor(sessKey === null ? offKey : sessKey);
 const history = []; // [time, db]
 export let lastDb = null, peak = null, peakT = 0, lastText = 0, settleUntil = 0, gapSince = 0, lastDraw = 0;
 const nd = { x: null, v: 0 }; // needle position and velocity
@@ -44,6 +46,9 @@ function buildChain() {
 
 export async function start() {
   try { await micAcquire('meter'); } catch (e) { showErr(); return; }
+  // Readings from two microphones do not belong in one average or dose.
+  if (count && sessKey !== offKey) { reset(); if (!MIC.missing) toast('New microphone: session reset'); }
+  sessKey = offKey;
   ctx = MIC.ctx; stream = MIC.stream; src = MIC.src;
   analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
   buf = new Float32Array(analyser.fftSize);
@@ -136,9 +141,9 @@ function accumulate(now, db, ms, pk, raw) { // pk is the weighted peak (used to 
   sec.ms += ms; sec.n++; if (db > sec.max) sec.max = db; if (db < sec.min) sec.min = db; if (raw > sec.pk) sec.pk = raw;
 }
 const safeMin = L => 480 / Math.pow(2, (L - 85) / 3); // NIOSH 85 dB(A), 3 dB exchange rate; minutes
-const dpk = a => 20 * Math.log10(a + 1e-9) + BASE + offset;
+const dpk = a => 20 * Math.log10(a + 1e-9) + BASE + sessOff();
 function pushRow(r, partial) {
-  const rec = { t: new Date(r.wall).toISOString(), eq: 10 * Math.log10(r.ms / r.n + 1e-12) + BASE + offset, max: r.max, min: r.min, pk: dpk(r.pk) };
+  const rec = { t: new Date(r.wall).toISOString(), eq: 10 * Math.log10(r.ms / r.n + 1e-12) + BASE + sessOff(), max: r.max, min: r.min, pk: dpk(r.pk) };
   if (partial) return rec; rows.push(rec); return rec;
 }
 const pct = p => { if (!histN) return null; const need = p * histN; let c = 0; for (let i = 0; i <= HB; i++) { c += hist[i]; if (c >= need) return i / 10; } return HB / 10; };
@@ -271,7 +276,7 @@ function buildCsv() {
   const f1 = v => Number.isFinite(v) ? v.toFixed(1) : '';
   const leq = count ? 10 * Math.log10(sumEnergy / count) : NaN, l10 = pct(0.9), l90 = pct(0.1);
   const sum = [
-    ['Decibel session'], ['Started', new Date(wall0).toISOString()], ['Weighting', L], ['Response', response], ['Calibration offset dB', offset],
+    ['Decibel session'], ['Started', new Date(wall0).toISOString()], ['Weighting', L], ['Response', response], ['Calibration offset dB', sessOff()],
     ['Duration s', Math.round(elapsed)], ['Leq dB(' + L + ')', f1(leq)], ['Min dB(' + L + ')', f1(min)], ['Max dB(' + L + ')', f1(max)],
     ['L10 dB(' + L + ')', f1(l10 === null ? NaN : l10)], ['L90 dB(' + L + ')', f1(l90 === null ? NaN : l90)], ['Peak unweighted dB', peakAbs > 0 ? f1(dpk(peakAbs)) : ''],
     ['Dose % NIOSH', L === 'A' ? dose.toFixed(2) : 'n/a (A-weighting only)']
@@ -283,7 +288,10 @@ function buildCsv() {
 }
 let syncR;
 function setResponse(v, fromSheet) { response = v; save('response', v); if (!fromSheet) syncR(v); }
-const showCal = () => $('calv').textContent = (offset > 0 ? '+' : '') + offset;
+export const showCal = () => {
+  $('calv').textContent = (offset > 0 ? '+' : '') + offset;
+  setT($('calfor'), 'Saved for: ' + (offKey === 'default' ? 'Phone default' : offKey));
+};
 
 export function initMeter() {
   $('dialw').addEventListener('click', toggleHold);

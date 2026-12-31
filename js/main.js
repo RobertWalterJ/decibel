@@ -15,9 +15,10 @@ import { findPeak } from './dsp.js';
 import { initTuner, buildStrings, renderChord, renderNote, renderParts, syncTunerUI } from './tuner.js';
 import { initDirection, findInit } from './direction.js';
 import { initFind, pfUi } from './find.js';
+import { initMicPick } from './micpick.js';
 
 // Each module binds its own controls, in this order.
-initWidgets(); initShell(); initMeter(); initBands(); initEcho(); initGenerator(); initMake(); initAdaptive(); initTimer(); initTuner(); initDirection(); initFind();
+initWidgets(); initShell(); initMeter(); initBands(); initEcho(); initGenerator(); initMake(); initAdaptive(); initTimer(); initTuner(); initDirection(); initFind(); initMicPick();
 
 if (TEST) window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
 

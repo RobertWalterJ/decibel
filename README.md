@@ -17,6 +17,10 @@ One LISTEN key turns the microphone on for all three questions.
 - **What pitch, Tune:** note, cents and frequency, with settings for guitar, bass, ukulele, violin, viola and cello, a tuning reference from 415 to 466 Hz, several notes at once, and an overtone graph.
 - **Where from:** hold the phone to your chest and turn in a full circle to get an estimated direction (Radar), or move around and watch the level change (**Compare levels**).
 
+### Microphone
+
+**Settings, Microphone** chooses the input: the phone default, or a Bluetooth, wired or USB microphone that the browser lists. The names appear once you have allowed the microphone. Each microphone keeps its own calibration offset. Changing the microphone restarts listening, stops adaptive noise and, because readings from two microphones do not belong in one average, starts a new session.
+
 ### Make
 
 - **Noise:** white, pink or brown, or a blend, shaped with low tone, high tone, width and swell. **Adaptive noise** listens to the room and sets the level, holding it to the **Maximum level** you choose (80 dB(A) by default). That level is an estimate, not a measurement at your ear.
@@ -33,7 +37,8 @@ All processing happens on your device. No audio leaves the phone, and none is re
 
 Please read this before trusting a number.
 
-- **Phone microphones are not calibrated.** Levels are estimates. To get closer, play a steady sound next to a real sound level meter and set **Calibration offset** in Settings until the two agree.
+- **Phone microphones are not calibrated.** Levels are estimates. To get closer, play a steady sound next to a real sound level meter and set **Calibration offset** in Settings until the two agree. Do this for each microphone you use.
+- **Bluetooth headset microphones are poor for measuring.** They usually send phone-call quality sound, cut off around 4 to 8 kHz, so loudness reads lower and high pitches do not show. On Android, using one usually puts the headset in call mode, which also lowers playback quality. Which inputs are listed, and what they are called, depends on the phone and browser.
 - **Phones hear the middle best.** Readings are weak below about 100 Hz and above 16 to 20 kHz. Hearing no peak does not mean there is no sound.
 - **Directions and echo times are rough.** Walls reflect sound.
 - **It is a planning aid, not a certified meter.** Do not use it for legal, workplace compliance or medical decisions.

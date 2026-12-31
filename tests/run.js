@@ -99,7 +99,7 @@ const click = (page, sel) => page.locator(sel).click();
 const listenFor = async (page, what) => { await click(page, '#lseg button[data-v="' + what + '"]'); };
 async function startListening(page) {
   await click(page, '#go');
-  await page.waitForFunction(() => document.getElementById('statl').textContent === 'LISTENING', null, { timeout: 8000 });
+  await page.waitForFunction(() => document.getElementById('statl').textContent === 'LISTENING' && !document.getElementById('go').disabled, null, { timeout: 8000 });
 }
 
 async function main() {
@@ -164,10 +164,80 @@ async function main() {
     await click(page, '#advbtn'); assert(await visible(page, '#ra4'), 'Advanced did not open');
     await click(page, '#a4chips button[data-v="442"]');
     assert((await text(page, '#a4v')) === '442.0 Hz', 'A4 reference not changed');
-    assert(await page.evaluate(() => localStorage.getItem('decibel:offset') === '2' && localStorage.getItem('decibel:a4') === '442' && localStorage.getItem('decibel:theme') === '"dark"' && localStorage.getItem('decibel:night') === 'true'), 'settings not saved under decibel:');
+    assert(await page.evaluate(() => localStorage.getItem('decibel:offsets') === '{"default":2}' && localStorage.getItem('decibel:a4') === '442' && localStorage.getItem('decibel:theme') === '"dark"' && localStorage.getItem('decibel:night') === 'true'), 'settings not saved under decibel:');
     assert(await page.evaluate(() => Object.keys(localStorage).every(k => k.startsWith('decibel:'))), 'a storage key is missing the decibel: prefix');
     noErrors(page);
     await page.context().close();
+  });
+
+  await test('Microphone picker: list, choice, offset per microphone, restart, missing and Bluetooth inputs', async () => {
+    const b = await launch(); // Chromium's own fake inputs
+    const page = await open(b);
+    const live = () => page.evaluate(() => { const t = window.__decibel.mic().track; return t && t.readyState === 'live' ? t.label : null; });
+    const options = () => page.locator('#micsel option').allTextContents();
+    const pick = label => page.locator('#micsel').selectOption({ label });
+    await click(page, '#setbtn');
+    await page.waitForFunction(() => document.querySelectorAll('#micsel option').length >= 3);
+    const names = await options();
+    assert(names[0] === 'Phone default' && names.includes('Fake Audio Input 1') && names.includes('Fake Audio Input 2'), 'inputs listed: ' + names.join(', '));
+    await pick('Fake Audio Input 1');
+    await click(page, '#calp'); await click(page, '#calp'); await click(page, '#calp');
+    await click(page, '#setx');
+    await startListening(page);
+    assert((await live()) === 'Fake Audio Input 1', 'opened ' + await live());
+    await click(page, '#setbtn');
+    assert(/^Using: Fake Audio Input 1, [\d.]+ kHz$/.test(await text(page, '#micuse')), await text(page, '#micuse'));
+    await page.evaluate(() => { window.__old = window.__decibel.mic().track; });
+    await pick('Fake Audio Input 2');
+    await page.waitForFunction(() => /Using: Fake Audio Input 2/.test(document.getElementById('micuse').textContent) && document.getElementById('statl').textContent === 'LISTENING');
+    assert((await live()) === 'Fake Audio Input 2' && await page.evaluate(() => window.__old.readyState === 'ended'), 'the old input was not closed');
+    assert((await text(page, '#calv')) === '0' && (await text(page, '#calfor')) === 'Saved for: Fake Audio Input 2', 'the second microphone should have its own offset');
+    await click(page, '#calm');
+    await pick('Fake Audio Input 1');
+    await page.waitForFunction(() => /Using: Fake Audio Input 1/.test(document.getElementById('micuse').textContent));
+    assert((await text(page, '#calv')) === '+3', 'offset of the first microphone not restored');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => { const s = document.getElementById('micsel'); return s.selectedOptions[0] && s.selectedOptions[0].textContent === 'Fake Audio Input 1'; });
+    assert((await text(page, '#calv')) === '+3', 'offset not kept after a reload');
+    // the id has changed but the label has not
+    await page.evaluate(() => localStorage.setItem('decibel:mic', JSON.stringify({ id: 'stale', label: 'Fake Audio Input 2' })));
+    await page.reload({ waitUntil: 'load' });
+    await startListening(page);
+    assert((await live()) === 'Fake Audio Input 2', 'not matched by label: ' + await live());
+    await click(page, '#go');
+    // the chosen device is gone
+    await page.evaluate(() => localStorage.setItem('decibel:mic', JSON.stringify({ id: 'gone', label: 'Old headset' })));
+    await page.reload({ waitUntil: 'load' });
+    await startListening(page);
+    await click(page, '#setbtn');
+    assert(/^Old headset is not available\. Using: /.test(await text(page, '#micuse')), await text(page, '#micuse'));
+    assert((await options()).includes('Old headset (not connected)'), 'the saved choice should still be shown');
+    assert(!(await visible(page, '#micnarrow')), 'narrowband note on a wideband input');
+    noErrors(page);
+    // a 16 kHz Bluetooth input
+    await page.addInitScript(() => {
+      localStorage.removeItem('decibel:mic');
+      const get = MediaStreamTrack.prototype.getSettings;
+      MediaStreamTrack.prototype.getSettings = function () { return { ...get.call(this), sampleRate: 16000 }; };
+      Object.defineProperty(MediaStreamTrack.prototype, 'label', { get: () => 'Bluetooth headset' });
+    });
+    await page.reload({ waitUntil: 'load' });
+    await listenFor(page, 'note');
+    await startListening(page);
+    await page.waitForFunction(() => document.getElementById('pf-top').textContent === '8 kHz top');
+    await click(page, '#setbtn');
+    assert(await visible(page, '#micnarrow') && await visible(page, '#miccall'), 'Bluetooth notes missing');
+    assert((await text(page, '#micuse')) === 'Using: Bluetooth headset, 16 kHz', await text(page, '#micuse'));
+    assert((await text(page, '#calfor')) === 'Saved for: Bluetooth headset', 'a headset behind the phone default needs its own offset');
+    await noOverflow(page, 'Settings with a headset');
+    noErrors(page);
+    // before permission the browser gives no names
+    const fresh = await open(b, { query: '' });
+    await fresh.addInitScript(() => { navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: '', label: '' }]; });
+    await fresh.reload({ waitUntil: 'load' });
+    await click(fresh, '#setbtn');
+    assert((await fresh.locator('#micsel option').count()) === 1 && await visible(fresh, '#micwait'), 'before permission only the phone default should be listed');
+    await b.close();
   });
 
   await test('How loud reads a 1 kHz tone, holds, and exports CSV', async () => {
@@ -273,6 +343,7 @@ async function main() {
     assert((await text(page, '#gvolv')) === '55%', 'volume not restored');
     assert((await text(page, '#dfv')) === 'BROWN', 'brown noise not restored');
     assert((await text(page, '#calv')) === '-3', 'calibration offset not restored');
+    assert(await page.evaluate(() => localStorage.getItem('decibel:offset') === null && localStorage.getItem('decibel:offsets') === '{"default":-3}'), 'the single offset should move to the phone default');
     assert((await text(page, '#a4v')) === '432.0 Hz', 'A4 not restored');
     assert(await page.locator('#tn-strings button').count() === 6, 'guitar strings not restored');
     assert(await page.evaluate(() => ['welcomed', 'hints', 'aimOn', 'target'].every(k => localStorage.getItem('decibel:' + k) === null) && localStorage.getItem('other-app:keep') === '1'), 'old keys should be removed, other apps left alone');
