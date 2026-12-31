@@ -1,0 +1,12 @@
+{
+  "name": "decibel",
+  "private": true,
+  "description": "A pocket instrument for sound. The app has no build step and no runtime dependencies; this file is only for the tests.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
