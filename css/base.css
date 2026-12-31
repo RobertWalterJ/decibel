@@ -1,0 +1,48 @@
+/* Fonts, colour tokens (light, dark, night vision) and page basics.
+   Decibel: a pocket instrument. Black and white, black display blocks, one orange accent for live state. */
+@font-face{font-family:"Doto";src:url("../fonts/doto.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("../fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Space Mono";src:url("../fonts/space-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Mono";src:url("../fonts/space-mono-700.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#F3F3F3; --panel:#E7E7E7; --raised:#FFFFFF; --ink:#111111; --ink-2:#444444; --ink-3:#777777; --label:#555555; --rule:#D4D4D4; --dot:#CCCCCC; --edge:#111111;
+  --accent:#FF4F00; --accent-ink:#111111; --on-bg:var(--ink); --on-ink:var(--bg);
+  --screen:#111111; --screen-ink:#FFFFFF; --screen-dim:#9A9A9A; --screen-line:#333333; --screen-dot:#262626; --screen-accent:#FF4F00; --screen-stop:#FF4A33; --go:#FFFFFF;
+  --f-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-doto:"Doto","Space Grotesk",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1); --press:3px; --bar:52px; --tab:64px; --r:4px; --gut:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --panel:#161616; --raised:#1E1E1E; --ink:#F2F2F2; --ink-2:#B5B5B5; --ink-3:#767676; --label:#A0A0A0; --rule:#262626; --dot:#2C2C2C; --edge:#F2F2F2;
+  --accent:#FF5A14; --accent-ink:#0A0A0A;
+  --screen:#161616; --screen-ink:#F2F2F2; --screen-dim:#8A8A8A; --screen-line:#2E2E2E; --screen-dot:#222222; --screen-accent:#FF5A14; --screen-stop:#FF4A33; --go:#F2F2F2;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --panel:#161616; --raised:#1E1E1E; --ink:#F2F2F2; --ink-2:#B5B5B5; --ink-3:#767676; --label:#A0A0A0; --rule:#262626; --dot:#2C2C2C; --edge:#F2F2F2;
+  --accent:#FF5A14; --accent-ink:#0A0A0A;
+  --screen:#161616; --screen-ink:#F2F2F2; --screen-dim:#8A8A8A; --screen-line:#2E2E2E; --screen-dot:#222222; --screen-accent:#FF5A14; --screen-stop:#FF4A33; --go:#F2F2F2;
+  color-scheme:dark}
+/* night vision: red on black, same structure */
+:root.night{--bg:#060302; --panel:#0C0605; --raised:#130A08; --ink:#E07A6A; --ink-2:#C46E5A; --ink-3:#7A3F32; --label:#C06A56; --rule:#2A1512; --dot:#2A1512; --edge:#7A3F32;
+  --accent:#E03B20; --accent-ink:#1A0604; --on-bg:#7C3226; --on-ink:#FFC9BC;
+  --screen:#0C0605; --screen-ink:#E07A6A; --screen-dim:#C46E5A; --screen-line:#2A1512; --screen-dot:#1A0C0A; --screen-accent:#FF5A3A; --screen-stop:#FF5A44; --go:#E07A6A; color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f-ui);font-variant-numeric:tabular-nums;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow-x:hidden;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lab{font:400 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+.doto{font-family:var(--f-doto);font-weight:700;font-variation-settings:"ROND" 100;letter-spacing:-.02em;line-height:.9;font-variant-numeric:normal}
+.note{font:400 14px/1.45 var(--f-ui);color:var(--ink-2)}
+.hint{font:400 14px/1.45 var(--f-ui);color:var(--ink-2)}
+.slab{font:400 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+.sec{display:flex;flex-direction:column;gap:12px}

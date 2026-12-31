@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', '_obsolete/**']
+    paths-ignore: ['**.md', '_obsolete/**', 'tests/**', 'package.json', 'package-lock.json', '.gitignore', 'LICENSE']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
-          cp -r fonts _site/fonts
+          cp -r css js fonts _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -2,8 +2,10 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
-## Unreleased
+## v21 (2026-12-31)
 
+- The single page is split into stylesheets in `css/` and ES modules in `js/`, with the AudioWorklet in its own file. No change to what the app does or how it looks.
+- The offline cache revalidates with the server and does not mix old and new files in one load.
 - MIT licence, font licence, credits and contributor documentation.
 - Playwright test suite (`npm test`).
 
