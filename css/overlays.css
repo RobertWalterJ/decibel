@@ -1,12 +1,16 @@
 /* Dialogs, toast, tab bar, and the short, landscape and wide layouts. Loaded last. */
 /* ---- dialogs ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:var(--col);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:8px calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal));display:flex;flex-direction:column;gap:20px}
+.sheet{width:100%;max-width:var(--col);max-height:calc(100vh - var(--hdr));max-height:calc(100dvh - var(--hdr));overflow:auto;overscroll-behavior:contain;background:var(--sheet);color:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:8px calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal));display:flex;flex-direction:column;gap:20px}
 @media (prefers-reduced-motion: no-preference){.sheet{animation:up 200ms var(--ease)}@keyframes up{from{transform:translateY(24px);opacity:0}}}
-.sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-bottom:1px solid var(--hair)}
+.sheet .sh{position:sticky;top:-8px;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;margin-top:-8px;padding-top:8px;background:var(--sheet);border-bottom:1px solid var(--hair)}
 .sheet .sh .lab{font:600 1.375rem/1.2 var(--f-ui);color:var(--ink)}
 .sheet .sh .key{background:none;font-size:1.375rem;margin-right:-10px}
 .sheet .sec{display:flex;flex-direction:column;gap:16px}
+.sheet .sec+.sec{border-top:1px solid var(--hair);padding-top:20px}
+.sheet .sec>.ph{font-size:1.375rem;border:0;min-height:0}
+#setsheet .sheet{height:100%}
+#setsheet .sheet>*{flex:none}
 .sheet .grp .rowk{display:flex;gap:8px}
 .sheet .grp .rowk .key{flex:1}
 .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -18,9 +22,8 @@
 .fentry{display:grid;grid-template-columns:1fr auto;gap:12px}
 .fentry input{min-height:56px;font:700 1.5rem/1 var(--f-mono);background:var(--chip);color:var(--ink);border:0;border-radius:var(--r-chip);padding:0 16px;width:100%;-webkit-user-select:text;user-select:text}
 
-/* ---- toast: above the docked pill ---- */
-.toast{position:fixed;left:32px;right:32px;max-width:416px;margin:0 auto;bottom:calc(var(--nav) + var(--dock) + 8px);z-index:50;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:24px;background:var(--on-bg);color:var(--on-ink);box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;pointer-events:none}
-body[data-screen="gen"] .toast{bottom:calc(var(--nav) + 8px)}
+/* ---- toast: in the header, clear of every control (js/util.js sets its left edge and width) ---- */
+.toast{position:fixed;top:calc(var(--sat) + 4px);z-index:50;min-height:48px;display:flex;align-items:center;justify-content:center;padding:4px 14px;border-radius:24px;background:var(--on-bg);color:var(--on-ink);box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.8125rem;line-height:1.2;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 :root.night .toast{box-shadow:none}
 
 /* ---- tab bar ---- */
@@ -33,32 +36,44 @@ body[data-screen="gen"] .toast{bottom:calc(var(--nav) + 8px)}
 
 /* ---- short phones: the face gets tighter ---- */
 @media (max-height:760px){
+  :root{--dock:68px}
   .screen.face{padding:12px}
   .hero{gap:8px;padding-bottom:12px}
-  #dialbox{min-height:192px}
+  #dialbox{min-height:140px}
   .ref{font-size:1.125rem}
   .pfnum{font-size:4rem} .pfread{margin-top:0} .pfplot{flex-basis:110px;min-height:110px}
   .pfplot.wf{min-height:0}
   .tname{font-size:6rem}
+  /* a row of strings under the face takes the room of the caption and some of the note */
+  #hero-note:has(#tn-strings:not([hidden])) .tname{font-size:4.25rem}
+  #hero-note:has(#tn-strings:not([hidden])) #tn-holdcap{display:none}
   .tpad{padding:0} .tpad canvas{margin-top:4px} #tn-holdcap{margin-top:4px}
   .bigf{min-height:52px} .bigf .fv{font-size:2.75rem} #view-make[data-mode="noise"] .bigf .fv{font-size:3rem}
-  .play{width:72px;height:72px;margin:4px 0} .play svg{width:28px;height:28px}
+  .play{width:64px;height:64px;margin:2px 0} .play svg{width:24px;height:24px}
+  .gdisp{flex-basis:24px;min-height:24px} .gsrow{min-height:44px}
   .gdisp{margin:0 -16px}
   .fbig{font-size:1.75rem;margin-top:4px}
+  .fvis{flex-basis:140px;min-height:140px}
+  /* Direction: an empty answer and tall result cells give their room to the plot */
+  .fbig.dim{display:none}
+  .fcells{margin-top:4px;padding-top:4px} .fcell .v{font-size:.9375rem;line-height:1.3}
   .sface{gap:0} #h-make{margin-top:0}
+  /* Tone has two rows of chips: they share one, so the face keeps its height */
+  #view-make[data-mode="tone"] .chiprows{flex-direction:row;gap:6px}
+  #view-make[data-mode="tone"] .chiprows .chips{gap:6px;flex:2 1 0}
+  #view-make[data-mode="tone"] .chiprows .tonly{flex:3 1 0}
+  #view-make[data-mode="tone"] .chiprows .chip{flex:1 1 0;min-width:44px;padding:4px 2px;font-size:.8125rem}
   .rul{margin:0 -12px} .gdisp{margin:0 -12px} .fvis{margin:4px -12px 0}
   .tc-name{font-size:2rem;min-height:40px}
 }
 @media (max-height:699px){.ref{font-size:.9375rem}}
 /* very short and upright: the page scrolls, the face keeps a usable height */
 @media (max-height:560px) and (orientation:portrait){.face{min-height:280px}.hero{min-height:0}}
-/* the Sound screen has no docked pill, so less of the panel needs to show under it */
-#view-make .hero{--peek:56px}
 
 /* ---- landscape phones: tab bar down the left, the screen on the left and its details on the right,
    and the Listen pill in the header, where it costs no height ---- */
 @media (orientation:landscape) and (max-height:500px){
-  :root{--hdr:calc(52px + var(--sat));--nav:0px;--rail:calc(72px + var(--sal));--dock:0px;--col:none}
+  :root{--hdr:calc(52px + var(--sat));--nav:0px;--peek:0px;--rail:calc(72px + var(--sal));--dock:0px;--col:none}
   body{padding-left:var(--rail)}
   .topbar{padding-left:20px}
   .tabbar{right:auto;top:0;width:var(--rail);height:auto;padding:var(--sat) 0 var(--sab) var(--sal);border-top:0;border-right:1px solid var(--hair)}
@@ -66,11 +81,16 @@ body[data-screen="gen"] .toast{bottom:calc(var(--nav) + 8px)}
   .tab{flex:0 0 72px}
   .tab[aria-current="page"]::before{top:50%;left:0;width:2px;height:24px;margin:-12px 0 0}
   main{max-width:none}
-  .screenset:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);align-items:start}
+  .screenset:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);align-items:start;padding-bottom:0}
   .hero{grid-column:1;grid-row:1;min-height:calc(100dvh - var(--hdr));padding:0 12px 8px}
-  #view-make .hero{--peek:0px}
-  .more{grid-column:2;grid-row:1;border-radius:var(--r) 0 0 0;min-height:calc(100dvh - var(--hdr));padding-bottom:32px}
-  #view-make .more{padding-bottom:32px}
+  #view-make{--peek:0px}
+  /* the sheet becomes a panel that is always open and scrolls on its own */
+  .drawer{grid-column:2;grid-row:1;position:sticky;top:var(--hdr);left:auto;right:auto;bottom:auto;margin:0;max-width:none;height:calc(100vh - var(--hdr));height:calc(100dvh - var(--hdr));transform:none;border-radius:var(--r) 0 0 0}
+  .drawer .grab{display:none}
+  .drawer .dhead{height:52px;padding-top:8px;touch-action:auto;cursor:auto}
+  .drawer .dtabs{padding-right:var(--sar)}
+  .drawer .dscroll,.drawer:not(.open):not(.moving) .dscroll{visibility:visible;padding-bottom:24px}
+  .drawerscrim,#playrow{display:none}
   .keyrow{top:var(--sat);bottom:auto;left:var(--rail);right:0;height:52px;background:none}
   .pill{height:44px;border-radius:22px;min-width:160px;box-shadow:0 0 0 1px var(--key-ring)}
   .keyrow.where .pill#go{min-width:44px;width:44px}
@@ -97,9 +117,8 @@ body[data-screen="gen"] .toast{bottom:calc(var(--nav) + 8px)}
   .sface>.play{grid-column:2;grid-row:2/span 2;align-self:center;margin:0 8px 0 0}
   #view-make[data-mode="tone"] .gdisp,#h-make{display:none}
   .gdisp{height:56px}
-  .toast{bottom:8px}
+  .chiprows{flex-direction:row;gap:6px}
+  .chiprows .chips{gap:6px;flex:1 1 0}
+  .chiprows .chip,.chiprows #ncseg button{flex:1 1 0;min-width:44px;padding:4px 2px;font-size:.8125rem}
 }
-/* tablets and desktop windows: one centred column */
-@media (min-width:600px) and (min-height:600px){.more{border-radius:var(--r) var(--r) 0 0}}
-
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

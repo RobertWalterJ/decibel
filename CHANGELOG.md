@@ -2,6 +2,13 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
+## v25 (2027-01-01)
+
+- The details under each screen are now a sheet: drag it up or tap a tab to read them, and swipe down, tap outside or press Escape to close it. Each screen remembers its last tab.
+- Nothing at rest is hidden behind the Listen button, and messages appear in the header, clear of every control.
+- Keyboard and screen reader use: proper tabs with arrow keys, focus held in an open sheet or dialog and handed back afterwards, octave bars that say their level.
+- Information buttons explain each reading. Stronger sheet handle and night-vision slider tracks. Sound has a Play button under its open sheet.
+
 ## v24 (2027-01-01)
 
 - New layout: four tabs (Level, Pitch, Direction, Sound), one black instrument face per screen, a docked Listen button, and the details in plain panels underneath.

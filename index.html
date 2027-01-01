@@ -28,6 +28,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 <link rel="modulepreload" href="js/mic.js">
 <link rel="modulepreload" href="js/micpick.js">
 <link rel="modulepreload" href="js/shell.js">
+<link rel="modulepreload" href="js/sheet.js">
 <link rel="modulepreload" href="js/meter.js">
 <link rel="modulepreload" href="js/bands.js">
 <link rel="modulepreload" href="js/echo.js">
@@ -103,15 +104,15 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     <!-- Pitch -->
     <div class="hero" id="hero-note" hidden>
       <div class="title"><h2>Pitch</h2>
-        <div class="toggle" id="pseg" role="group" aria-label="Find a pitch or tune an instrument">
-          <button type="button" data-v="find" aria-pressed="true">Find</button>
-          <button type="button" data-v="tune" aria-pressed="false">Tune</button>
+        <div class="toggle" id="pseg" role="tablist" aria-label="Find a pitch or tune an instrument">
+          <button type="button" role="tab" id="t-find" aria-controls="pf-screen" data-v="find" aria-selected="true">Find</button>
+          <button type="button" role="tab" id="t-tune" aria-controls="tune-hero" data-v="tune" aria-selected="false" tabindex="-1">Tune</button>
         </div>
       </div>
       <div class="slot"></div>
       <section class="screen face" id="pface" aria-label="Pitch reading">
         <div id="safety" role="alert"><button id="safetybtn" type="button" hidden><b id="safety-t"></b><span id="safety-p"></span><span class="go">Tap for what to do</span></button></div>
-        <div class="mode" id="pf-screen" aria-label="Strongest pitch">
+        <div class="mode" id="pf-screen" role="tabpanel" aria-labelledby="t-find">
           <div class="mtop"><span class="lab">Strongest pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
           <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
           <p class="pfmsg" id="pf-msg" hidden></p>
@@ -122,7 +123,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
           </div>
           <div class="pffoot"><span class="lab" id="pf-picked" aria-live="polite">No pitch selected</span><span class="lab" id="pf-top"></span></div>
         </div>
-        <div class="mode" id="tune-hero" hidden>
+        <div class="mode" id="tune-hero" role="tabpanel" aria-labelledby="t-tune" hidden>
           <div class="mode" id="tn-screen" aria-label="Note tuner display">
             <div class="mtop"><span class="lab" id="tn-ref">A4 = 440.0 Hz</span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
             <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
@@ -162,13 +163,13 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     <!-- Direction -->
     <div class="hero" id="hero-where" hidden>
       <div class="title"><h2>Direction</h2>
-        <div class="toggle" id="fmode" role="group" aria-label="Method">
-          <button type="button" data-v="radar" aria-pressed="true">Radar</button>
-          <button type="button" data-v="closer" aria-pressed="false" aria-label="Compare levels">Compare</button>
+        <div class="toggle" id="fmode" role="tablist" aria-label="Method">
+          <button type="button" role="tab" id="t-radar" aria-controls="fface" data-v="radar" aria-selected="true">Radar</button>
+          <button type="button" role="tab" id="t-closer" aria-controls="fface" data-v="closer" aria-selected="false" tabindex="-1" aria-label="Compare levels">Compare</button>
         </div>
       </div>
       <div class="slot"></div>
-      <section class="screen face fscr" aria-label="Where is it coming from?">
+      <section class="screen face fscr" id="fface" role="tabpanel" aria-labelledby="t-radar">
         <div class="mtop"><span class="lab" id="f-title">Direction</span><span class="lab" id="f-bl">High pitch</span></div>
         <div class="fbig dim" id="f-big">--</div>
         <div class="fsub" id="f-sub" hidden></div>
@@ -202,8 +203,8 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     </div>
 
     <!-- Level details -->
-    <div class="more" id="more-loud">
-      <section class="panel" aria-labelledby="ph-read">
+    <div class="more" id="more-loud" data-label="Level details">
+      <section class="panel" id="p-read" data-title="Readings">
         <h3 class="ph" id="ph-read">Readings</h3>
         <div class="readouts" aria-label="Session statistics">
             <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average (Leq)</div><div class="val" id="leq">--</div></div>
@@ -218,12 +219,12 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
         <button id="export2" class="key block" type="button">Export session readings (CSV)</button>
       </section>
-      <section class="panel" aria-labelledby="ph-min">
+      <section class="panel" id="p-min" data-title="Last minute">
         <h3 class="ph" id="ph-min">Last minute</h3>
         <div class="screen graph"><canvas id="trace" role="img" aria-label="Level trace for the last 60 seconds"></canvas></div>
         <div class="axis lab"><span>60 s ago</span><span>Dashed line: 85 dB(A)</span><span>Now</span></div>
       </section>
-      <section class="panel" aria-labelledby="ph-band">
+      <section class="panel" id="p-bands" data-title="Bands">
         <h3 class="ph" id="ph-band">Bands</h3>
         <div class="screen graph">
           <div class="mtop"><span class="lab">Octave bands</span><span class="lab">dB · 1 s</span></div>
@@ -237,7 +238,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <p class="note" id="sent">A sound description takes about 10 seconds of listening.</p>
         <p class="note" id="shmsg"></p>
       </section>
-      <section class="panel" aria-labelledby="ph-echo">
+      <section class="panel" id="p-echo" data-title="Echo">
         <h3 class="ph" id="ph-echo">Echo</h3>
         <button id="echobtn" class="key block" type="button">Test this room’s echo</button>
         <div class="screen graph" id="echo-out" aria-label="Echo test" hidden>
@@ -250,14 +251,14 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     </div>
 
     <!-- Pitch details -->
-    <div class="more" id="more-note" hidden>
-      <section class="panel" id="src-panel" aria-labelledby="ph-src">
+    <div class="more" id="more-note" data-label="Pitch details" hidden>
+      <section class="panel" id="src-panel" data-title="Possible sources">
         <h3 class="ph" id="ph-src">Possible sources</h3>
         <div id="pf-cards"></div>
         <button id="aboutbtn" class="link" type="button" aria-haspopup="dialog">About these readings</button>
       </section>
       <div class="panels" id="find-more">
-        <section class="panel" aria-labelledby="ph-fall">
+        <section class="panel" id="p-fall" data-title="Waterfall">
           <h3 class="ph" id="ph-fall">Waterfall</h3>
           <div class="axis lab"><span>Last 15 s</span><span>Newest on top</span></div>
           <div class="pfplot wf" id="pf-wfwrap">
@@ -268,7 +269,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         </section>
       </div>
       <div class="panels" id="tune-more" hidden>
-        <section class="panel" id="tp-wrap" aria-labelledby="ph-over">
+        <section class="panel" id="tp-wrap" data-title="Overtones">
           <h3 class="ph" id="ph-over">Overtones</h3>
           <section class="screen graph" id="tp-screen" aria-label="Overtones">
             <div class="mtop"><span class="lab" id="tp-title">Overtones</span><span class="lab" id="tp-sub"></span></div>
@@ -288,8 +289,8 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     </div>
 
     <!-- Direction details -->
-    <div class="more" id="more-where" hidden>
-      <section class="panel" aria-labelledby="ph-setup">
+    <div class="more" id="more-where" data-label="Direction details" hidden>
+      <section class="panel" id="p-setup" data-title="Setup">
         <h3 class="ph" id="ph-setup">Setup</h3>
         <p class="note" id="f-bnote"></p>
         <div id="f-cmpsec" hidden>
@@ -303,7 +304,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
           <button id="c-allow" class="key" type="button" hidden>Allow motion</button>
         </div>
       </section>
-      <section class="panel" aria-labelledby="ph-about">
+      <section class="panel" id="p-about" data-title="About">
         <h3 class="ph" id="ph-about">About</h3>
         <h4>Radar</h4>
         <p class="note">Turn slowly in a full circle. The plot estimates direction from changes in level. Reflections can shift the apparent direction.</p>
@@ -319,13 +320,13 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
   <div class="view screenset" id="view-make" data-mode="tone" hidden>
     <div class="hero">
       <div class="title"><h2>Sound</h2>
-        <div class="toggle" id="mseg" role="group" aria-label="What to make">
-          <button type="button" data-v="noise" aria-pressed="false">Noise</button>
-          <button type="button" data-v="tone" aria-pressed="true">Tone</button>
+        <div class="toggle" id="mseg" role="tablist" aria-label="What to make">
+          <button type="button" role="tab" id="t-noise" aria-controls="sface" data-v="noise" aria-selected="false" tabindex="-1">Noise</button>
+          <button type="button" role="tab" id="t-tone" aria-controls="sface" data-v="tone" aria-selected="true">Tone</button>
         </div>
       </div>
       <div class="slot"></div>
-      <section class="screen face sface" aria-label="Sound display">
+      <section class="screen face sface" id="sface" role="tabpanel" aria-labelledby="t-tone">
         <div class="mtop"><span class="lab" id="dlab">Tone</span><span class="lab" id="dvoice">Sine</span></div>
         <button id="dfreq" class="bigf" type="button" aria-haspopup="dialog"><span class="fv doto" id="dfv">440.00</span><span class="hzu" id="dhz">Hz</span></button>
         <div class="nrow">
@@ -345,21 +346,27 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <div class="gsrow" id="gad" hidden><span class="gst" id="gadt">Adapting</span></div>
       </section>
 
-      <div class="chips nonly" id="ncseg" role="group" aria-label="Noise colour"></div>
-      <div class="chips tonly">
-        <button id="khalf" class="chip" type="button" aria-label="Down one octave">&divide;2</button>
-        <button id="kdbl" class="chip" type="button" aria-label="Up one octave">&times;2</button>
-        <button id="kzoom" class="chip" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
-      </div>
-      <div class="chips">
-        <button id="gadapt" class="chip nonly" type="button" role="switch" aria-checked="false">Adaptive</button>
-        <button id="timerchip" class="chip" type="button" aria-haspopup="dialog">Timer</button>
-        <button id="adjust" class="chip" type="button">Adjust</button>
+      <div class="chiprows">
+        <div class="chips nonly" id="ncseg" role="group" aria-label="Noise colour"></div>
+        <div class="chips tonly">
+          <button id="khalf" class="chip" type="button" aria-label="Down one octave">&divide;2</button>
+          <button id="kdbl" class="chip" type="button" aria-label="Up one octave">&times;2</button>
+          <button id="kzoom" class="chip" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
+        </div>
+        <div class="chips">
+          <button id="gadapt" class="chip nonly" type="button" role="switch" aria-checked="false">Adaptive</button>
+          <button id="timerchip" class="chip" type="button" aria-haspopup="dialog">Timer</button>
+          <button id="adjust" class="chip" type="button">Adjust</button>
+        </div>
       </div>
     </div>
 
-    <div class="more" id="pane-noise" hidden>
-      <section class="panel" aria-labelledby="ph-mix">
+    <div class="keyrow" id="playrow" hidden>
+      <button id="gplay2" class="pill" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="gplay2g" d="M3 2l11 6-11 6z"/></svg><span id="gplay2l">Play</span></button>
+    </div>
+
+    <div class="more" id="pane-noise" data-label="Noise settings" hidden>
+      <section class="panel" id="p-mix" data-title="Mix">
         <h3 class="ph" id="ph-mix">Mix</h3>
         <div class="faders" id="mixbox">
           <div class="fader"><div class="row"><label class="lab" for="nbw">White</label><output id="nbwv" for="nbw"></output></div><input id="nbw" type="range" min="0" max="100" step="1" value="0"></div>
@@ -368,7 +375,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
           <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
         </div>
       </section>
-      <section class="panel" aria-labelledby="ph-shape">
+      <section class="panel" id="p-shape" data-title="Shape">
         <h3 class="ph" id="ph-shape">Shape<span class="dmark" id="shapemark" hidden>Custom</span></h3>
         <div class="faders" id="shapebox">
           <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
@@ -379,7 +386,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         </div>
         <button class="link presetlink" type="button" aria-haspopup="dialog">Presets</button>
       </section>
-      <section class="panel" id="adsec" aria-labelledby="gadapt-l">
+      <section class="panel" id="adsec" data-title="Adaptive">
         <h3 class="ph" id="gadapt-l">Adaptive noise</h3>
         <p class="note" id="gadapts">Uses the microphone to adjust playback.</p>
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
@@ -401,8 +408,8 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
       </section>
     </div>
 
-    <div class="more" id="pane-tone">
-      <section class="panel" aria-labelledby="ph-keys">
+    <div class="more" id="pane-tone" data-label="Tone settings">
+      <section class="panel" id="p-keys" data-title="Keys and tones">
         <h3 class="ph" id="ph-keys">Keys and tones</h3>
         <div class="lchips" id="lchips"></div>
         <div class="rzoom">
@@ -410,7 +417,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
           <button id="gpresets" class="key presetlink" type="button" aria-haspopup="dialog">Presets</button>
         </div>
       </section>
-      <section class="panel" aria-labelledby="ph-wave">
+      <section class="panel" id="p-wave" data-title="Wave">
         <h3 class="ph" id="ph-wave">Wave</h3>
         <div class="seg" id="wkeys" role="group" aria-label="Wave shape"></div>
       </section>
@@ -526,6 +533,8 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="drawerscrim" id="drawerscrim" hidden></div>
+<div class="pop" id="pop" role="tooltip" hidden></div>
 <div class="nightdim" id="nightdim" hidden></div>
 
 <nav class="tabbar" aria-label="Sections">

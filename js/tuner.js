@@ -23,7 +23,7 @@ const tn = {
   lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
   nameKey: null, nameCand: null, nameCnt: 0, nc: null, last: 0, away: false, level: -120,
   tracks: new Map(), hist: [], sel: null, selEff: null, cres: null,
-  pt: null, partsOn: true, pexag: false, // partsOn: the Overtones panel is on the page pnum: false, pg: [], pin: -1
+  pt: null, partsOn: false, pexag: false, // partsOn: the Overtones panel can be seen pnum: false, pg: [], pin: -1
 };
 export const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
 const midiOf = f => 69 + 12 * Math.log2(f / A4);
@@ -228,6 +228,10 @@ export function renderChord() {
 }
 
 // ---- PARTIALS ----
+export function setPartsOn(on) { // called by the sheet: overtones are worked out and drawn only while they show
+  if (tn.partsOn === on) return;
+  tn.partsOn = on; if (on) { tn.ptLast = 0; renderParts(); }
+}
 function partsStep(now) {
   if (!tn.partsOn || now - tn.ptLast < 250) return;
   tn.ptLast = now;

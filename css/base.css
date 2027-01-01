@@ -8,7 +8,7 @@
   /* surfaces and text */
   --bg:#F3F3F3; --sheet:#FFFFFF; --card:#F3F3F3; --chip:#E6E6E6; --panel:#F3F3F3; --raised:#FFFFFF;
   --ink:#111111; --ink-2:#555555; --label:#555555; --hair:rgba(17,17,17,.12); --track:#8A8A8A;
-  --accent:#FF4F00; --accent-ink:#111111; --on-bg:var(--ink); --on-ink:var(--bg); --focus:var(--ink);
+  --accent:#FF4F00; --accent-ink:#111111; --grab:#767676; --on-bg:var(--ink); --on-ink:var(--bg); --focus:var(--ink);
   /* the black instrument face (the --screen names are what the canvases read) */
   --screen:#111111; --screen-ink:#FFFFFF; --screen-dim:#A6A6A6; --screen-line:#333333; --screen-dot:#2A2A2A; --screen-accent:#FF4F00; --screen-stop:#FF4A33; --go:#FFFFFF;
   --face:var(--screen); --face-ink:var(--screen-ink); --face-dim:var(--screen-dim); --face-line:var(--screen-line); --face-dot:var(--screen-dot);
@@ -19,26 +19,26 @@
   --ease:cubic-bezier(.2,.8,.2,1); --r:20px; --r-chip:10px;
   /* frame: everything that has to clear the bars is worked out from these */
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
-  --hdr:calc(56px + var(--sat)); --nav:calc(64px + var(--sab)); --dock:76px; --peek:128px; --col:480px;
+  --hdr:calc(56px + var(--sat)); --nav:calc(64px + var(--sab)); --dock:76px; --peek:calc(76px + var(--dock)); --col:480px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0A0A0A; --sheet:#1C1C1C; --card:#262626; --chip:#262626; --panel:#262626; --raised:#1C1C1C;
   --ink:#F2F2F2; --ink-2:#ADADAD; --label:#ADADAD; --hair:rgba(255,255,255,.12); --track:#6E6E6E;
-  --accent:#FF5A14; --accent-ink:#0A0A0A; --focus:var(--accent);
+  --accent:#FF5A14; --accent-ink:#0A0A0A; --focus:var(--accent); --grab:#8A8A8A;
   --screen:#151515; --screen-ink:#F2F2F2; --screen-dim:#A0A0A0; --screen-accent:#FF5A14; --go:#F2F2F2;
   --key-ring:rgba(255,255,255,.4);
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0A0A0A; --sheet:#1C1C1C; --card:#262626; --chip:#262626; --panel:#262626; --raised:#1C1C1C;
   --ink:#F2F2F2; --ink-2:#ADADAD; --label:#ADADAD; --hair:rgba(255,255,255,.12); --track:#6E6E6E;
-  --accent:#FF5A14; --accent-ink:#0A0A0A; --focus:var(--accent);
+  --accent:#FF5A14; --accent-ink:#0A0A0A; --focus:var(--accent); --grab:#8A8A8A;
   --screen:#151515; --screen-ink:#F2F2F2; --screen-dim:#A0A0A0; --screen-accent:#FF5A14; --go:#F2F2F2;
   --key-ring:rgba(255,255,255,.4);
   color-scheme:dark}
 /* night vision: red on black, same structure, no white anywhere */
 :root.night{--bg:#060302; --sheet:#130A08; --card:#1A0C0A; --chip:#1A0C0A; --panel:#0C0605; --raised:#130A08;
-  --ink:#E07A6A; --ink-2:#C46E5A; --label:#C06A56; --hair:#2A1512; --track:#7A3F32;
+  --ink:#E07A6A; --ink-2:#C46E5A; --label:#C06A56; --hair:#2A1512; --track:#94503F; --grab:#C46E5A;
   --accent:#E03B20; --accent-ink:#1A0604; --on-bg:#7C3226; --on-ink:#FFC9BC; --focus:var(--accent);
   --screen:#0C0605; --screen-ink:#E07A6A; --screen-dim:#C46E5A; --screen-line:#2A1512; --screen-dot:#1A0C0A; --screen-accent:#FF5A3A; --screen-stop:#FF5A44; --go:#E07A6A;
   --key:#7C3226; --key-ink:#FFC9BC; --key-ring:transparent; color-scheme:dark}

@@ -14,6 +14,7 @@ A map of the code. Decibel is static files: one page, a few stylesheets, native 
 | `js/mic.js` | The one shared microphone stream and AudioContext, which input device it opens, and the worklet's address |
 | `js/micpick.js` | Settings, Microphone: the input list, restart on change, what is in use, headset notes |
 | `js/shell.js` | Tab bar, the shared listening state and docked pill, header microphone status, banners, announcements, theme and night vision |
+| `js/sheet.js` | The detail sheet under each screen (drag, spring, tabs, focus, the landscape side panel), arrow keys for all tab lists, info popovers |
 | `js/meter.js` | A-weighting, Level: dial, statistics, dose, CSV |
 | `js/bands.js` | Octave bands, strongest pitch, sound description |
 | `js/echo.js` | Echo time (RT60) from a clap |
@@ -31,7 +32,13 @@ A map of the code. Decibel is static files: one page, a few stylesheets, native 
 
 ## Screens
 
-One page, four tabs at the bottom: **Level**, **Pitch** (Find and Tune), **Direction** and **Sound** (Noise and Tone). Each screen is a title row, one black "face" with the live reading, a row of chips, and under it the detail panels in ordinary page flow. Level, Pitch and Direction share the docked Listen pill; the header chip reports the microphone on every screen and stops it when tapped. In landscape on a phone the tab bar becomes a left rail, the pill moves into the header and the panels sit to the right.
+One page, four tabs at the bottom: **Level**, **Pitch** (Find and Tune), **Direction** and **Sound** (Noise and Tone). Each screen is a title row, one black "face" with the live reading, a row of chips, and a sheet holding the detail panels. Level, Pitch and Direction share the docked Listen pill; the header chip reports the microphone on every screen and stops it when tapped. In landscape on a phone the tab bar becomes a left rail, the pill moves into the header and the sheet becomes a panel that is always open on the right.
+
+### The sheets
+
+Each `.more` block in `index.html` becomes a sheet: `sheet.js` adds the handle and one tab for each child that has `data-title`, and moves the panels into a scrolling body. Code calls it a "drawer", because `widgets.js` and the CSS already use "sheet" for dialogs. Resting positions are CSS (`--peek` in `base.css`), so only a drag or the spring writes a transform. While a sheet is open the screen behind it is `inert`; a dialog makes the header, page and tab bar inert. A canvas in a hidden panel has no size, so opening a sheet or changing tab calls `redraw()` in `shell.js`, and Overtones is analysed only while its panel shows (`setPartsOn` in `tuner.js`). To bring a panel into view from elsewhere, call `showPanel(element)`.
+
+Stacking order, low to high: drawer scrim 22, drawer 23, docked pill 25, tab bar 30, night dimmer 35 (an open Sound sheet is lifted to 36 and its key to 37), popover 38, dialogs 40, toast 50.
 
 Inside the code the screens keep their older names: `tab` is `meter`, `freq`, `tuner`, `find` (Direction, not Pitch Find) or `gen`. Canvases size themselves from the box around them, so give that box its size in CSS and let the module follow.
 
@@ -88,6 +95,7 @@ Saved settings are in `localStorage`, every key starting `decibel:`, through `lo
 | `gen`, `presets`, `adaptive`, `sleep` | The sound, saved presets, adaptive noise, timer |
 | `a4`, `transpose`, `instrument`, `tunerMode` | Tuner |
 | `findMode`, `findBand`, `findCompass` | Direction |
+| `sheet` | The tab last used in each sheet |
 | `disc_admore`, `disc_adv` | Which disclosure rows were left open. Older `disc_tune`, `disc_loud`, `disc_mix` and `disc_shape` values are left alone and no longer read |
 | `installDismissed` | When the install banner was closed |
 

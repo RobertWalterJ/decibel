@@ -2,6 +2,7 @@
 import { $, FIXCAP, K, NBOOST, TEST, bandDb, load, readTokens, save } from './util.js';
 import { initWidgets } from './widgets.js';
 import { MIC } from './mic.js';
+import { initSheets } from './sheet.js';
 import { initShell, listening, setNight, setTab, syncListen, tab } from './shell.js';
 import { initMeter, aChain, drawDial, drawTrace, syncHold } from './meter.js';
 import { initBands, bandP, drawView } from './bands.js';
@@ -18,7 +19,7 @@ import { initFind, pfUi } from './find.js';
 import { initMicPick } from './micpick.js';
 
 // Each module binds its own controls, in this order.
-initWidgets(); initShell(); initMeter(); initBands(); initEcho(); initGenerator(); initMake(); initAdaptive(); initTimer(); initTuner(); initDirection(); initFind(); initMicPick();
+initWidgets(); initSheets(); initShell(); initMeter(); initBands(); initEcho(); initGenerator(); initMake(); initAdaptive(); initTimer(); initTuner(); initDirection(); initFind(); initMicPick();
 
 if (TEST) window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
 

@@ -93,7 +93,15 @@ export function drawSpec() {
     g.fillStyle = v >= 85 ? T.stop : T.ink; g.fillRect(bx, base - hh, bw, hh);
     g.fillStyle = T.ink; g.textAlign = 'center'; g.fillText(v.toFixed(0), x + slot / 2, Math.max(8, base - hh - 8));
   }
+  bandNames();
   bandUI(); shapeUI();
+}
+
+// each bar's accessible name carries its level, refreshed no faster than every 2 s so it does not chatter
+let namedAt = 0;
+function bandNames() {
+  const now = performance.now(); if (!bandP || now - namedAt < 2000) return; namedAt = now;
+  $('bands').querySelectorAll('button').forEach((bt, i) => bt.setAttribute('aria-label', BHZ[i] + ', ' + BN[i].toLowerCase() + ', ' + bandDb(bandP[i]).toFixed(0) + ' decibels'));
 }
 
 // ---- analyze: what the shape means ----

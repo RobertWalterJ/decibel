@@ -8,9 +8,9 @@ To install on Android, open that address in Chrome and choose Install app (or Ad
 
 ## What it does
 
-Four tabs along the bottom. One **Listen** button turns the microphone on for the first three, and the header always says when it is on (tap that to stop it from any screen).
+Four tabs along the bottom. One **Listen** button turns the microphone on for the first three, and the header always says when it is on (tap that to stop it from any screen). The details for each screen are in a sheet at the bottom: drag it up or tap one of its tabs, and swipe it down to close it.
 
-- **Level:** a dial from 20 to 120 dB(A) with a plain description. Tap the dial or **Hold** to keep a reading. **Full dose** estimates how long a full daily noise dose would take at the last minute's level, and **Session** how much has been recorded since reset. Below are the average, highest, lowest, L10, L90 and peak, the last minute, octave bands from 63 Hz to 16 kHz and an echo time test (clap once).
+- **Level:** a dial from 20 to 120 dB(A) with a plain description. Tap the dial or **Hold** to keep a reading. **Full dose** estimates how long a full daily noise dose would take at the last minute's level, and **Session** how much has been recorded since reset. The sheet has the average, highest, lowest, L10, L90 and peak, the last minute, octave bands from 63 Hz to 16 kHz and an echo time test (clap once).
 - **Pitch, Find:** the main pitch, a spectrum and a 15 second waterfall. **Track peak** keeps the strongest peak for sounds that come and go. Up to three suggestions say what might be making it (a hum, a fan, an alarm pattern, insects, electronics). They are simple rules, not identification. A match that sounds like an alarm is also shown across the top of the screen.
 - **Pitch, Tune:** note, cents and frequency, with settings for guitar, bass, ukulele, violin, viola and cello, a tuning reference from 415 to 466 Hz, several notes at once, and an overtone graph.
 - **Direction:** hold the phone to your chest and turn in a full circle to get an estimated direction (Radar), or move around and watch the level change (**Compare**).

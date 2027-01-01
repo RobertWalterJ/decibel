@@ -1,5 +1,5 @@
 // The app frame: tabs, the single listening state, header mic status, banners, announcements, theme and night vision.
-import { $, colorFor, load, readTokens, reduced, save, setT } from './util.js';
+import { $, colorFor, load, readTokens, save, setT } from './util.js';
 import { discl, drawRulers, openSheet, seg } from './widgets.js';
 import { MIC, micAcquire, micCheck, micMuteWatch, micRelease } from './mic.js';
 import { ctx, drawDial, drawTrace, lastDb, start, stop } from './meter.js';
@@ -10,6 +10,7 @@ import { ad, adActive, adStop } from './adaptive.js';
 import { tunerDraw, tunerKick, tunerStart, tunerStop } from './tuner.js';
 import { fd, findDraw, findEnter, findKeys, findStart, findStop } from './direction.js';
 import { pfDraw, pfStart, pfStop } from './find.js';
+import { drawerScreen, openPanel } from './sheet.js';
 
 // One shared listening state: a single Listen pill controls the one microphone for Level, Pitch and Direction.
 export let listening = false, listenBusy = false;
@@ -72,7 +73,7 @@ function syncMeta() {
   if (night || theme !== 'auto') { const c = night ? META_COL.night : META_COL[theme]; metas.forEach(m => m.content = c); }
   else metas.forEach((m, i) => m.content = metaOrig[i]);
 }
-const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); findDraw(); pfDraw(); };
+export const redraw = () => { readTokens(); drawDial(); drawTrace(); drawView(); if (genActive()) drawGen(); if (lastDb !== null) $('num').style.color = colorFor(lastDb); drawRulers(); tunerDraw(0); findDraw(); pfDraw(); };
 export function setNight(on, persist) {
   document.documentElement.classList.toggle('night', on);
   $('nightset').setAttribute('aria-checked', on);
@@ -134,13 +135,10 @@ export function setTab(t, persist) {
   const nav = navOf(t);
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (persist) { save('tab', mk ? 'make' : 'listen'); if (!mk) save('lsub', lsub); }
-  syncStatus(); hintsSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
+  syncStatus(); hintsSync(); window.scrollTo(0, 0); findKeys(); drawerScreen(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
 }
-// Brings a detail panel into view, and moves focus to it for keyboard and screen reader users.
-export function showPanel(el) {
-  el.tabIndex = -1; el.focus({ preventScroll: true });
-  el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-}
+// Brings a detail panel into view, and moves focus to its tab for keyboard and screen reader users.
+export const showPanel = el => openPanel(el);
 // FIND or TUNE inside Pitch
 let pmodeSync;
 

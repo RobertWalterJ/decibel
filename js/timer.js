@@ -103,7 +103,7 @@ export function initTimer() {
     const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); if (d.getTime() <= Date.now() + 1000) d.setDate(d.getDate() + 1); // past times roll to tomorrow
     slBegin((d.getTime() - Date.now()) / 60000, { until: $('sluntil').value }, 'other');
   };
-  $('sloff').onclick = () => { if (sl.on) slStop(); closeSheets(false); toast('Timer off'); };
+  $('sloff').onclick = () => { if (sl.on) slStop(); closeSheets(); toast('Timer off'); };
   $('gsl15').onclick = () => { if (!sl.on) return; sl.end += 15 * 60000; sl.fade = slFadeFor((sl.end - Date.now()) / 1000); sl.fading = false; slSchedule(); slRender(); toast('Added 15 min'); };
   $('gslc').onclick = () => { slStop(); toast('Timer off'); };
   // Timers are throttled in a background tab, so work out the remaining time from the clock again when the page comes back.

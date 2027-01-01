@@ -1,7 +1,7 @@
 // The Sound screen: display, tones, noise colour and shape, frequency and note entry, presets.
 import { $, FMAX, FMIN, GMAX, NF, NS, T, TEST, chordName, clamp, cstr, esc, fillRange, fitCanvas, fmtHz,
   fmtHz2, load, midiHz, noteInfo, reduced, save, setT, toast } from './util.js';
-import { bindFader, closeSheets, disarm, discl, makeRuler, openSheet, setSheetOpener, syncRulers, twoTap } from './widgets.js';
+import { bindFader, closeSheets, disarm, discl, makeRuler, markTabs, openSheet, syncRulers, twoTap } from './widgets.js';
 import { showPanel, tab } from './shell.js';
 import { A, COLORS, G, WAVES, ampNoise, applyNoise, applyTone, domColour, ensureNoiseVoices, glide,
   idleMaster, mkLayer, mkNoise, noiseName, plainLayers, play, playing, pureColour, rampMaster, refTone,
@@ -37,7 +37,7 @@ export function makeMode(m) {
 }
 export function makeSync() {
   const noise = G.mode === 'noise';
-  $('mseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === G.mode)));
+  markTabs($('mseg'), G.mode);
   $('pane-noise').hidden = !noise; $('pane-tone').hidden = noise;
   $('view-make').dataset.mode = G.mode; setT($('adjust'), noise ? 'Adjust' : 'Tones');
 }
@@ -169,8 +169,8 @@ function drawPick() {
 function openPicker(opener) {
   const L = curL(); if (!L) return; const i = noteInfo(L.freq);
   pk = { id: L.id, oct: i.inRange ? i.oct : 4 };
-  drawPick(); $('pick').hidden = false; setSheetOpener(opener);
-  (pickBtns().find(b => b.getAttribute('aria-pressed') === 'true') || pickBtns().find(b => !b.disabled) || $('pickx')).focus();
+  drawPick();
+  openSheet('pick', opener, pickBtns().find(b => b.getAttribute('aria-pressed') === 'true') || pickBtns().find(b => !b.disabled) || $('pickx'));
 }
 
 // ---- presets ----
@@ -263,7 +263,7 @@ export function initMake() {
   discl('admorebtn', 'admore', 'disc_admore');
   selTone = G.slots.findIndex(Boolean); sel = G.mode === 'noise' ? 'n' : selTone;
   $('gplay').onclick = () => { if (playing) stopAll(); else play(); };
-  $('adjust').onclick = () => showPanel($(G.mode === 'noise' ? 'pane-noise' : 'pane-tone').querySelector('.panel'));
+  $('adjust').onclick = () => showPanel($(G.mode === 'noise' ? 'pane-noise' : 'pane-tone'));
   // switching Adaptive on brings its panel up: measuring asks for a quiet room, and the state is read there
   $('gadapt').addEventListener('click', () => setTimeout(() => { if (adActive()) showPanel($('adsec')); }, 0));
   if (window.ResizeObserver) new ResizeObserver(() => { if (genActive()) drawGen(); }).observe($('gdisp').parentElement);
@@ -329,7 +329,7 @@ export function initMake() {
   $('pocm').onclick = () => { if (pk && pk.oct > 0) { pk.oct--; drawPick(); } };
   $('pocp').onclick = () => { if (pk && pk.oct < 8) { pk.oct++; drawPick(); } };
   $('grst').onclick = () => twoTap($('grst'), 'Reset sound', 'Tap again to reset sound', () => {
-    closeSheets(false);
+    closeSheets();
     if (playing) stopAll(); else if (A) rampMaster(idleMaster());
     voices.forEach(retire); voices.clear();
     G.slots = slotsFrom([{ wave: 'sine', freq: 440, level: 50 }]); G.noise = mkNoise({ on: false, color: 'white' }); G.vol = 30; G.mode = 'tone'; selTone = 0; sel = 0;

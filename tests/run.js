@@ -101,6 +101,19 @@ const click = (page, sel) => page.locator(sel).click();
 const NAV = { loud: 'level', note: 'pitch', where: 'dir' };
 const listenFor = async (page, what) => { await click(page, '.tab[data-tab="' + NAV[what] + '"]'); };
 const statusIs = (page, what) => page.waitForFunction(w => document.getElementById('statl').textContent === w, what, { timeout: 8000 });
+// the detail sheets: wait until the named one has come to rest, open or closed
+const sheetIs = (page, id, open) => page.waitForFunction(([id, open]) => { const c = document.getElementById(id).classList; return c.contains('open') === open && !c.contains('moving'); }, [id, open], { timeout: 5000 });
+const drawerId = (page, panel) => page.evaluate(p => document.getElementById(p).closest('.drawer').id, panel);
+async function openPanel(page, panel) {
+  await click(page, '#tab-' + panel);
+  await sheetIs(page, await drawerId(page, panel), true);
+  await see(page, '#' + panel, panel + ' panel');
+}
+async function closeSheet(page) {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.drawer.open, .drawer.moving'), null, { timeout: 5000 });
+}
+const focused = page => page.evaluate(() => { const a = document.activeElement; return a === document.body ? 'body' : a.id || a.className || a.tagName; });
 async function startListening(page) {
   await click(page, '#go');
   await page.waitForFunction(() => document.getElementById('statl').textContent === 'Listening' && !document.getElementById('go').disabled, null, { timeout: 8000 });
@@ -134,23 +147,32 @@ async function main() {
   await test('every tab, sub-screen and sheet opens', async () => {
     const page = await open(quiet);
     const see = async (sel, where) => { assert(await visible(page, sel), where + ': ' + sel + ' is not visible'); await noOverflow(page, where); };
+    const panel = async (id, sel, where) => { await openPanel(page, id); await see(sel, where); };
     await see('#dial', 'How loud');
-    await see('#leq', 'Level readings'); await see('#trace', 'Last minute'); await see('#spec', 'Bands'); await see('#echobtn', 'Echo');
+    await panel('p-read', '#leq', 'Level readings'); await panel('p-min', '#trace', 'Last minute'); await panel('p-bands', '#spec', 'Bands'); await panel('p-echo', '#echobtn', 'Echo');
+    await closeSheet(page);
     await listenFor(page, 'note'); await see('#pf-screen', 'Find'); await see('#pf-spec', 'Find');
+    await panel('src-panel', '#aboutbtn', 'Possible sources'); await panel('p-fall', '#pf-wf', 'Waterfall'); await closeSheet(page);
     await click(page, '#pseg button[data-v="tune"]'); await see('#tn-screen', 'Tune');
-    await see('#tp-chart', 'Overtones');
+    assert(!(await visible(page, '#tab-src-panel')) && !(await visible(page, '#tab-p-fall')), 'Tune should offer only Overtones');
+    await panel('tp-wrap', '#tp-chart', 'Overtones'); await closeSheet(page);
     await click(page, '#tmode'); await see('#tc-screen', 'Several notes');
     await listenFor(page, 'where'); await see('#f-cv', 'Where from');
+    await panel('p-setup', '#f-bnote', 'Setup'); await panel('p-about', '#p-about h4 >> nth=0', 'About'); await closeSheet(page);
     await click(page, '#fmode button[data-v="closer"]'); await see('#f-cv', 'Compare levels');
     await click(page, '.tab[data-tab="sound"]'); await see('#pane-tone', 'Tone'); await see('#rf', 'ruler');
+    await panel('p-keys', '#lchips', 'Keys and tones'); await panel('p-wave', '#wkeys', 'Wave'); await closeSheet(page);
     await click(page, '#mseg button[data-v="noise"]'); await see('#pane-noise', 'Noise');
-    await see('#nbw', 'Mix');
-    await see('#nsl', 'Shape');
+    await panel('p-mix', '#nbw', 'Mix'); await panel('p-shape', '#nsl', 'Shape'); await panel('adsec', '#gadapts', 'Adaptive'); await closeSheet(page);
+    await click(page, '#adjust'); await sheetIs(page, 'pane-noise', true); await see('#adsec', 'Adjust opens the remembered tab'); await closeSheet(page);
+    assert((await focused(page)) === 'adjust', 'focus did not return to Adjust: ' + await focused(page));
     await click(page, '#mseg button[data-v="tone"]');
-    for (const [opener, sheet, closer] of [['#setbtn', '#setsheet', '#setx'], ['#dfreq', '#fsheet', '#fshx'], ['#dnote', '#pick', '#pickx'], ['#gpresets', '#psheet', '#psx'], ['#timerchip', '#slsheet', '#slx'], ['#aboutbtn', '#absheet', '#abx']]) {
-      if (opener === '#aboutbtn') { await listenFor(page, 'note'); await click(page, '#pseg button[data-v="find"]'); }
+    for (const [opener, sheet, closer, on] of [['#setbtn', '#setsheet', '#setx'], ['#dfreq', '#fsheet', '#fshx'], ['#dnote', '#pick', '#pickx'], ['#gpresets', '#psheet', '#psx', 'p-keys'], ['#timerchip', '#slsheet', '#slx'], ['#aboutbtn', '#absheet', '#abx', 'src-panel']]) {
+      if (on === 'src-panel') { await listenFor(page, 'note'); await click(page, '#pseg button[data-v="find"]'); }
+      if (on) await openPanel(page, on);
       await click(page, opener); await see(sheet, sheet); await click(page, closer);
       assert(!(await visible(page, sheet)), sheet + ' did not close');
+      if (on) await closeSheet(page);
     }
     await click(page, '.tab[data-tab="level"]'); await see('#view-listen', 'back to Level');
     noErrors(page);
@@ -258,9 +280,11 @@ async function main() {
     await page.waitForFunction(() => /Strongest pitch: 1\.00 kHz/.test(document.getElementById('pitch').textContent), null, { timeout: 5000 });
     await click(page, '#dialw'); assert((await text(page, '#holdt')) === 'Held', 'dial did not hold');
     await click(page, '#dialw');
+    await openPanel(page, 'p-echo');
     await click(page, '#echobtn');
     await page.waitForFunction(() => document.getElementById('echo-st').textContent === 'Waiting', null, { timeout: 5000 });
     await click(page, '#echobtn'); // cancel
+    await closeSheet(page);
     await click(page, '#setbtn');
     const [dl] = await Promise.all([page.waitForEvent('download'), click(page, '#export')]);
     const csv = fs.readFileSync(await dl.path(), 'utf8');
@@ -312,6 +336,11 @@ async function main() {
     await click(page, '#gadapt');
     await page.waitForFunction(() => ['run', 'fixed'].includes(window.__decibel.adState().phase), null, { timeout: 15000 });
     assert(await page.evaluate(() => window.__decibel.mic().listening && window.__decibel.state().playing), 'adaptive should be listening and playing');
+    await sheetIs(page, 'pane-noise', true); await see(page, '#adpanel', 'the Adaptive panel');
+    // in the night mode the sheet and the key docked over it stay above the dimmer
+    assert(await page.evaluate(() => { document.documentElement.classList.add('addim'); const z = id => Number(getComputedStyle(document.getElementById(id)).zIndex), ok = z('pane-noise') > z('nightdim') && z('playrow') > z('pane-noise'); document.documentElement.classList.remove('addim'); return ok; }), 'the sheet is not lifted above the night dimmer');
+    await see(page, '#gplay2', 'Play docked over the open Sound sheet');
+    await closeSheet(page);
     await click(page, '#gadapt');
     assert(await page.evaluate(() => window.__decibel.adState().phase === 'off' && !window.__decibel.mic().listening), 'adaptive did not stop cleanly');
     noErrors(page);
@@ -327,11 +356,12 @@ async function main() {
     assert((await text(page, '#dfv')) === '1000.00', 'typed frequency not shown');
     await click(page, '#dnote'); await click(page, '#pgrid button[data-pc="9"]');
     assert(/^\d+\.00$/.test(await text(page, '#dfv')), 'note picker did not set an A');
+    await openPanel(page, 'p-keys');
     await click(page, '#kadd');
     assert(await page.locator('#lchips .lchip').count() === 2, 'second tone not added');
     await click(page, '#gpresets'); await click(page, '#gsave'); await click(page, '#psx');
     assert(await page.evaluate(() => JSON.parse(localStorage.getItem('decibel:presets')).length === 1), 'preset not saved');
-    await click(page, '#gplay');
+    await click(page, '#gplay2');
     assert((await text(page, '#statl')) === 'Off', 'tone did not stop');
     noErrors(page);
     await page.context().close();
@@ -376,7 +406,8 @@ async function main() {
     const page = await open(b);
     await listenFor(page, 'note');
     await startListening(page);
-    await page.waitForSelector('#pf-cards .cbe[data-id="smoke"]', { timeout: 30000 });
+    await page.waitForSelector('#pf-cards .cbe[data-id="smoke"]', { state: 'attached', timeout: 30000 });
+    await openPanel(page, 'src-panel'); await see(page, '#pf-cards .cbe[data-id="smoke"]', 'the smoke alarm card');
     assert(/Smoke alarm/.test(await text(page, '#pf-cards .cbe[data-id="smoke"] h3')), 'card title');
     assert(/911/.test(await text(page, '#pf-cards .cbe[data-id="smoke"] p')), 'the card should say to call 911');
     noErrors(page);
@@ -439,7 +470,12 @@ async function main() {
     await page.waitForSelector('#safetybtn:not([hidden])', { timeout: 30000 });
     assert(/smoke alarm/i.test(await text(page, '#safety-t')), 'banner title is not the card title');
     await click(page, '#pseg button[data-v="tune"]');
-    await see(page, '#safetybtn', 'banner in Tune'); await see(page, '#src-panel', 'Possible sources in Tune while alarmed');
+    await see(page, '#safetybtn', 'banner in Tune'); await see(page, '#tab-src-panel', 'Possible sources in Tune while alarmed');
+    await click(page, '#safetybtn'); await sheetIs(page, 'more-note', true);
+    await see(page, '#pf-cards .cbe[data-id="smoke"]', 'the banner opens the card');
+    assert((await focused(page)) === 'tab-src-panel', 'focus should be on the sheet tab: ' + await focused(page));
+    await closeSheet(page);
+    assert((await focused(page)) === 'safetybtn', 'focus should return to the banner: ' + await focused(page));
     await click(page, '#pseg button[data-v="find"]');
     await click(page, '#go'); await statusIs(page, 'Off');
     await page.waitForSelector('#safetybtn', { state: 'hidden', timeout: 5000 });
@@ -467,11 +503,168 @@ async function main() {
         await click(page, '.tab[data-tab="' + nav + '"]');
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert(over <= 0, nav + ' scrolls sideways at ' + size.width + ' by ' + over);
-        const small = await page.$$eval('.tabbar .tab, .keyrow .pill, .chips button, .toggle button, .topbar button', l => l.filter(e => e.offsetParent || e.getClientRects().length)
+        const small = await page.$$eval('.tabbar .tab, .keyrow .pill, .chips button, .toggle button, .topbar button, .drawer .grab, .dtabs button', l => l.filter(e => e.offsetParent || e.getClientRects().length)
           .map(e => [e.id || e.textContent.trim(), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] && (x[1] < 43 || x[2] < 43)));
         assert(!small.length, nav + ' at ' + size.width + ': small targets ' + JSON.stringify(small));
       }
     }
+  });
+
+  await test('sheet: opens and closes by tap, Escape, scrim and drag; behind it is inert; the tab is remembered', async () => {
+    const page = await open(quiet);
+    const grab = '#more-loud .grab';
+    const inert = () => page.evaluate(() => [...document.querySelectorAll('.hero')].every(h => h.inert));
+    const expanded = () => page.$eval(grab, b => b.getAttribute('aria-expanded'));
+    const top = () => page.$eval('#more-loud', e => e.getBoundingClientRect().top);
+    const rest = await top();
+    assert(!(await visible(page, '#leq')) && !(await inert()), 'the sheet should start closed');
+    await click(page, grab); await sheetIs(page, 'more-loud', true);
+    assert((await expanded()) === 'true' && await inert() && await visible(page, '#leq'), 'tap did not open the sheet');
+    assert((await focused(page)) === 'tab-p-read', 'focus did not move to the selected tab: ' + await focused(page));
+    const share = await page.evaluate(() => document.getElementById('more-loud').offsetHeight / (innerHeight - document.querySelector('.topbar').offsetHeight - document.querySelector('.tabbar').offsetHeight));
+    assert(share > 0.8 && share < 0.9, 'open height is ' + share.toFixed(2) + ' of the screen area');
+    assert(await page.$eval('#more-loud .dscroll', e => e.scrollHeight > e.clientHeight), 'the open sheet should scroll inside');
+    await closeSheet(page);
+    assert((await expanded()) === 'false' && !(await inert()) && (await focused(page)) === 'grab', 'Escape: ' + await focused(page));
+    await click(page, grab); await sheetIs(page, 'more-loud', true);
+    await page.mouse.click(200, 70); await sheetIs(page, 'more-loud', false);
+    assert(!(await inert()), 'still inert after closing on the scrim');
+    // drag up from the head, then down again
+    const drag = async dy => {
+      const r = await page.$eval(grab, e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+      await page.mouse.move(r[0], r[1]); await page.mouse.down();
+      for (let i = 1; i <= 8; i++) { await page.mouse.move(r[0], r[1] + dy * i / 8); await sleep(20); }
+      await page.mouse.up();
+    };
+    await drag(-450); await sheetIs(page, 'more-loud', true);
+    assert(await inert() && (await top()) < rest - 300, 'drag did not open the sheet');
+    await drag(450); await sheetIs(page, 'more-loud', false);
+    assert(!(await inert()) && Math.abs((await top()) - rest) < 1, 'drag did not close the sheet');
+    await drag(-40); await sheetIs(page, 'more-loud', false);
+    // canvases have a size once their panel shows, and the tab is kept
+    await startListening(page); await sleep(700);
+    for (const [panel, canvas] of [['p-min', '#trace'], ['p-bands', '#spec']]) {
+      await openPanel(page, panel);
+      assert(await page.$eval(canvas, c => c.width > 100 && c.height > 100), canvas + ' was not drawn');
+    }
+    assert(/^63 Hz, rumble, -?\d+ decibels$/.test(await page.$eval('#bands button', b => b.getAttribute('aria-label'))), 'band name has no level');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.getElementById('tab-p-bands').getAttribute('aria-selected') === 'true');
+    assert(await page.evaluate(() => JSON.parse(localStorage.getItem('decibel:sheet')).level === 'p-bands'), 'sheet tab not saved');
+    assert(!(await visible(page, '#spec')), 'the sheet should start closed after a reload');
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('tab lists: roles, panels and arrow keys', async () => {
+    const page = await open(quiet);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].filter(t => { const p = document.getElementById(t.getAttribute('aria-controls')); return !p || p.getAttribute('role') !== 'tabpanel' || t.parentElement.getAttribute('role') !== 'tablist'; }).map(t => t.id));
+    assert(!bad.length, 'tabs without a panel: ' + bad.join(', '));
+    const selected = list => page.$$eval(list + ' [role="tab"][aria-selected="true"]', l => l.map(t => t.id).join());
+    const walk = async (list, from, steps) => {
+      await page.focus('#' + from);
+      for (const [key, want] of steps) {
+        await page.keyboard.press(key);
+        assert((await selected(list)) === want && (await focused(page)) === want, list + ' ' + key + ': selected ' + await selected(list) + ', focus ' + await focused(page));
+        assert((await page.$$(list + ' [role="tab"][tabindex="0"]')).length === 1, list + ' should have one tab stop');
+      }
+    };
+    await walk('#more-loud .dtabs', 'tab-p-read', [['ArrowRight', 'tab-p-min'], ['End', 'tab-p-echo'], ['ArrowRight', 'tab-p-read'], ['ArrowLeft', 'tab-p-echo'], ['Home', 'tab-p-read']]);
+    assert(!(await page.$('.drawer.open')), 'arrows should not open the sheet');
+    await listenFor(page, 'note');
+    await walk('#pseg', 't-find', [['ArrowRight', 't-tune'], ['ArrowLeft', 't-find'], ['End', 't-tune'], ['Home', 't-find']]);
+    await listenFor(page, 'where');
+    await walk('#fmode', 't-radar', [['ArrowRight', 't-closer'], ['ArrowLeft', 't-radar']]);
+    await click(page, '.tab[data-tab="sound"]');
+    await walk('#mseg', 't-tone', [['ArrowLeft', 't-noise'], ['ArrowRight', 't-tone']]);
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('focus is trapped in an open sheet and a dialog, and returned; dialogs have names', async () => {
+    const page = await open(quiet);
+    const where = () => page.evaluate(() => { const a = document.activeElement; return a.closest('#more-loud') ? 'sheet' : a.closest('#keyrow') ? 'dock' : a.closest('#setsheet') ? 'dialog' : 'outside: ' + (a.id || a.tagName); });
+    const tabRound = async (n, ok, what) => {
+      const seen = new Set();
+      for (let i = 0; i < n; i++) { await page.keyboard.press(i % 7 === 6 ? 'Shift+Tab' : 'Tab'); const w = await where(); seen.add(w); assert(ok.includes(w), what + ': focus went ' + w); }
+      return seen;
+    };
+    await click(page, '#more-loud .grab'); await sheetIs(page, 'more-loud', true);
+    const seen = await tabRound(30, ['sheet', 'dock'], 'sheet');
+    assert(seen.has('sheet') && seen.has('dock'), 'the docked Listen key should be reachable with the sheet open');
+    await page.keyboard.press('Shift+Tab'); await tabRound(6, ['sheet', 'dock'], 'sheet, backwards');
+    await closeSheet(page);
+    await page.focus('#setbtn'); await page.keyboard.press('Enter');
+    assert((await where()) === 'dialog', 'focus did not move into Settings');
+    assert(await page.evaluate(() => [...document.querySelectorAll('body > header, body > main, body > nav')].every(e => e.inert)), 'the page behind a dialog is not inert');
+    await tabRound(30, ['dialog'], 'Settings');
+    const unnamed = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter(d => { const l = document.getElementById(d.getAttribute('aria-labelledby')); return !l || !l.textContent.trim(); }).length);
+    assert(!unnamed, unnamed + ' dialogs without a name');
+    await page.keyboard.press('Escape');
+    assert((await focused(page)) === 'setbtn' && await page.evaluate(() => !document.querySelector('main').inert), 'focus not returned from Settings: ' + await focused(page));
+    // an info popover
+    await openPanel(page, 'p-read');
+    await click(page, '#p-read .info >> nth=0');
+    assert(await visible(page, '#pop') && await page.$eval('#p-read .info', b => b.getAttribute('aria-expanded') === 'true' && b.getAttribute('aria-describedby') === 'pop'), 'no popover');
+    await page.keyboard.press('Escape');
+    assert(!(await visible(page, '#pop')) && await page.$('#more-loud.open'), 'Escape should close the popover and leave the sheet');
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('Overtones is worked out only while its panel is open', async () => {
+    const page = await open(quiet);
+    await listenFor(page, 'note'); await click(page, '#pseg button[data-v="tune"]');
+    const rows = () => page.locator('#tp-body tr').count();
+    assert((await rows()) === 0, 'drawn while the sheet is closed');
+    await openPanel(page, 'tp-wrap');
+    assert((await rows()) === 10 && await page.$eval('#tp-chart', c => c.width > 100), 'not drawn when opened');
+    await closeSheet(page);
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('at 360x700 nothing is hidden behind the sheet or the pill, and toasts cover no control', async () => {
+    const page = await open(quiet);
+    await page.setViewportSize({ width: 360, height: 700 });
+    const check = async what => {
+      const bad = await page.evaluate(() => {
+        scrollTo(0, 0);
+        const box = e => e.getBoundingClientRect(), vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+        const d = [...document.querySelectorAll('.drawer')].find(e => vis(e)), pill = [...document.querySelectorAll('.keyrow .pill')].filter(vis), out = [];
+        const top = box(d).top, nav = box(document.querySelector('.tabbar')).top;
+        const hero = [...document.querySelectorAll('.hero')].find(vis);
+        for (const e of hero.querySelectorAll('.title, .face, .face > *, .face button, .face canvas, .chips button, .gstat button, .caught, .tstr button')) if (vis(e) && box(e).height && box(e).bottom > top + 0.5) out.push((e.id || e.className) + ' ends ' + Math.round(box(e).bottom) + ', sheet at ' + Math.round(top));
+        for (const t of d.querySelectorAll('.dtabs button')) if (vis(t) && (box(t).bottom > nav || pill.some(p => box(t).bottom > box(p).top))) out.push('tab ' + t.textContent + ' behind the dock');
+        if (vis(d.querySelector('.dscroll'))) out.push('sheet content shows at rest');
+        if (document.documentElement.scrollHeight > innerHeight) out.push('page scrolls ' + (document.documentElement.scrollHeight - innerHeight));
+        return out;
+      });
+      assert(!bad.length, what + ': ' + bad.join('; '));
+    };
+    const toastClear = async what => {
+      const hit = await page.evaluate(() => {
+        const t = document.getElementById('toast'); if (t.hidden) return ['no toast'];
+        const a = t.getBoundingClientRect();
+        return [...document.querySelectorAll('button, input, select')].filter(b => { if (!b.getClientRects().length || getComputedStyle(b).visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).map(b => b.id || b.textContent.trim());
+      });
+      assert(!hit.length, what + ': the toast covers ' + hit.join(', '));
+    };
+    await check('Level, idle');
+    for (const nav of ['pitch', 'dir', 'level']) { await click(page, '.tab[data-tab="' + nav + '"]'); await check(nav + ', idle'); }
+    await startListening(page); await check('Level');
+    await listenFor(page, 'note'); await check('Find');
+    await click(page, '#pseg button[data-v="tune"]'); await check('Tune');
+    await click(page, '#tmode'); await check('Several notes'); await click(page, '#tmode');
+    await click(page, '#setbtn'); await click(page, '#inseg button[data-v="guitar"]'); await click(page, '#setx'); await check('Tune with guitar strings');
+    await listenFor(page, 'where'); await check('Direction');
+    await click(page, '.tab[data-tab="sound"]'); await check('Tone, listening');
+    await click(page, '#mseg button[data-v="noise"]'); await check('Noise');
+    await click(page, '#gplay'); await click(page, '#timerchip'); await click(page, '#slseg button[data-m="15"]');
+    await toastClear('Noise with the timer toast'); await check('Noise with the timer');
+    await click(page, '#status'); await statusIs(page, 'Playing'); await click(page, '#gplay'); await check('Noise stopped');
+    noErrors(page);
+    await page.context().close();
   });
 
   await test('service worker registers, caches under decibel-, and the app opens offline', async () => {

@@ -9,10 +9,19 @@ export const discl = (btn, body, key, cb) => {
   $(btn).onclick = () => { const open = $(body).hidden; setDiscl(btn, body, open); save(key, open); if (cb) cb(open); };
 };
 
+// ---- tab lists (the title toggles): the chosen tab, its place in the tab order, and the name of the panel it shows ----
+export function markTabs(list, value) {
+  list.querySelectorAll('[role="tab"]').forEach(b => {
+    const on = b.dataset.v === value;
+    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    const panel = on && $(b.getAttribute('aria-controls')); if (panel) panel.setAttribute('aria-labelledby', b.id);
+  });
+}
+
 // ---- segmented keys ----
 export function seg(id, value, set) {
   const ids = [].concat(id), els = ids.map($);
-  const sync = v => els.forEach(el => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)));
+  const sync = v => els.forEach(el => el.getAttribute('role') === 'tablist' ? markTabs(el, v) : el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)));
   sync(value);
   els.forEach(el => el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sync(b.dataset.v); set(b.dataset.v); }));
   return sync;
@@ -21,17 +30,22 @@ export function seg(id, value, set) {
 // ===================== Sheets =====================
 const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'absheet'];
 let sheetOpener = null;
-export const setSheetOpener = o => { sheetOpener = o; };
+// While a dialog is open everything behind it is inert. Focus moves in, stays in, and goes back where it came from.
+const behind = on => document.querySelectorAll('body > header, body > main, body > nav').forEach(el => { el.inert = on; });
 export const openSheet = (id, opener, focusEl) => {
-  $(id).hidden = false; sheetOpener = opener || null;
+  $(id).hidden = false; sheetOpener = opener || document.activeElement;
   const first = focusEl || $(id).querySelector('button:not(:disabled),input,select');
   if (first) first.focus();
+  behind(true);
 };
-export function closeSheets(refocus = true) {
+export function closeSheets() {
   const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
-  $(open).hidden = true; const o = sheetOpener; sheetOpener = null;
+  $(open).hidden = true; behind(false);
+  const o = sheetOpener; sheetOpener = null;
   if (open === 'pick') forgetPick();
-  if (refocus && o && o.isConnected) o.focus();
+  // never leave focus on the page itself: if the opener has gone, the current tab takes it
+  const back = o && o !== document.body && o.isConnected && o.getClientRects().length && !o.disabled ? o : document.querySelector('.tab[aria-current="page"]');
+  if (back) back.focus({ preventScroll: true });
 }
 
 // ---- ruler: one touch-native scrubber, used for frequency (log) and meter target (linear dB) ----

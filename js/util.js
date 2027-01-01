@@ -82,7 +82,14 @@ export const cstr = c => (c >= 0 ? '+' : '-') + Math.abs(Math.round(c));
 
 // ---- toast ----
 let toastT = 0;
-export const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, Math.min(2200, Math.max(1300, t.length * 60))); }; // short, and in the top bar, clear of the controls
+// Toasts sit in the header, over the wordmark and short of the first control there, so they never cover one.
+function placeToast(el) {
+  const left = ($('setbtn').closest('header').getBoundingClientRect().left || 0) + 8;
+  const stops = [$('status'), ...document.querySelectorAll('.keyrow .pill')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top < 56 && r.left > left);
+  el.style.left = left + 'px';
+  el.style.width = Math.max(120, Math.min(360, Math.min(innerWidth, ...stops.map(r => r.left)) - left - 8)) + 'px';
+}
+export const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; placeToast(el); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, Math.min(2200, Math.max(1300, t.length * 60))); }; // short
 
 // Adaptive noise cuts narrow holes in the noise at these pitches (see adaptive.js).
 export const AD_NOTCH = [1200, 2500, 4500];

@@ -305,7 +305,7 @@ function closerCalc(now) {
 // ---- drawing ----
 function findRender(now) {
   if (tab !== 'find') return;
-  const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 320, Math.max(200, cv.parentElement.clientHeight)); if (w <= 0) return; // the room the face leaves for the plot
+  const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 320, Math.max(140, cv.parentElement.clientHeight)); if (w <= 0) return; // the room the face leaves for the plot
   const r = fd.h0 === null ? 0 : mod(fd.h - fd.h0), closer = fd.mode === 'closer', res = fd.res;
   let big = '--', dim = true, sub = '', turn = '', on = false, cells = ['--', '--', '--'], an = null;
   if (closer) {
