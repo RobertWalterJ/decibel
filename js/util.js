@@ -81,7 +81,7 @@ export const two = n => String(n).padStart(2, '0');
 export const cstr = c => (c >= 0 ? '+' : '-') + Math.abs(Math.round(c));
 
 // ---- toast ----
-let toastT = 0;
+let toastT = 0, toastArm = null, toastHeld = false; // toastArm restarts the clock of a toast with an action; toastHeld: focus listeners are on
 // Toasts sit in the header, over the wordmark and short of the first control there, so they never cover one.
 function placeToast(el) {
   const left = ($('setbtn').closest('header').getBoundingClientRect().left || 0) + 8;
@@ -89,7 +89,21 @@ function placeToast(el) {
   el.style.left = left + 'px';
   el.style.width = Math.max(120, Math.min(360, Math.min(innerWidth, ...stops.map(r => r.left)) - left - 8)) + 'px';
 }
-export const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; placeToast(el); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, Math.min(2200, Math.max(1300, t.length * 60))); }; // short
+// A toast may carry one action (View, Undo). That one stays 5 s, and waits while its button has the focus.
+export function toast(t, action, spoken) {
+  const el = $('toast'), ms = action ? 5000 : Math.min(2200, Math.max(1300, t.length * 60));
+  const hide = () => { clearTimeout(toastT); el.hidden = true; };
+  const arm = () => { clearTimeout(toastT); toastT = setTimeout(hide, ms); };
+  el.textContent = t; el.classList.toggle('act', !!action); toastArm = null;
+  if (!toastHeld) { toastHeld = true; el.addEventListener('focusin', () => { if (toastArm) clearTimeout(toastT); }); el.addEventListener('focusout', () => { if (toastArm) toastArm(); }); }
+  if (action) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+    b.onclick = () => { hide(); action.run(); };
+    el.append(b); toastArm = arm;
+  }
+  el.hidden = false; placeToast(el); arm();
+  const sr = $('toastsr'); sr.textContent = ''; setTimeout(() => { sr.textContent = spoken || t; }, 50); // emptied first, so the same words are said again
+}
 
 // Adaptive noise cuts narrow holes in the noise at these pitches (see adaptive.js).
 export const AD_NOTCH = [1200, 2500, 4500];

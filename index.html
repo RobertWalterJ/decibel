@@ -41,6 +41,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 <link rel="modulepreload" href="js/direction.js">
 <link rel="modulepreload" href="js/find.js">
 <link rel="modulepreload" href="js/find-rules.js">
+<link rel="modulepreload" href="js/log.js">
 </head>
 <body>
 <header class="topbar">
@@ -81,6 +82,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
       <div class="title"><h2>Level</h2><span class="lab">A-weighted</span></div>
       <div class="slot"></div>
       <section class="screen face" aria-label="Sound level">
+        <div class="snaprow"><button id="snap-level" class="snap" type="button" aria-label="Save snapshot to Log" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
         <div class="mtop"><span class="lab hcap" id="holdcap"><i class="led"></i><span id="holdt">Tap to hold</span></span></div>
         <div class="lvl">
           <div id="dialbox">
@@ -112,6 +114,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
       <div class="slot"></div>
       <section class="screen face" id="pface" aria-label="Pitch reading">
         <div id="safety" role="alert"><button id="safetybtn" type="button" hidden><b id="safety-t"></b><span id="safety-p"></span><span class="go">Tap for what to do</span></button></div>
+        <div class="snaprow"><button id="snap-pitch" class="snap" type="button" aria-label="Save snapshot to Log" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
         <div class="mode" id="pf-screen" role="tabpanel" aria-labelledby="t-find">
           <div class="mtop"><span class="lab">Strongest pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
           <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
@@ -313,6 +316,22 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <h4>Pitch to follow</h4>
         <p class="note">Low pitches bend around you, so the direction will be vague. Mid covers voices and most everyday sounds, 250 Hz to 2 kHz. High, everything above 2 kHz, is best for direction.</p>
       </section>
+    </div>
+  </div>
+
+  <!-- ============ Log ============ -->
+  <div class="view" id="view-log" hidden>
+    <div class="logpage">
+      <div class="title"><h2>Log</h2><span class="lab" id="logcount"></span></div>
+      <div class="slot"></div>
+      <p class="logmsg" id="logbroken" hidden>The saved log could not be read. It has been left as it is. Delete all starts a new one.</p>
+      <p class="logmsg" id="logempty">No snapshots yet. Tap the camera on Level or Pitch to keep a reading.</p>
+      <ul id="loglist" aria-label="Snapshots, newest first" hidden></ul>
+      <div class="logfoot">
+        <button id="logcsv" class="key" type="button">Export log (CSV)</button>
+        <button id="logclear" class="key" type="button">Delete all</button>
+      </div>
+      <p class="lab logwhere">Saved on this device only.</p>
     </div>
   </div>
 
@@ -535,7 +554,18 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="scrim" id="logfull" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lft" aria-describedby="lfp">
+    <div class="sh"><div class="lab" id="lft">Log is full</div><button type="button" class="key" id="lfx" aria-label="Close">&times;</button></div>
+    <p class="note" id="lfp">The log holds 200 snapshots, so this one was not saved. Nothing has been deleted. Export or delete some, or clear the log.</p>
+    <button id="lfview" class="key primary" type="button">Open Log</button>
+    <button id="lfcsv" class="key big" type="button">Export log (CSV)</button>
+    <button id="lfclear" class="key big" type="button">Delete all snapshots</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="sr" id="toastsr" role="status"></div>
 <div class="drawerscrim" id="drawerscrim" hidden></div>
 <div class="pop" id="pop" role="tooltip" hidden></div>
 <div class="nightdim" id="nightdim" hidden></div>
@@ -546,6 +576,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     <button type="button" class="tab" data-tab="pitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h3l3-11 4 13 2-6 2 4h4"/></svg><span>Pitch</span></button>
     <button type="button" class="tab" data-tab="dir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Direction</span></button>
     <button type="button" class="tab" data-tab="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span>Sound</span></button>
+    <button type="button" class="tab" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Log</span><i class="badge" id="logbadge" hidden></i><span class="sr" id="lognew" hidden>, new</span></button>
   </div>
 </nav>
 

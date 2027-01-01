@@ -264,6 +264,18 @@ export function pfDraw() { // a full redraw, used when nothing is moving (theme,
   pfDrawSpec(); pfCursor();
 }
 
+// The reading on the face, for the Log, with the spectrum reduced to 48 points and the peak marked.
+export function pfSnap() {
+  const r = PF.read; if (!r || !r.hz || !PF.cols || !PF.view) return null;
+  const spark = [];
+  for (let i = 0; i < 48; i++) {
+    let m = PF_SP_MIN;
+    for (let x = Math.floor(i * PF.cols / 48), end = Math.floor((i + 1) * PF.cols / 48); x < end; x++) m = Math.max(m, colDb(x, PF.view));
+    spark.push(Math.round((cl(m, PF_SP_MIN, PF_SP_MAX) - PF_SP_MIN) / (PF_SP_MAX - PF_SP_MIN) * 255));
+  }
+  return { kind: 'find', value: $('pf-num').textContent + ' ' + $('pf-unit').textContent, sub: $('pf-sub').textContent.replace(/\s+/g, ' '), spark, mark: cl(Math.floor(xOfF(r.hz, PF.cols) / PF.cols * 48), 0, 47) };
+}
+
 // ---- tap to read a pitch from either graph ----
 function pickText() {
   const x = cl(Math.round(xOfF(PF.pick, PF.cols)), 0, PF.cols - 1), v = PF.view ? colDb(x, PF.view) : -200;

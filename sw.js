@@ -1,10 +1,10 @@
-const OWN = 'decibel-v25';
+const OWN = 'decibel-v26';
 const SHELL = ['./', './index.html', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './fonts/doto.woff2', './fonts/space-grotesk.woff2', './fonts/space-mono-400.woff2', './fonts/space-mono-700.woff2',
   './css/base.css', './css/components.css', './css/screens.css', './css/overlays.css',
   './js/main.js', './js/util.js', './js/widgets.js', './js/mic.js', './js/micpick.js', './js/shell.js', './js/sheet.js', './js/meter.js', './js/bands.js', './js/echo.js',
   './js/generator.js', './js/make.js', './js/adaptive.js', './js/timer.js', './js/dsp.js', './js/tuner.js', './js/direction.js',
-  './js/find.js', './js/find-rules.js', './js/capture-worklet.js'];
+  './js/find.js', './js/find-rules.js', './js/log.js', './js/capture-worklet.js'];
 
 // Pages whose navigation was answered from the cache. Their files come from the cache too, so one load never mixes two versions.
 const fromCache = new Set();

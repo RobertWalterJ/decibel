@@ -8,7 +8,7 @@ To install on Android, open that address in Chrome and choose Install app (or Ad
 
 ## What it does
 
-Four tabs along the bottom. One **Listen** button turns the microphone on for the first three, and the header always says when it is on (tap that to stop it from any screen). The details for each screen are in a sheet at the bottom: drag it up or tap one of its tabs, and swipe it down to close it.
+Five tabs along the bottom. One **Listen** button turns the microphone on for the first three, and the header always says when it is on (tap that to stop it from any screen). The details for each of the first four screens are in a sheet at the bottom: drag it up or tap one of its tabs, and swipe it down to close it.
 
 - **Level:** a dial from 20 to 120 dB(A) with a plain description. Tap the dial or **Hold** to keep a reading. **Full dose** estimates how long a full daily noise dose would take at the last minute's level, and **Session** how much has been recorded since reset. The sheet has the average, highest, lowest, L10, L90 and peak, the last minute, octave bands from 63 Hz to 16 kHz and an echo time test (clap once).
 - **Pitch, Find:** the main pitch, a spectrum and a 15 second waterfall. **Track peak** keeps the strongest peak for sounds that come and go. Up to three suggestions say what might be making it (a hum, a fan, an alarm pattern, insects, electronics). They are simple rules, not identification. A match that sounds like an alarm is also shown across the top of the screen.
@@ -17,6 +17,7 @@ Four tabs along the bottom. One **Listen** button turns the microphone on for th
 - **Sound, Noise:** white, pink or brown, or a blend, shaped with low tone, high tone, width and swell. **Adaptive noise** listens to the room and sets the level, holding it to the **Maximum level** you choose (80 dB(A) by default). That level is an estimate, not a measurement at your ear.
 - **Sound, Tone:** up to four tones from 20 Hz to 20 kHz in sine, square, triangle or sawtooth.
 - **Timer:** fades the sound out and stops.
+- **Log and snapshots:** tap the camera on Level or Pitch to keep a reading, with its time, the microphone used and a small trace or spectrum. Add a note, delete (with Undo) and export the lot as CSV. It holds 200; when it is full it says so and asks, and nothing is removed for you.
 
 Start quiet. High tones and square or sawtooth waves can sound much louder than you expect.
 
@@ -26,7 +27,7 @@ Start quiet. High tones and square or sawtooth waves can sound much louder than 
 
 ## Privacy
 
-All processing happens on your device. No audio leaves the phone, and none is recorded. There is no analytics, no tracking and no account. Settings are saved in the browser on your device, and a readings file is created only when you tap Export. The app's files come from GitHub Pages, which, like any web host, sees the requests for them.
+All processing happens on your device. No audio leaves the phone, and none is recorded. There is no analytics, no tracking and no account. Settings, and the snapshots and notes in the Log, are saved only in the browser on your phone, and a file is created only when you tap Export. Clearing the site's data in the browser removes them, so export what you want to keep. The app's files come from GitHub Pages, which, like any web host, sees the requests for them.
 
 ## Limits
 

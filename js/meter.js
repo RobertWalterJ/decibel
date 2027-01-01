@@ -21,6 +21,7 @@ export let S = [], rows = [], sec = null, dose = 0, held = false, sampPk = 0, la
 let sessKey = null; // calibration key of the microphone this session was recorded with
 const sessOff = () => offsetFor(sessKey === null ? offKey : sessKey);
 const history = []; // [time, db]
+let heldTrace = null, shownDb = null, numRaf = 0; // for snapshots: the trace when Hold was pressed, and the level on the dial
 export let lastDb = null, peak = null, peakT = 0, lastText = 0, settleUntil = 0, gapSince = 0, lastDraw = 0;
 const nd = { x: null, v: 0 }; // needle position and velocity
 
@@ -115,6 +116,7 @@ function reset() {
   ['min','leq','max','l10','l90','pk'].forEach(id => $(id).textContent = '--'); $('dur').textContent = '0:00';
   expoSet('expo', 'Full dose', '--'); expoSet('dose', 'Session', '--');
   if (!ctx) {
+    shownDb = null; cancelAnimationFrame(numRaf);
     $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Not listening'; lastDb = null; nd.x = null; nd.v = 0;
     dialTxt = 'no reading'; setDialLabel(); $('dialw').removeAttribute('data-needle');
     drawDial();
@@ -198,7 +200,7 @@ function render(db, now, dt) {
   if (!document.hidden && now - lastDraw >= 48) { lastDraw = now; drawDial(); drawTrace(); } // about 20 frames a second is plenty, and saves battery
   if (now - lastText > 200) {
     lastText = now; updateChip(db);
-    $('num').textContent = db.toFixed(0);
+    showNum(db);
     $('num').style.color = colorFor(db);
     $('ref').textContent = describe(db); if (tab === 'meter') announce(db.toFixed(0) + ' ' + unitText() + ', ' + describe(db));
     $('dialw').setAttribute('data-needle', nd.x.toFixed(1));
@@ -215,6 +217,26 @@ function render(db, now, dt) {
     $('dur').textContent = m + ':' + String(s).padStart(2, '0');
     exposureText();
   }
+}
+
+// A jump of 2 dB or more counts across in 120 ms, well inside the 200 ms between readings, so no change is held back.
+function showNum(db) {
+  const el = $('num'), from = Number(el.textContent);
+  cancelAnimationFrame(numRaf); shownDb = db;
+  if (reduced.matches || el.textContent === '--' || Math.abs(db - from) < 2) { el.textContent = db.toFixed(0); return; }
+  const t0 = performance.now(), step = now => {
+    const k = Math.min(1, Math.max(0, now - t0) / 120);
+    el.textContent = (from + (db - from) * k).toFixed(0);
+    if (k < 1) numRaf = requestAnimationFrame(step);
+  };
+  numRaf = requestAnimationFrame(step);
+}
+// The reading on the dial, for the Log, with the last minute's trace as 48 points on the same 30 to 110 scale as the graph.
+export function levelSnap() {
+  if (shownDb === null) return null;
+  const t = held && heldTrace ? heldTrace : history, spark = [];
+  for (let i = 0; i < 48 && t.length > 1; i++) spark.push(Math.round((cl(t[Math.round(i / 47 * (t.length - 1))][1], 30, 110) - 30) / 80 * 255));
+  return { value: shownDb.toFixed(0) + ' ' + unitText(), sub: describe(shownDb), spark, mark: null, mic: sessKey };
 }
 
 function fmtDur(min) {
@@ -267,7 +289,7 @@ export function syncHold() {
   $('holdt').textContent = held ? 'Held' : 'Tap to hold'; $('holdcap').classList.toggle('on', held);
 }
 function setHold(on) {
-  held = on; syncHold(); syncStatus();
+  held = on; heldTrace = on ? history.slice() : null; syncHold(); syncStatus();
   if (!on && lastDb !== null) { lastDraw = 0; render(lastDb, performance.now(), 0.016); }
 }
 const toggleHold = () => { if (ctx) setHold(!held); };

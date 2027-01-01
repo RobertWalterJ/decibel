@@ -23,6 +23,7 @@ const tn = {
   lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
   nameKey: null, nameCand: null, nameCnt: 0, nc: null, last: 0, away: false, level: -120,
   tracks: new Map(), hist: [], sel: null, selEff: null, cres: null,
+  trail: [], heldTrail: [], // cents of the current note, for a snapshot's thumbnail
   pt: null, partsOn: false, pexag: false, // partsOn: the Overtones panel can be seen pnum: false, pg: [], pin: -1
 };
 export const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
@@ -75,7 +76,7 @@ export function tunerStop() {
   renderNote(null); renderChord(); renderParts(); syncTunerUI(); tunerDraw(0);
 }
 function tnResetNote() {
-  tn.est = []; tn.sm = null; tn.sdBuf = []; tn.stableSince = 0; tn.lastF = 0; tn.lastOk = 0; tn.disp = null; tn.snapStable = null;
+  tn.trail = []; tn.est = []; tn.sm = null; tn.sdBuf = []; tn.stableSince = 0; tn.lastF = 0; tn.lastOk = 0; tn.disp = null; tn.snapStable = null;
   tn.nameKey = null; tn.nameCand = null; tn.nameCnt = 0; tn.nc = null;
 }
 export function tunerKick() { if (tab === 'tuner') tunerDraw(0); }
@@ -117,7 +118,7 @@ function noteMiss(now) {
 }
 function noteAccept(f, now) {
   const lf = Math.log2(f);
-  if (tn.sm !== null && Math.abs(1200 * (lf - tn.sm)) > 50) { tn.est = []; tn.sdBuf = []; tn.sm = null; tn.stableSince = 0; } // a new note: start over at once
+  if (tn.sm !== null && Math.abs(1200 * (lf - tn.sm)) > 50) { tn.est = []; tn.sdBuf = []; tn.sm = null; tn.stableSince = 0; tn.trail = []; } // a new note: start over at once
   tn.est.push(lf); if (tn.est.length > 5) tn.est.shift();
   const med = median(tn.est);
   tn.sm = tn.sm === null ? med : tn.sm + 0.3 * (med - tn.sm);
@@ -128,6 +129,7 @@ function noteAccept(f, now) {
   const stable = !!tn.stableSince && now - tn.stableSince >= 1000;
   tn.lastF = Math.pow(2, tn.sm); tn.lastOk = now;
   const t = tnTarget(tn.lastF), d = { f: tn.lastF, m: t.m, idx: t.idx, cents: t.cents, sd, stable };
+  tn.trail.push(t.cents); if (tn.trail.length > 48) tn.trail.shift();
   tn.disp = d; tn.lastD = d; if (stable) tn.snapStable = d;
   if (!tn.hold) renderNote(d);
 }
@@ -169,9 +171,21 @@ function refreshNote() { // after a settings change, show the same pitch against
 }
 function tnToggleHold() {
   if (!tn.on || tn.mode !== 'note') return;
-  if (!tn.hold) { const s = tn.snapStable || tn.disp; if (!s) return; tn.hold = true; tn.frozen = s; renderNote(s, true); }
+  if (!tn.hold) { const s = tn.snapStable || tn.disp; if (!s) return; tn.hold = true; tn.frozen = s; tn.heldTrail = tn.trail.slice(); renderNote(s, true); }
   else { tn.hold = false; tn.frozen = null; if (tn.disp) renderNote(tn.disp, true); }
   syncTunerUI();
+}
+
+// What the face shows, for the Log: the note with its cents over the last moments, or the notes heard together.
+export function tunerSnap() {
+  if (tn.mode === 'chord') {
+    const list = shownNotes(); if (!list.length) return null;
+    const names = list.map(x => nmInfo(Math.round(midiOf(Math.pow(2, x.d.lf)))).name);
+    return { kind: 'tune', value: $('tc-name').textContent, sub: (names.length === 1 ? '1 note: ' : names.length + ' notes: ') + names.join(' '), spark: [], mark: null };
+  }
+  const d = tn.hold ? tn.frozen : tn.disp; if (!d || $('tn-l').textContent === '--') return null;
+  const spark = (tn.hold ? tn.heldTrail : tn.trail).map(c => Math.round((clamp(c, -50, 50) + 50) / 100 * 255));
+  return { kind: 'tune', value: nmInfo(d.m).name, sub: d.f.toFixed(2) + ' Hz · ' + fmtC(d.cents) + ' cents', spark, mark: null };
 }
 
 // strings

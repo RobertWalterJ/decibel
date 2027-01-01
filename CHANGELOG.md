@@ -2,20 +2,18 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
-## v25 (2027-01-01)
+## v24 to v26 (2027-01-01)
 
-- The details under each screen are now a sheet: drag it up or tap a tab to read them, and swipe down, tap outside or press Escape to close it. Each screen remembers its last tab.
-- Nothing at rest is hidden behind the Listen button, and messages appear in the header, clear of every control.
-- Keyboard and screen reader use: proper tabs with arrow keys, focus held in an open sheet or dialog and handed back afterwards, octave bars that say their level.
-- Information buttons explain each reading. Stronger sheet handle and night-vision slider tracks. Sound has a Play button under its open sheet.
+The redesign.
 
-## v24 (2027-01-01)
-
-- New layout: four tabs (Level, Pitch, Direction, Sound), one black instrument face per screen, a docked Listen button, and the details in plain panels underneath.
+- New layout: five tabs (Level, Pitch, Direction, Sound, Log), one black instrument face per screen and a docked Listen button. The details are in a sheet under each screen: drag it up or tap a tab, and swipe down, tap outside or press Escape to close it. Each screen remembers its last tab.
+- New Log: a snapshot button on Level and Pitch keeps the reading, the time, the microphone and a small trace. Add notes, delete with Undo, export as CSV. Up to 200, kept on the phone only.
 - The header always shows when the microphone is on, and tapping it stops listening from any screen.
-- An alarm-like match is now shown across the top of the Pitch screen, not only in the list of possible sources.
-- Landscape phones have a proper side-by-side layout, and the app keeps clear of the status and gesture bars.
-- Long messages no longer overflow the screen. The header theme button is gone: theme and night vision are in Settings.
+- An alarm-like match is shown across the top of the Pitch screen, not only in the list of possible sources.
+- Screens and tab underlines slide, unless your phone asks for reduced motion.
+- Keyboard and screen reader use: proper tabs with arrow keys, focus held in an open sheet or dialog and handed back afterwards, octave bars that say their level, information buttons that explain each reading.
+- Adaptive has its own switch in its panel. Landscape phones have a side-by-side layout, and the app keeps clear of the status and gesture bars.
+- The header theme button is gone: theme and night vision are in Settings.
 
 ## v23 (2026-12-31)
 

@@ -225,6 +225,19 @@ function openPop(b) {
   el.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px';
   el.style.top = (r.bottom + h + 8 > innerHeight - 64 ? r.top - h - 4 : r.bottom + 4) + 'px';
 }
+// One underline for each tab list, which slides to the chosen tab. The CSS draws it; this only says where.
+function indicator(list, place) {
+  const move = () => {
+    const t = list.querySelector('[role="tab"][aria-selected="true"]'); if (!t || !t.offsetWidth) return;
+    const [x, w] = place(t);
+    list.style.setProperty('--ix', x + 'px'); list.style.setProperty('--is', w / 100);
+    if (!list.classList.contains('slid')) requestAnimationFrame(() => list.classList.add('slid')); // no slide for the first placing
+  };
+  new MutationObserver(move).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
+  if (window.ResizeObserver) { const ro = new ResizeObserver(move); [list, ...list.querySelectorAll('[role="tab"]')].forEach(el => ro.observe(el)); }
+  move();
+}
+
 function buildInfo() {
   document.querySelectorAll('.cell[title]').forEach(cell => {
     const lab = cell.querySelector('.lab'), b = document.createElement('button'), head = document.createElement('div');
@@ -247,6 +260,8 @@ export function initSheets() {
 
   // the title toggles (Find and Tune, Radar and Compare, Noise and Tone) are tab lists too
   ['pseg', 'fmode', 'mseg'].forEach(id => tabKeys($(id), t => t.click()));
+  ['pseg', 'fmode', 'mseg'].forEach(id => indicator($(id), t => [t.offsetLeft + t.offsetWidth / 2 - 12, 24]));
+  drawers.forEach(d => indicator(d.list, t => [t.offsetLeft + 12, t.offsetWidth - 24]));
   // the octave bars are narrow, so the arrow keys walk them
   $('bands').addEventListener('keydown', e => {
     const bars = [...$('bands').children], i = bars.indexOf(e.target), step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];

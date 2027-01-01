@@ -1,5 +1,5 @@
 // The app frame: tabs, the single listening state, header mic status, banners, announcements, theme and night vision.
-import { $, colorFor, load, readTokens, save, setT } from './util.js';
+import { $, colorFor, load, readTokens, reduced, save, setT } from './util.js';
 import { discl, drawRulers, openSheet, seg } from './widgets.js';
 import { MIC, micAcquire, micCheck, micMuteWatch, micRelease } from './mic.js';
 import { ctx, drawDial, drawTrace, lastDb, start, stop } from './meter.js';
@@ -11,6 +11,7 @@ import { tunerDraw, tunerKick, tunerStart, tunerStop } from './tuner.js';
 import { fd, findDraw, findEnter, findKeys, findStart, findStop } from './direction.js';
 import { pfDraw, pfStart, pfStop } from './find.js';
 import { drawerScreen, openPanel } from './sheet.js';
+import { logShow } from './log.js';
 
 // One shared listening state: a single Listen pill controls the one microphone for Level, Pitch and Direction.
 export let listening = false, listenBusy = false;
@@ -83,22 +84,23 @@ export function setNight(on, persist) {
 }
 
 // ===================== Tabs =====================
-// The tab bar has Level, Pitch, Direction and Sound. Inside, `tab` keeps the page names the drawing code uses:
-// meter = Level, freq and tuner = Pitch (FIND and TUNE), find = Direction, gen = Sound.
-// Saved state keeps its older form: tab is 'listen' or 'make', lsub is which of the three listening screens.
+// The tab bar has Level, Pitch, Direction, Sound and Log. Inside, `tab` keeps the page names the drawing code uses:
+// meter = Level, freq and tuner = Pitch (FIND and TUNE), find = Direction, gen = Sound, log = Log.
+// Saved state keeps its older form: tab is 'listen', 'make' or 'log', lsub is which of the three listening screens.
 const subTab = sub => sub === 'loud' ? 'meter' : sub === 'where' ? 'find' : pmode === 'tune' ? 'tuner' : 'freq';
 const SUBS = ['loud', 'note', 'where'], TAB_SUB = { meter: 'loud', freq: 'note', tuner: 'note', find: 'where' };
 const NAV_SUB = { level: 'loud', pitch: 'note', dir: 'where' };
-const navOf = t => t === 'gen' ? 'sound' : Object.keys(NAV_SUB).find(k => NAV_SUB[k] === TAB_SUB[t]);
+const NAV_ORDER = ['level', 'pitch', 'dir', 'sound', 'log'];
+const navOf = t => t === 'gen' ? 'sound' : t === 'log' ? 'log' : Object.keys(NAV_SUB).find(k => NAV_SUB[k] === TAB_SUB[t]);
 let lsub = 'loud', topTab = 'listen';
 let pmode = load('pmode', 'find'); if (pmode !== 'tune') pmode = 'find'; // Pitch opens on FIND
 { // Older versions stored one of four tab names. Read it once and write the new two-level choice.
   const raw = load('tab', null), ls = load('lsub', null);
   const OLD = { meter: ['listen', 'loud'], measure: ['listen', 'loud'], tuner: ['listen', 'note'], tune: ['listen', 'note'], find: ['listen', 'where'], gen: ['make', null], sound: ['make', null] };
-  if (raw === 'listen' || raw === 'make') { topTab = raw; if (SUBS.includes(ls)) lsub = ls; }
+  if (raw === 'listen' || raw === 'make' || raw === 'log') { topTab = raw; if (SUBS.includes(ls)) lsub = ls; }
   else if (OLD[raw]) { topTab = OLD[raw][0]; if (OLD[raw][1]) lsub = OLD[raw][1]; }
 }
-export let tab = topTab === 'make' ? 'gen' : subTab(lsub);
+export let tab = topTab === 'make' ? 'gen' : topTab === 'log' ? 'log' : subTab(lsub);
 save('tab', topTab); save('lsub', lsub);
 // One line under a display says what to do next. It goes once that has been done, so a "start listening" hint never shows while listening.
 export function hintsSync() {
@@ -114,10 +116,11 @@ export function updateChip(db) { // on Sound the chip shows the live level while
   else if (db === null) syncStatus();
 }
 export function setTab(t, persist) {
+  const was = navOf(tab);
   tab = t;
-  const mk = t === 'gen';
-  $('view-listen').hidden = mk; $('view-make').hidden = !mk;
-  if (!mk) {
+  const mk = t === 'gen', lg = t === 'log';
+  $('view-listen').hidden = mk || lg; $('view-make').hidden = !mk; $('view-log').hidden = !lg;
+  if (!mk && !lg) {
     lsub = TAB_SUB[t];
     SUBS.forEach(n => { $('hero-' + n).hidden = n !== lsub; $('more-' + n).hidden = n !== lsub; });
     if (lsub === 'note') {
@@ -129,12 +132,19 @@ export function setTab(t, persist) {
     }
   }
   // Banners sit between the title and the face of whichever screen is open.
-  const hero = mk ? $('view-make').querySelector('.hero') : $('hero-' + lsub);
+  const hero = lg ? $('view-log').querySelector('.logpage') : mk ? $('view-make').querySelector('.hero') : $('hero-' + lsub);
   hero.querySelector('.slot').append($('banners'));
   document.body.dataset.screen = t;
   const nav = navOf(t);
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if (persist) { save('tab', mk ? 'make' : 'listen'); if (!mk) save('lsub', lsub); }
+  if (persist) { save('tab', lg ? 'log' : mk ? 'make' : 'listen'); if (!mk && !lg) save('lsub', lsub); }
+  // the new screen slides in from the side its tab is on; only transform and opacity move
+  document.querySelectorAll('.enter').forEach(el => el.classList.remove('enter'));
+  if (persist && nav !== was && !reduced.matches) {
+    hero.style.setProperty('--from', (NAV_ORDER.indexOf(nav) > NAV_ORDER.indexOf(was) ? 24 : -24) + 'px');
+    hero.classList.add('enter'); hero.addEventListener('animationend', () => hero.classList.remove('enter'), { once: true });
+  }
+  if (lg) logShow();
   syncStatus(); hintsSync(); window.scrollTo(0, 0); findKeys(); drawerScreen(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
 }
 // Brings a detail panel into view, and moves focus to its tab for keyboard and screen reader users.
@@ -155,7 +165,7 @@ export function initShell() {
   });
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); pfDraw(); });
   $('setbtn').onclick = e => openSheet('setsheet', e.currentTarget);
-  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'sound' ? 'gen' : subTab(NAV_SUB[b.dataset.tab]), true)));
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'sound' ? 'gen' : b.dataset.tab === 'log' ? 'log' : subTab(NAV_SUB[b.dataset.tab]), true)));
   $('status').addEventListener('click', () => { if (listening) listenStop(); });
   $('errretry').onclick = () => { $('err').hidden = true; listenStart(); };
   $('errx').onclick = () => { $('err').hidden = true; };

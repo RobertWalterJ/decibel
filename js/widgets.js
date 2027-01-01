@@ -28,7 +28,7 @@ export function seg(id, value, set) {
 }
 
 // ===================== Sheets =====================
-const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'absheet'];
+const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'absheet', 'logfull'];
 let sheetOpener = null;
 // While a dialog is open everything behind it is inert. Focus moves in, stays in, and goes back where it came from.
 const behind = on => document.querySelectorAll('body > header, body > main, body > nav').forEach(el => { el.inert = on; });
@@ -204,7 +204,7 @@ export function twoTap(btn, label, confirm, action, aria, undo) {
 
 export function initWidgets() {
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
-  ['pickx', 'fshx', 'psx', 'slx', 'setx', 'abx'].forEach(id => $(id).onclick = () => closeSheets());
+  ['pickx', 'fshx', 'psx', 'slx', 'setx', 'abx', 'lfx'].forEach(id => $(id).onclick = () => closeSheets());
   document.addEventListener('keydown', e => {
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }

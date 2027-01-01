@@ -75,8 +75,8 @@ async function launch(wav) {
   return b;
 }
 // A fresh profile and page at 400 x 889. Errors raised by the page are collected in page.errors.
-async function open(browser, { scheme = 'light', storage = null, query = '?test', sw = 'block' } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 400, height: 889 }, colorScheme: scheme, serviceWorkers: sw, acceptDownloads: true });
+async function open(browser, { scheme = 'light', storage = null, query = '?test', sw = 'block', motion = 'no-preference' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 889 }, colorScheme: scheme, serviceWorkers: sw, acceptDownloads: true, reducedMotion: motion });
   await ctx.grantPermissions(['microphone'], { origin: new URL(BASE).origin });
   if (storage) await ctx.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, storage);
   const page = await ctx.newPage();
@@ -438,10 +438,10 @@ async function main() {
     await b.close();
   });
 
-  await test('tab bar: four tabs, aria-current follows, and the choice is saved', async () => {
+  await test('tab bar: five tabs, aria-current follows, and the choice is saved', async () => {
     const page = await open(quiet);
-    assert((await page.$$('.tabbar .tab')).length === 4, 'expected four tabs');
-    for (const [nav, shows] of [['pitch', '#hero-note'], ['dir', '#hero-where'], ['sound', '#view-make'], ['level', '#hero-loud']]) {
+    assert((await page.$$('.tabbar .tab')).length === 5, 'expected five tabs');
+    for (const [nav, shows] of [['pitch', '#hero-note'], ['dir', '#hero-where'], ['sound', '#view-make'], ['log', '#view-log'], ['level', '#hero-loud']]) {
       await click(page, '.tab[data-tab="' + nav + '"]'); await see(page, shows, nav);
       const cur = await page.$$eval('.tab[aria-current="page"]', l => l.map(b => b.dataset.tab).join());
       assert(cur === nav, 'aria-current is "' + cur + '" on ' + nav);
@@ -509,11 +509,11 @@ async function main() {
     const page = await open(quiet);
     for (const size of [{ width: 360, height: 640 }, { width: 860, height: 400 }]) {
       await page.setViewportSize(size);
-      for (const nav of ['level', 'pitch', 'dir', 'sound']) {
+      for (const nav of ['level', 'pitch', 'dir', 'sound', 'log']) {
         await click(page, '.tab[data-tab="' + nav + '"]');
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert(over <= 0, nav + ' scrolls sideways at ' + size.width + ' by ' + over);
-        const small = await page.$$eval('.tabbar .tab, .keyrow .pill, .chips button, .toggle button, .topbar button, .drawer .grab, .dtabs button', l => l.filter(e => e.offsetParent || e.getClientRects().length)
+        const small = await page.$$eval('.tabbar .tab, .keyrow .pill, .chips button, .toggle button, .topbar button, .drawer .grab, .dtabs button, .snap, .logfoot button', l => l.filter(e => e.offsetParent || e.getClientRects().length)
           .map(e => [e.id || e.textContent.trim(), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] && (x[1] < 43 || x[2] < 43)));
         assert(!small.length, nav + ' at ' + size.width + ': small targets ' + JSON.stringify(small));
       }
@@ -675,6 +675,117 @@ async function main() {
     await click(page, '#status'); await statusIs(page, 'Playing'); await click(page, '#gplay'); await check('Noise stopped');
     noErrors(page);
     await page.context().close();
+  });
+
+  const logOf = page => page.evaluate(() => JSON.parse(localStorage.getItem('decibel:log') || 'null'));
+  const csvOf = async page => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), click(page, '#logcsv')]);
+    assert(/^decibel-log-\d{8}-\d{4}\.csv$/.test(dl.suggestedFilename()), 'file name ' + dl.suggestedFilename());
+    return fs.readFileSync(await dl.path(), 'utf8');
+  };
+
+  await test('Log: snapshot from Level, note, reload, export, delete and undo', async () => {
+    const page = await open(quiet, { storage: { 'other-app:keep': '1' } });
+    assert(await page.locator('#snap-level').isDisabled() && await page.locator('#snap-pitch').isDisabled(), 'snapshot offered with no reading');
+    await click(page, '.tab[data-tab="log"]');
+    assert(/No snapshots yet\. Tap the camera on Level or Pitch/.test(await text(page, '#logempty')) && await visible(page, '#logempty'), 'no empty state');
+    assert(await page.locator('#logcsv').isDisabled(), 'export offered for an empty log');
+    await click(page, '.tab[data-tab="level"]');
+    await startListening(page); await sleep(1500);
+    await click(page, '#snap-level');
+    await see(page, '#toast button', 'the View action');
+    await page.waitForFunction(() => /^Saved to Log: \d+ dB\(A\)$/.test(document.getElementById('toastsr').textContent));
+    assert(await visible(page, '#logbadge'), 'no badge for an unseen snapshot');
+    await click(page, '#toast button');
+    await see(page, '#loglist li', 'the entry');
+    assert(!(await visible(page, '#logbadge')), 'badge left on after looking');
+    let log = await logOf(page);
+    const e = log.items[0];
+    assert(log.v === 1 && log.items.length === 1 && e.kind === 'level' && /^\d+ dB\(A\)$/.test(e.value) && e.sub === 'Busy restaurant' && e.mic === 'Phone default', 'stored: ' + JSON.stringify(e));
+    assert(e.spark.length === 48 && e.spark.every(v => v >= 0 && v <= 255) && Math.abs(Date.now() - e.t) < 60000 && (await page.$$('#loglist svg.spark polyline')).length === 1, 'thumbnail or time');
+    await page.locator('#loglist .logn').fill('=HYPERLINK("x") kitchen, "fan"');
+    await page.reload({ waitUntil: 'load' });
+    await see(page, '#loglist li', 'the entry after a reload');
+    assert((await page.inputValue('#loglist .logn')) === '=HYPERLINK("x") kitchen, "fan"', 'note not kept');
+    const csv = await csvOf(page);
+    assert(csv.startsWith('\uFEFF"time","kind","value","detail","note","microphone"\r\n'), 'header: ' + csv.slice(0, 80));
+    assert(csv.includes('"level","' + e.value + '","Busy restaurant","\'=HYPERLINK(""x"") kitchen, ""fan""","Phone default"'), 'row: ' + csv);
+    assert(csv.includes('"' + new Date(e.t).toISOString() + '"'), 'time in the export');
+    await click(page, '#loglist .logdel');
+    assert((await logOf(page)).items.length === 0 && await visible(page, '#logempty'), 'not deleted');
+    assert((await page.$eval('#toast button', b => b.textContent)) === 'Undo', 'no Undo');
+    await page.focus('#toast button'); await sleep(5600);
+    assert(await visible(page, '#toast button'), 'the toast should wait while Undo has the focus');
+    await page.keyboard.press('Enter');
+    log = await logOf(page);
+    assert(log.items.length === 1 && log.items[0].id === e.id && /kitchen/.test(log.items[0].note), 'undo did not restore the entry');
+    await click(page, '#logclear'); assert((await logOf(page)).items.length === 1, 'one tap must not delete all');
+    await click(page, '#logclear'); assert((await logOf(page)) === null && await visible(page, '#logempty'), 'delete all');
+    assert(await page.evaluate(() => localStorage.getItem('other-app:keep') === '1'), 'another app\u2019s key was touched');
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('Log: snapshots from Pitch, Find and Tune', async () => {
+    const b = await launch(wav.a440);
+    const page = await open(b);
+    await listenFor(page, 'note'); await startListening(page);
+    await page.waitForFunction(() => !document.getElementById('snap-pitch').disabled, null, { timeout: 10000 });
+    await click(page, '#snap-pitch');
+    await click(page, '#pseg button[data-v="tune"]');
+    await page.waitForFunction(() => window.__tuner.state().stable && !document.getElementById('snap-pitch').disabled, null, { timeout: 10000 });
+    await click(page, '#tn-hold');
+    await click(page, '#snap-pitch');
+    const [tune, find] = (await logOf(page)).items;
+    assert(find.kind === 'find' && /^4(39|40|41)(\.\d)? Hz$/.test(find.value) && find.spark.length === 48 && find.mark >= 0 && find.mark < 48, 'Find entry: ' + JSON.stringify(find));
+    assert(tune.kind === 'tune' && tune.value === 'A4' && /^4(39|40|41)\.\d\d Hz · [+-]\d+\.\d cents$/.test(tune.sub) && tune.spark.length > 1, 'Tune entry: ' + JSON.stringify(tune));
+    await click(page, '#go'); await statusIs(page, 'Off');
+    assert(await page.locator('#snap-pitch').isDisabled(), 'snapshot offered after the reading went');
+    noErrors(page);
+    await b.close();
+  });
+
+  await test('Log: when full it refuses and asks, and an unreadable log is left alone', async () => {
+    const items = Array.from({ length: 200 }, (_, i) => ({ id: 'x' + i, t: 1700000000000 + i, kind: 'level', value: i + ' dB(A)', sub: '', note: '', spark: [], mark: null }));
+    const page = await open(quiet, { storage: { 'decibel:log': JSON.stringify({ v: 1, items }) } });
+    await startListening(page); await sleep(1500);
+    await click(page, '#snap-level');
+    await see(page, '#logfull', 'the full-log question');
+    const log = await logOf(page);
+    assert(log.items.length === 200 && log.items.every(e => /^x\d+$/.test(e.id)), 'a full log was changed');
+    await click(page, '#lfview');
+    assert(/^200 of 200, full$/.test(await text(page, '#logcount')) && (await page.$$('#loglist li')).length === 200, 'count: ' + await text(page, '#logcount'));
+    assert((await text(page, '#loglist li .logv >> nth=0')) === '199 dB(A)', 'newest should be first');
+    await page.evaluate(() => localStorage.setItem('decibel:log', 'not json{'));
+    await click(page, '.tab[data-tab="level"]'); await click(page, '#snap-level');
+    await page.waitForFunction(() => /could not be read/.test(document.getElementById('toast').textContent));
+    await click(page, '.tab[data-tab="log"]');
+    assert(await visible(page, '#logbroken') && await page.evaluate(() => localStorage.getItem('decibel:log') === 'not json{'), 'an unreadable log was overwritten');
+    noErrors(page);
+    await page.context().close();
+  });
+
+  await test('motion: screens slide and indicators move, and reduced motion turns both off', async () => {
+    const probe = page => page.evaluate(() => {
+      const hero = document.getElementById('hero-note');
+      return { enter: getComputedStyle(hero).animationName, toggle: getComputedStyle(document.getElementById('pseg'), '::after').transitionDuration,
+        tabs: getComputedStyle(document.querySelector('#more-note .dtabs'), '::after').transitionDuration, nav: getComputedStyle(document.querySelector('.tab'), '::before').transitionDuration };
+    });
+    for (const motion of ['no-preference', 'reduce']) {
+      const page = await open(quiet, { motion });
+      await click(page, '.tab[data-tab="pitch"]');
+      const p = await probe(page);
+      await page.waitForFunction(() => document.getElementById('pseg').classList.contains('slid'));
+      const q = await probe(page);
+      if (motion === 'reduce') assert(p.enter === 'none' && q.toggle === '0s' && q.tabs === '0s' && q.nav === '0s' && !(await page.$('.enter')), 'motion left on: ' + JSON.stringify([p, q]));
+      else assert(p.enter === 'enter' && q.toggle !== '0s' && q.tabs !== '0s' && q.nav !== '0s', 'no motion: ' + JSON.stringify([p, q]));
+      // the underline sits under the chosen title toggle
+      await click(page, '#pseg button[data-v="tune"]');
+      const want = await page.$eval('#t-tune', t => t.offsetLeft + t.offsetWidth / 2 - 12);
+      assert(await page.$eval('#pseg', l => parseFloat(l.style.getPropertyValue('--ix'))) === want, 'indicator not under Tune');
+      noErrors(page);
+      await page.context().close();
+    }
   });
 
   await test('service worker registers, caches under decibel-, and the app opens offline', async () => {

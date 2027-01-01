@@ -12,10 +12,11 @@
 .grab{position:relative;display:block;flex:none;width:100%;height:44px;margin-top:-12px}
 .grab::after{content:"";position:absolute;left:50%;top:22px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--grab)}
 .grab:focus-visible{outline-offset:-6px;border-radius:16px}
-.dtabs{display:flex;flex:none;height:44px;padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:inset 0 -1px var(--hair);touch-action:pan-x}
+.dtabs{position:relative;display:flex;flex:none;height:44px;padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:inset 0 -1px var(--hair);touch-action:pan-x}
 .dtabs button{position:relative;flex:none;min-width:44px;height:44px;padding:0 12px;white-space:nowrap;color:var(--ink-2)}
 .dtabs button[aria-selected="true"]{color:var(--ink);font-weight:700}
-.dtabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--ink)}
+.dtabs::after{content:"";position:absolute;left:0;bottom:0;width:100px;height:2px;background:var(--ink);transform-origin:0 0;transform:translateX(var(--ix,0px)) scaleX(var(--is,0))}
+.dtabs.slid::after{transition:transform .25s var(--ease)}
 .dtabs button:focus-visible{outline-offset:-3px}
 .dscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:var(--dock);padding:12px calc(24px + var(--sar)) 24px calc(24px + var(--sal));
   -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
@@ -251,3 +252,35 @@
 #c-allow-chip{flex:0 0 auto;padding:4px 12px}
 /* not listening: the reading is dimmed, the message under it is not */
 #hero-loud:has(#lv-hold:disabled) :is(.num,.dial canvas){opacity:.55}
+
+/* ---- snapshot button, top right of the Level and Pitch faces ---- */
+.snaprow{position:relative;flex:none;height:0;z-index:2}
+.snap{position:absolute;right:-8px;top:-12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--face-ink);background:color-mix(in srgb,var(--face-ink) 14%,transparent);transition:transform .15s}
+.snap svg{width:22px;height:22px}
+.snap:active:not(:disabled){transform:scale(.92)}
+#hero-loud .face .mtop,#pface .mtop{padding-right:44px}
+
+/* ---- Log ---- */
+.logpage{display:flex;flex-direction:column;gap:12px;padding:0 calc(16px + var(--sar)) calc(var(--nav) + 16px) calc(16px + var(--sal))}
+.logpage .title{margin-bottom:-4px}
+.logmsg{padding:32px 24px;text-align:center;color:var(--ink-2);text-wrap:balance;background:var(--sheet);border-radius:var(--r)}
+#loglist{list-style:none;margin:0;padding:0 16px;background:var(--sheet);border-radius:var(--r)}
+#loglist li{padding:4px 0 8px}
+#loglist li+li{border-top:1px solid var(--hair)}
+.logm{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logdel{margin-right:-10px;color:var(--ink-2)}
+.logr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logt{flex:1;min-width:0;overflow-wrap:anywhere}
+.logv{font:600 1.375rem/1.3 var(--f-ui)}
+.logs{color:var(--ink-2);font-size:.8125rem;line-height:1.4}
+.spark{flex:none;width:112px;height:52px;overflow:visible;color:var(--ink)}
+.spark polyline,.spark path{vector-effect:non-scaling-stroke;stroke-width:1.5}
+.spark .mk{stroke:var(--accent);stroke-width:2}
+.logn{display:block;width:100%;min-height:44px;field-sizing:content;resize:none;overflow-wrap:anywhere;margin-top:4px;padding:11px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--ink);font:400 .9375rem/1.4 var(--f-ui)}
+.logn::placeholder{color:var(--ink-2)}
+.logn:focus{border-bottom-color:var(--accent)}
+.logfoot{display:flex;gap:8px;flex-wrap:wrap}
+.logfoot .key{flex:1 1 140px}
+.logwhere{text-align:center}
+/* words worth copying can be selected */
+.cbe,.note,.pfnotes,.logt,.logn,#safety,.banner p{-webkit-user-select:text;user-select:text}
