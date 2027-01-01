@@ -17,8 +17,9 @@
 .dtabs button[aria-selected="true"]{color:var(--ink);font-weight:700}
 .dtabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--ink)}
 .dtabs button:focus-visible{outline-offset:-3px}
-.dscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px calc(24px + var(--sar)) calc(var(--dock) + 24px) calc(24px + var(--sal));scroll-padding-bottom:var(--dock)}
-#view-make .dscroll{padding-bottom:calc(var(--dock) + 24px)}
+.dscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:var(--dock);padding:12px calc(24px + var(--sar)) 24px calc(24px + var(--sal));
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
+/* the scrolling part ends above the docked key, so nothing in an open sheet is ever behind it */
 .drawer:not(.open):not(.moving) .dscroll{visibility:hidden}
 .drawerscrim{position:fixed;left:0;right:0;top:var(--hdr);bottom:var(--nav);z-index:22;background:rgba(0,0,0,.32)}
 .panels{display:contents}
@@ -207,6 +208,8 @@
 :root.night .vol input{--rest:#94503F}
 .vol output{min-width:4ch;text-align:right;font:400 .75rem/1.4 var(--f-mono)}
 #h-make{margin-top:4px}
+/* where the Tone chips share one row, an icon stands for the word before the value */
+.chip .ci{display:none;width:14px;height:14px;flex:none}
 #view-make[data-mode="tone"] .nonly,#view-make[data-mode="noise"] .tonly{display:none}
 .chiprows{display:flex;flex-direction:column;gap:8px}
 #ncseg button{flex:1;min-width:0;min-height:44px;border-radius:var(--r-chip);background:var(--chip);transition:background .2s,color .2s}

@@ -351,11 +351,11 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <div class="chips tonly">
           <button id="khalf" class="chip" type="button" aria-label="Down one octave">&divide;2</button>
           <button id="kdbl" class="chip" type="button" aria-label="Up one octave">&times;2</button>
-          <button id="kzoom" class="chip" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
+          <button id="kzoom" class="chip" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg><span><span class="cl">Zoom: </span><span class="cv" id="kzs">wide</span></span></button>
         </div>
         <div class="chips">
           <button id="gadapt" class="chip nonly" type="button" role="switch" aria-checked="false">Adaptive</button>
-          <button id="timerchip" class="chip" type="button" aria-haspopup="dialog">Timer</button>
+          <button id="timerchip" class="chip" type="button" aria-haspopup="dialog" aria-label="Timer: off"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span><span class="cl">Timer: </span><span class="cv" id="timerst">off</span></span></button>
           <button id="adjust" class="chip" type="button">Adjust</button>
         </div>
       </div>
@@ -388,7 +388,10 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
       </section>
       <section class="panel" id="adsec" data-title="Adaptive">
         <h3 class="ph" id="gadapt-l">Adaptive noise</h3>
-        <p class="note" id="gadapts">Uses the microphone to adjust playback.</p>
+        <div class="switchrow">
+          <span class="srl"><b id="adsw-l">Adaptive noise</b><small id="gadapts">Uses the microphone to adjust playback.</small></span>
+          <button id="adsw" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="adsw-l" aria-describedby="gadapts"><i></i></button>
+        </div>
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
         <div class="adpanel" id="adpanel" hidden>
           <div class="adnums" id="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>

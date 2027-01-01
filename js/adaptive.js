@@ -228,7 +228,7 @@ function adNightOff() { $('nightdim').hidden = true; document.documentElement.cl
 
 export function adUi() {
   const act = adActive(), run = ad.phase === 'run';
-  $('gadapt').setAttribute('aria-checked', String(act));
+  ['gadapt', 'adsw'].forEach(id => $(id).setAttribute('aria-checked', String(act)));
   setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Room not measured. Playing at a fixed level.' }[ad.phase] || 'Uses the microphone to adjust playback.');
   gstatSync();
   $('adpanel').hidden = !act;
@@ -262,7 +262,8 @@ export function gstatSync() {
 
 export function initAdaptive() {
   // ---- adaptive controls ----
-  $('gadapt').onclick = () => { if (adActive()) { adStop('Adaptive stopped.'); toast('Adaptive stopped'); } else adStart(); };
+  // the chip on the face is the shortcut; the switch at the top of the Adaptive panel does the same
+  $('gadapt').onclick = $('adsw').onclick = () => { if (adActive()) { adStop('Adaptive stopped.'); toast('Adaptive stopped'); } else adStart(); };
   seg('admseg', ad.mode, v => { ad.mode = v; adSave(); adUi(); });
   seg('adnseg', ad.night ? 'night' : 'day', v => { ad.night = v === 'night'; adSave(); if (adActive()) { if (ad.night) adNightOn(); else adNightOff(); } adUi(); });
   $('adoff').value = ad.off; fillRange($('adoff')); $('adtg').value = ad.target; fillRange($('adtg'));

@@ -340,6 +340,14 @@ async function main() {
     // in the night mode the sheet and the key docked over it stay above the dimmer
     assert(await page.evaluate(() => { document.documentElement.classList.add('addim'); const z = id => Number(getComputedStyle(document.getElementById(id)).zIndex), ok = z('pane-noise') > z('nightdim') && z('playrow') > z('pane-noise'); document.documentElement.classList.remove('addim'); return ok; }), 'the sheet is not lifted above the night dimmer');
     await see(page, '#gplay2', 'Play docked over the open Sound sheet');
+    // the panel has its own switch, in step with the chip, and it turns adaptive off and on inside the sheet
+    const checked = () => page.$$eval('#gadapt, #adsw', l => l.map(b => b.getAttribute('aria-checked')).join());
+    assert((await checked()) === 'true,true', 'switch and chip should both be on: ' + await checked());
+    await click(page, '#adsw');
+    assert((await checked()) === 'false,false' && await page.evaluate(() => window.__decibel.adState().phase === 'off' && !window.__decibel.mic().listening), 'the panel switch did not stop adaptive');
+    await click(page, '#adsw');
+    await page.waitForFunction(() => ['run', 'fixed'].includes(window.__decibel.adState().phase), null, { timeout: 15000 });
+    assert((await checked()) === 'true,true', 'the panel switch did not start adaptive');
     await closeSheet(page);
     await click(page, '#gadapt');
     assert(await page.evaluate(() => window.__decibel.adState().phase === 'off' && !window.__decibel.mic().listening), 'adaptive did not stop cleanly');
@@ -420,7 +428,9 @@ async function main() {
     await listenFor(page, 'note');
     await click(page, '#pseg button[data-v="tune"]');
     await startListening(page);
-    await page.waitForFunction(() => document.getElementById('tn-l').textContent === 'A' && document.getElementById('tn-o').textContent === '4', null, { timeout: 8000 });
+    // The first windows after Listen are only part filled with sound and read a little sharp, so wait until the tuner
+    // itself calls the reading stable (under half a cent of spread for a second) before judging the number.
+    await page.waitForFunction(() => { const s = window.__tuner.state(); return s.stable && document.getElementById('tn-l').textContent === 'A' && document.getElementById('tn-o').textContent === '4'; }, null, { timeout: 10000 });
     const s = await page.evaluate(() => window.__tuner.state());
     assert(Math.abs(s.f - 440) < 0.5, 'frequency ' + s.f);
     assert(s.worklet, 'the tuner fell back from the AudioWorklet');

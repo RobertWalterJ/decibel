@@ -62,7 +62,11 @@
   #view-make[data-mode="tone"] .chiprows{flex-direction:row;gap:6px}
   #view-make[data-mode="tone"] .chiprows .chips{gap:6px;flex:2 1 0}
   #view-make[data-mode="tone"] .chiprows .tonly{flex:3 1 0}
-  #view-make[data-mode="tone"] .chiprows .chip{flex:1 1 0;min-width:44px;padding:4px 2px;font-size:.8125rem}
+  #view-make[data-mode="tone"] .chiprows .chip{flex:1 1 auto;min-width:44px;gap:3px;padding:4px 2px;font-size:.8125rem;white-space:nowrap}
+  #view-make[data-mode="tone"] .chip .ci{display:block}
+  #view-make[data-mode="tone"] .chip .cl{display:none}
+  #view-make[data-mode="tone"] .chip .cv{display:inline-block}
+  #view-make[data-mode="tone"] .chip .cv::first-letter{text-transform:uppercase}
   .rul{margin:0 -12px} .gdisp{margin:0 -12px} .fvis{margin:4px -12px 0}
   .tc-name{font-size:2rem;min-height:40px}
 }
@@ -119,6 +123,10 @@
   .gdisp{height:56px}
   .chiprows{flex-direction:row;gap:6px}
   .chiprows .chips{gap:6px;flex:1 1 0}
-  .chiprows .chip,.chiprows #ncseg button{flex:1 1 0;min-width:44px;padding:4px 2px;font-size:.8125rem}
+  .chiprows .chip,.chiprows #ncseg button{flex:1 1 auto;min-width:44px;gap:3px;padding:4px 2px;font-size:.8125rem;white-space:nowrap}
+  .chip .ci{display:block}
+  .chip .cl{display:none}
+  .chip .cv{display:inline-block}
+  .chip .cv::first-letter{text-transform:uppercase}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

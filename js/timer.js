@@ -30,7 +30,7 @@ function slTick() {
 export function slRender() {
   const rem = sl.on ? sl.end - Date.now() : 0;
   $('gslt').innerHTML = 'Stops in <b>' + fmtMS(rem) + '</b>';
-  setT($('timerchip'), sl.on ? 'Timer: on' : 'Timer: off');
+  setT($('timerst'), sl.on ? 'on' : 'off'); $('timerchip').setAttribute('aria-label', sl.on ? 'Timer: on' : 'Timer: off');
   $('slnow').textContent = sl.on ? 'The sound fades out and stops in ' + fmtMS(rem) + '.' : 'The sound fades out, then stops. Timer is off.';
   $('slseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(sl.on ? (sl.src === 'preset' ? b.dataset.m === String(sl.min) : b.dataset.m === 'more') : b.dataset.m === '0')));
   gstatSync();

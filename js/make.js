@@ -291,7 +291,7 @@ export function initMake() {
       if (e.key === 'PageUp') return f * 2; if (e.key === 'PageDown') return f / 2;
       if (e.key === 'Home') return FMIN; if (e.key === 'End') return FMAX; return null;
     },
-    onZoom: z => { $('kzoom').setAttribute('aria-pressed', String(!!z)); $('kzs').textContent = z ? 'Zoom: narrow' : 'Zoom: wide'; $('kzoom').setAttribute('aria-label', z ? 'Narrow zoom, one octave. Switch to a wider range' : 'Wide zoom. Switch to a narrower range'); }
+    onZoom: z => { $('kzoom').setAttribute('aria-pressed', String(!!z)); $('kzs').textContent = z ? 'narrow' : 'wide'; $('kzoom').setAttribute('aria-label', z ? 'Narrow zoom, one octave. Switch to a wider range' : 'Wide zoom. Switch to a narrower range'); }
   });
   $('kzoom').onclick = () => fRul.setZoom(fRul.zoom ? 0 : 1);
   wk.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickWave(b.dataset.v); });
