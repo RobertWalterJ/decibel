@@ -414,7 +414,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
         <div class="adpanel" id="adpanel" hidden>
           <div class="adnums" id="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
-          <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="25" step="1" value="6"></div>
+          <div class="fader" id="adoffw"><div class="row"><label class="lab" for="adoff">Above the room</label><output id="adoffv" for="adoff"></output></div><input id="adoff" type="range" min="0" max="50" step="1" value="10"></div>
           <div class="fader" id="adtgw" hidden><div class="row"><label class="lab" for="adtg">Level (estimated)</label><output id="adtgv" for="adtg"></output></div><input id="adtg" type="range" min="30" max="70" step="1" value="50"></div>
           <button id="admorebtn" class="drow" type="button" aria-expanded="false" aria-controls="admore"><span class="slab">More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
           <div class="dbody" id="admore" hidden>

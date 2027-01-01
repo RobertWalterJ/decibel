@@ -2,6 +2,11 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
+## v27 (2027-01-01)
+
+- Adaptive noise no longer starts quieter than the noise you were already playing. It raises **Above the room** for that session to match, without changing your saved choice.
+- **Above the room** now starts at 10 dB (was 6) and goes up to 50 dB.
+
 ## v24 to v26 (2027-01-01)
 
 The redesign.

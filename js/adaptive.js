@@ -13,13 +13,16 @@ import { sl } from './timer.js';
 //  (a) energy subtraction: heard power minus the power the speaker is predicted to add (a coupling learned in a 3 s test),
 //  (b) notch sensing: three narrow holes are cut in the noise, and the energy the microphone hears inside the holes is background only.
 // Adaptive noise settings (saved) and run state (not saved).
+const AD_OFF_MAX = 50; // wide, because a quiet room can be far below the level someone plays at
+const AD_SETTLE = 8; // seconds of holding the starting level while the room estimate settles
 const adLoad = o => {
   o = o && typeof o === 'object' ? o : {}; const n = (v, a, b, d) => v !== null && v !== undefined && Number.isFinite(+v) ? clamp(Math.round(+v), a, b) : d;
-  return { mode: o.mode === 'hold' ? 'hold' : 'match', off: n(o.off, 0, 25, 6), target: n(o.target, 30, 70, 50), night: o.night === true, ceil: n(o.ceil, 40, 90, 80) };
+  return { mode: o.mode === 'hold' ? 'hold' : 'match', off: n(o.off, 0, AD_OFF_MAX, 10), target: n(o.target, 30, 70, 50), night: o.night === true, ceil: n(o.ceil, 40, 90, 80) };
 };
 export const ad = Object.assign(adLoad(load('adaptive', null)), {
   phase: 'off', msg: '', note: '', ts: 1, k: 0, lam: 0, rho: 0, sA: null, sB: null, bg: null, Lout: 20, v: 0, tRun: 0, cant: false,
   bgHist: [], hist: [], histT: 0, gh: [], timer: 0, last: 0, cal: null, mic: null, test: null, nightSet: false, busy: false,
+  userOff: 10, before: 0, floor: null, // userOff is the saved choice; off may sit higher for one session, to start as loud as before
   gen: 0, ownsMic: false, genP: null, fadeFrom: 0, trace: [], probe: null, probeNext: 0, probes: 0
 });
 export const adCtl = () => ad.phase === 'cal' || ad.phase === 'run';  // the adaptive gain is in charge of the noise level
@@ -28,8 +31,18 @@ const AD_RISE = 0.5; // dB per second, the fastest the room estimate may climb w
 export const AD_FLOOR_DB = 22, AD_CAL_GAIN = 0.5 / NBOOST; // the same calibration level as before the boost
 const dbOfP = p => 10 * Math.log10(p + 1e-14) + BASE + offset;
 const pOfDb = d => Math.pow(10, (d - BASE - offset) / 10);
-const adSave = () => save('adaptive', { mode: ad.mode, off: ad.off, target: ad.target, night: ad.night, ceil: ad.ceil });
+const adSave = () => save('adaptive', { mode: ad.mode, off: ad.userOff, target: ad.target, night: ad.night, ceil: ad.ceil });
 const adCap = () => Math.min(ad.ceil, dbOfP(ad.k * Math.pow(volGain(), 2))); // loudest we may go: the ceiling, or what Volume allows
+
+ad.userOff = ad.off;
+// Power gain of the noise as it is playing now, before adaptive takes over: 0 if no noise is sounding. Swell lowers the average.
+function heardGain2() {
+  if (!playing || !A || G.mode !== 'noise' || !G.noise.on) return 0;
+  const lo = Math.pow(10, -G.noise.swell / 100 * 8 / 20), mid = (1 + lo) / 2, amp = (1 - lo) / 2;
+  return Math.pow(volGain() * ampNoise(), 2) * (mid * mid + amp * amp * (0.65 * 0.65 + 0.35 * 0.35) / 2);
+}
+function adOffSync() { $('adoff').value = ad.off; fillRange($('adoff')); }
+const adOffFor = room => { ad.off = clamp(Math.round(ad.floor - room), ad.userOff, AD_OFF_MAX); adOffSync(); };
 
 function adMicBuild() {
   const c = MIC.ctx, n = { inp: c.createGain() };
@@ -74,6 +87,7 @@ async function adStart() {
   if (ad.phase !== 'off') return;
   const mine = ++ad.gen, gone = () => mine !== ad.gen; // off then on again while starting must not build two microphone graphs
   const orphan = () => { if (!adActive() && ad.ownsMic && !listenBusy) { ad.ownsMic = false; listenStop(); } };
+  ad.before = heardGain2(); // read before anything changes the sound
   ad.phase = 'starting'; ad.msg = 'Starting the microphone.'; applyNoise(A); adUi();
   if (!listening) { if (listenBusy) { while (listenBusy) await new Promise(r => setTimeout(r, 50)); } else { ad.ownsMic = true; await listenStart(); } } // the one shared mic pipeline
   if (gone()) { orphan(); return; }
@@ -120,6 +134,9 @@ function adCalDone() {
   ad.k = (Pp - Pb) / ge2; ad.lam = Math.max(Dp - Db, 0) / ge2; ad.rho = Db > 1e-20 ? Pb / Db : 0;
   const bg0 = dbOfP(Math.max(Pb, pOfDb(AD_FLOOR_DB)));
   ad.sA = ad.sB = ad.bg = bg0; ad.bgHist = [{ t: 0, d: bg0 }]; ad.v = 0; ad.tRun = 0; ad.gh = [0, 0, 0];
+  // Following the room must not begin quieter than the person was listening. Not saved: it belongs to this room and this Volume.
+  ad.floor = null;
+  if (ad.mode === 'match' && ad.before > 0) { ad.floor = Math.min(dbOfP(ad.k * ad.before), adCap()); adOffFor(bg0); }
   ad.Lout = clamp(Math.min(ad.mode === 'match' ? bg0 + ad.off : ad.target, adCap()), 20, 90);
   ad.phase = 'run'; ad.msg = ''; ad.fadeFrom = A.adg.gain.value;
   const gen = ad.gen; (c.genP || genPower()).then(p => { if (gen === ad.gen) { ad.genP = p; adRescale(); } }).catch(() => {}); // picks up any edit made during the test
@@ -168,9 +185,11 @@ function adRunStep(dtR) {
   ad.bgHist.push({ t: ad.v, d: ad.bg }); while (ad.bgHist.length && ad.bgHist[0].t < ad.v - 125) ad.bgHist.shift();
   let use = ad.bg;
   if (ad.night) { const w = ad.bgHist.filter(x => x.t >= ad.v - 120).map(x => x.d).sort((x, y) => x - y); use = w[Math.floor(0.1 * (w.length - 1))]; } // L90 of the last 2 min: doors and coughs cannot move it
-  const cap = adCap(), want = Math.max(20, ad.mode === 'match' ? use + ad.off : ad.target);
-  ad.cant = want > cap + 0.25; // out of reach under the ceiling or the Volume setting: hold, do not climb
-  const goal = ad.cant ? Math.min(ad.Lout, cap) : want, up = ad.night ? 2 / 60 : 4, down = ad.night ? 1 / 60 : 4; // dB per second: night 2 dB/min up, 1 dB/min down
+  // The running estimate can settle a little under the one from the speaker test, so hold the starting level until it has, then count from it.
+  if (ad.floor !== null && ad.tRun >= AD_SETTLE) { const w = ad.bgHist.filter(x => x.t >= ad.v - ad.tRun + 2).map(x => x.d).sort((x, y) => x - y); adOffFor(w.length ? w[w.length >> 1] : use); ad.floor = null; }
+  const cap = adCap(), want = Math.max(20, ad.mode === 'match' ? Math.max(use + ad.off, ad.floor === null ? 0 : ad.floor) : ad.target);
+  ad.cant = want > cap + (ad.cant ? 0.25 : 1.5); // out of reach under the ceiling or the Volume setting: hold, do not climb. The margin stops a start at full Volume from flickering into it
+  const goal = Math.min(ad.cant ? ad.Lout : want, cap), up = ad.night ? 2 / 60 : 4, down = ad.night ? 1 / 60 : 4; // dB per second: night 2 dB/min up, 1 dB/min down
   ad.Lout += clamp(goal - ad.Lout, -down * dt, up * dt);
   const target = clamp(Math.sqrt(pOfDb(ad.Lout) / ad.k) / Math.max(vg, 0.001), 0, 1);
   const fade = Math.min(1, ad.tRun / (ad.night && target > ad.fadeFrom ? 30 : 3)); // from the gain the test left off at, so there is no dip
@@ -218,7 +237,7 @@ function adFall(tip) { // calibration failed: a steady level, and say so
 export function adStop(msg) {
   ad.gen++; ad.probe = null; ad.genP = null; ad.trace = [];
   clearInterval(ad.timer); ad.timer = 0; adMicFree(); ad.cal = null; ad.phase = 'off'; ad.cant = false; ad.msg = msg || ''; ad.note = '';
-  adNightOff();
+  adNightOff(); ad.floor = null; ad.off = ad.userOff; adOffSync();
   if (A) { glide(A.wet.gain, 0, 0.05); glide(A.dry.gain, 1, 0.05); glide(A.nGain.gain, ampNoise(), 0.05); glide(A.adg.gain, 1, 0.6); applyNoise(A); tones().forEach(L => applyTone(L, 'level')); }
   changed(); adUi();
   if (ad.ownsMic && !listenBusy) { ad.ownsMic = false; listenStop(); } // adaptive turned listening on, so it turns it off again
@@ -229,7 +248,7 @@ function adNightOff() { $('nightdim').hidden = true; document.documentElement.cl
 export function adUi() {
   const act = adActive(), run = ad.phase === 'run';
   ['gadapt', 'adsw'].forEach(id => $(id).setAttribute('aria-checked', String(act)));
-  setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Room not measured. Playing at a fixed level.' }[ad.phase] || 'Uses the microphone to adjust playback.');
+  setT($('gadapts'), { starting: 'Starting', cal: 'Measuring speaker output. Keep the room quiet.', run: ad.cant ? 'Target level out of reach' : ad.mode === 'match' ? ad.off + ' dB above the room' : 'Holding about ' + ad.target + ' dB', fixed: 'Room not measured. Playing at a fixed level.' }[ad.phase] || 'Uses the microphone to adjust playback.' + (ad.mode === 'match' ? ' Starts at the level you were playing.' : ''));
   gstatSync();
   $('adpanel').hidden = !act;
   $('adbg').textContent = run && ad.bg != null ? ad.bg.toFixed(0) : '--';
@@ -264,12 +283,12 @@ export function initAdaptive() {
   // ---- adaptive controls ----
   // the chip on the face is the shortcut; the switch at the top of the Adaptive panel does the same
   $('gadapt').onclick = $('adsw').onclick = () => { if (adActive()) { adStop('Adaptive stopped.'); toast('Adaptive stopped'); } else adStart(); };
-  seg('admseg', ad.mode, v => { ad.mode = v; adSave(); adUi(); });
+  seg('admseg', ad.mode, v => { ad.mode = v; ad.floor = null; adSave(); adUi(); });
   seg('adnseg', ad.night ? 'night' : 'day', v => { ad.night = v === 'night'; adSave(); if (adActive()) { if (ad.night) adNightOn(); else adNightOff(); } adUi(); });
   $('adoff').value = ad.off; fillRange($('adoff')); $('adtg').value = ad.target; fillRange($('adtg'));
-  $('adoff').addEventListener('input', e => { ad.off = +e.target.value; fillRange(e.target); adSave(); adUi(); });
+  $('adoff').addEventListener('input', e => { ad.off = ad.userOff = +e.target.value; ad.floor = null; fillRange(e.target); adSave(); adUi(); });
   $('adtg').addEventListener('input', e => { ad.target = +e.target.value; fillRange(e.target); adSave(); adUi(); });
-  bindFader($('adoff'), 6); bindFader($('adtg'), 50);
+  bindFader($('adoff'), 10); bindFader($('adtg'), 50);
   $('adcm').onclick = () => { disarm(); ad.ceil = Math.max(40, ad.ceil - 5); adSave(); adUi(); };
   $('adcp').onclick = () => { // above 80 dB(A) needs a second tap
     if (ad.ceil >= 90) return; const nv = ad.ceil + 5, go = () => { ad.ceil = nv; adSave(); adUi(); };

@@ -25,7 +25,7 @@ initWidgets(); initSheets(); initShell(); initMeter(); initBands(); initEcho(); 
 if (TEST) window.__decibel = { analyzeRT60, bands: () => bandP && bandP.map(bandDb), showEcho: (x, sr) => { E.res = analyzeRT60(x, sr); E.state = 'done'; echoUI(); } }; // test hook
 
 if (TEST) Object.assign(window.__decibel, { // test hooks for adaptive noise and the sleep timer
-  adState: () => ({ genP: ad.genP, probes: ad.probes, probing: !!ad.probe, phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, target: ad.target, ceil: ad.ceil,
+  adState: () => ({ genP: ad.genP, probes: ad.probes, probing: !!ad.probe, phase: ad.phase, msg: ad.msg, k: ad.k, lam: ad.lam, rho: ad.rho, bg: ad.bg, sA: ad.sA, sB: ad.sB, out: ad.out, Lout: ad.Lout, want: ad.want, v: ad.v, cant: ad.cant, night: ad.night, mode: ad.mode, off: ad.off, userOff: ad.userOff, before: ad.before, gain: A ? A.master.gain.value * A.adg.gain.value * A.nGain.gain.value : 0, target: ad.target, ceil: ad.ceil,
     adg: A ? A.adg.gain.value : null, master: A ? A.master.gain.value : null, wet: A ? A.wet.gain.value : null, dry: A ? A.dry.gain.value : null, nGain: A ? A.nGain.gain.value : null }),
   adTest: (kv, bg, leaky) => { ad.test = { kv, bg: bg || 0, leaky: !!leaky }; }, adBg: v => { if (ad.test) ad.test.bg = v; }, adTimeScale: n => { ad.ts = n; },
   sleepStart: ms => slStart(ms), adKv: v => { if (ad.test) ad.test.kv = v; }, findPeak,

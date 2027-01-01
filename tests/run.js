@@ -52,7 +52,8 @@ function signals() {
     high: writeWav('tone-15k6-pink', 4, t => high(t) + pinkA()),
     beeps: writeWav('smoke-3k1', 4, t => (t < 0.5 || (t >= 1 && t < 1.5) || (t >= 2 && t < 2.5) ? beep(t) : 0) + pinkB()),
     a440: writeWav('tone-440', 2, sine(440, 0.2)),
-    pink: writeWav('pink', 4, pinkNoise(0.08))
+    pink: writeWav('pink', 4, pinkNoise(0.08)),
+    hush: writeWav('hush', 4, pinkNoise(0.0005))
   };
 }
 
@@ -355,6 +356,35 @@ async function main() {
     await page.context().close();
   });
 
+  await test('Adaptive noise starts no quieter than the noise already playing', async () => {
+    const page = await open(await launch(wav.hush)); // a quiet room, so the speaker test succeeds
+    assert(await page.evaluate(() => window.__decibel.adState().off === 10) && await page.inputValue('#adoff') === '10', 'a fresh profile should start at 10 dB above the room');
+    await click(page, '.tab[data-tab="sound"]');
+    await click(page, '#mseg button[data-v="noise"]');
+    await click(page, '#gplay');
+    await sleep(500);
+    const before = await page.evaluate(() => window.__decibel.adState().gain);
+    assert(before > 0, 'noise is not playing');
+    await page.evaluate(() => window.__decibel.adTest(0.02, 0.001));
+    await click(page, '#gadapt');
+    await page.waitForFunction(() => ['run', 'fixed'].includes(window.__decibel.adState().phase), null, { timeout: 15000 });
+    await sleep(4000); // past the fade up from the speaker test
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i < 20; i++) { // and on past the settling time, 8 s
+      const g = await page.evaluate(() => window.__decibel.adState().gain), d = 20 * Math.log10(g / before);
+      low = Math.min(low, d); high = Math.max(high, d); await sleep(500);
+    }
+    const s = await page.evaluate(() => { const s = window.__decibel.adState(); return { phase: s.phase, off: s.off, userOff: s.userOff, cant: s.cant }; });
+    assert(s.phase === 'run' && low > -1 && high < 0.5, 'output moved ' + low.toFixed(2) + ' to ' + high.toFixed(2) + ' dB: ' + JSON.stringify(s));
+    assert(s.off > 10 && s.userOff === 10 && !s.cant && await page.inputValue('#adoff') === String(s.off), 'offset: ' + JSON.stringify(s));
+    await click(page, '#adsw');
+    assert(await page.evaluate(() => window.__decibel.adState().off === 10) && await page.inputValue('#adoff') === '10', 'stopping should put the saved offset back');
+    const saved = await page.evaluate(() => localStorage.getItem('decibel:adaptive'));
+    assert(saved === null || JSON.parse(saved).off === 10, 'the raised offset was saved: ' + saved);
+    noErrors(page);
+    await page.context().close();
+  });
+
   await test('Tone plays and stops; frequency entry, note picker, layers', async () => {
     const page = await open(quiet);
     await click(page, '.tab[data-tab="sound"]');
@@ -379,7 +409,7 @@ async function main() {
     const storage = {
       'decibel:tab': '"sound"', 'decibel:weighting': '"C"', 'decibel:response': '"slow"', 'decibel:offset': '-3',
       'decibel:gen': JSON.stringify({ layers: [{ wave: 'square', freq: 220, level: 40, mute: true }, null, null, null], noise: { on: true, color: 'brown', level: 40 }, vol: 55 }),
-      'decibel:findMode': '"camera"', 'decibel:findBand': '"all"', 'decibel:adaptive': '{"mode":"hold","target":45}', 'decibel:a4': '432', 'decibel:transpose': '"Bb"', 'decibel:instrument': '"guitar"',
+      'decibel:findMode': '"camera"', 'decibel:findBand': '"all"', 'decibel:adaptive': '{"mode":"hold","target":45,"off":6}', 'decibel:a4': '432', 'decibel:transpose': '"Bb"', 'decibel:instrument': '"guitar"',
       'decibel:welcomed': 'true', 'decibel:hints': '{}', 'decibel:aimOn': 'true', 'decibel:target': '60', 'other-app:keep': '1'
     };
     const page = await open(quiet, { storage });
