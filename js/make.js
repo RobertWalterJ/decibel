@@ -1,8 +1,8 @@
-// The MAKE screen: display, tones, noise colour and shape, frequency and note entry, presets.
+// The Sound screen: display, tones, noise colour and shape, frequency and note entry, presets.
 import { $, FMAX, FMIN, GMAX, NF, NS, T, TEST, chordName, clamp, cstr, esc, fillRange, fitCanvas, fmtHz,
-  fmtHz2, load, midiHz, noteInfo, reduced, save, toast } from './util.js';
+  fmtHz2, load, midiHz, noteInfo, reduced, save, setT, toast } from './util.js';
 import { bindFader, closeSheets, disarm, discl, makeRuler, openSheet, setSheetOpener, syncRulers, twoTap } from './widgets.js';
-import { tab } from './shell.js';
+import { showPanel, tab } from './shell.js';
 import { A, COLORS, G, WAVES, ampNoise, applyNoise, applyTone, domColour, ensureNoiseVoices, glide,
   idleMaster, mkLayer, mkNoise, noiseName, plainLayers, play, playing, pureColour, rampMaster, refTone,
   respawnNoise, retire, saveGen, saveGenNow, slotsFrom, spawnTone, stopAll, tones, voices, volGain } from './generator.js';
@@ -39,27 +39,28 @@ export function makeSync() {
   const noise = G.mode === 'noise';
   $('mseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === G.mode)));
   $('pane-noise').hidden = !noise; $('pane-tone').hidden = noise;
+  $('view-make').dataset.mode = G.mode; setT($('adjust'), noise ? 'Adjust' : 'Tones');
 }
 
 // ---- master ----
 export function syncVol() { $('gvolv').textContent = G.vol + '%'; $('gvol').value = G.vol; fillRange($('gvol')); if (G.mode === 'noise') syncDisplay(); }
 const chordOfTones = () => {
   const ns = tones().filter(l => !l.mute).map(l => noteInfo(l.freq)).filter(i => i.inRange).sort((a, b) => a.m - b.m || a.cents - b.cents);
-  return chordName(ns.filter(i => Math.abs(i.cents) <= 25)).toUpperCase();
+  return chordName(ns.filter(i => Math.abs(i.cents) <= 25));
 };
 export function syncDisplay() {
   const L = curL();
   if (!L) { // noise
     const n = G.noise, auto = adCtl();
-    $('dlab').textContent = 'Noise'; $('dvoice').textContent = auto ? 'ADAPTING' : playing ? 'PLAYING' : 'READY';
-    $('dfv').textContent = pureColour() ? n.color.toUpperCase() : 'BLEND'; $('dhz').textContent = ''; $('dfreq').disabled = true;
+    $('dlab').textContent = 'Noise'; $('dvoice').textContent = auto ? 'Adapting' : playing ? 'Playing' : 'Ready';
+    $('dfv').textContent = pureColour() ? n.color[0].toUpperCase() + n.color.slice(1) : 'Blend'; $('dhz').textContent = ''; $('dfreq').disabled = true;
     $('dfreq').setAttribute('aria-label', noiseName());
     $('dnote').hidden = true;
-    $('dtune').className = 'tune'; $('dtune').textContent = auto ? 'Adaptive noise' : 'Volume ' + G.vol + '%';
+    $('dtune').className = 'tune'; $('dtune').textContent = auto ? 'Adaptive noise' : '';
   } else {
     const i = noteInfo(L.freq), off = i.inRange && Math.abs(i.cents) > 5, ok = i.inRange && !off, ch = chordOfTones(), nT = tones().length;
     $('dlab').textContent = ch ? 'Tones · ' + ch : nT > 1 ? 'Tone ' + (G.slots.indexOf(L) + 1) + ' of ' + nT : 'Tone';
-    $('dvoice').textContent = WAVE_LABEL[L.wave].toUpperCase() + (L.mute ? ' · MUTED' : '');
+    $('dvoice').textContent = WAVE_LABEL[L.wave] + (L.mute ? ' · Muted' : '');
     $('dfv').textContent = fmtHz2(L.freq); $('dhz').textContent = 'Hz'; $('dfreq').disabled = false;
     $('dfreq').setAttribute('aria-label', 'Frequency ' + fmtHz2(L.freq) + ' hertz. Type a value');
     $('dnote').hidden = false;
@@ -204,8 +205,9 @@ function setLayers(arr) {
 // ---- drawing (scope on the top half of the display, spectrum strip below) ----
 let graf = 0, lastG = 0, scopePk = 0.1;
 export function drawGen() {
-  const c = $('gdisp'), w = c.clientWidth; if (!w) return;
-  const H = 232, SC = 184, SMID = 156, AMP = 24, live = A && playing, g = fitCanvas(c, w, H);
+  const c = $('gdisp'), box = c.parentElement, w = box.clientWidth, H = box.clientHeight; if (!w || H < 24) return;
+  // the scope takes what the face leaves; the spectrum strip goes under it when there is room for both
+  const strip = H >= 96, SC = strip ? H - Math.min(64, Math.round(H * 0.38)) : H, SMID = Math.round(SC / 2), AMP = Math.max(8, Math.min(40, SMID - 4)), live = A && playing, g = fitCanvas(c, w, H);
   if (live) { A.an.getFloatTimeDomainData(A.tbuf); A.an.getByteFrequencyData(A.fbuf); }
   let rms = 0, pk = 0;
   if (live) { const b = A.tbuf; let s = 0; for (let i = 0; i < b.length; i++) { s += b[i] * b[i]; const a = Math.abs(b[i]); if (a > pk) pk = a; } rms = Math.sqrt(s / b.length); }
@@ -220,14 +222,15 @@ export function drawGen() {
   } else { g.moveTo(0, SMID + .5); g.lineTo(w, SMID + .5); }
   g.stroke();
   g.font = '400 10px ' + T.mono;
+  if (!strip) return;
   // spectrum band
-  const top = SC + 10, base = H - 22;
+  const top = SC + 4, base = H - 16;
   g.strokeStyle = T.line; g.beginPath(); g.moveTo(0, SC + .5); g.lineTo(w, SC + .5); g.stroke();
   g.fillStyle = T.dim; g.textBaseline = 'alphabetic';
   [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, t]) => {
     const x = Math.round(w * Math.log(f / FMIN) / Math.log(FMAX / FMIN));
     g.strokeStyle = T.line; g.beginPath(); g.moveTo(x + .5, top); g.lineTo(x + .5, base); g.stroke();
-    g.textAlign = 'center'; g.fillText(t, x, base + 14);
+    g.textAlign = 'center'; g.fillText(t, x, base + 12);
   });
   g.strokeStyle = T.line; g.beginPath(); g.moveTo(0, base + .5); g.lineTo(w, base + .5); g.stroke();
   if (live) {
@@ -257,11 +260,13 @@ function genLoop(now) {
 export function kickGen() { if (!genActive()) return; if (playing) { if (!graf) graf = requestAnimationFrame(genLoop); } else drawGen(); }
 
 export function initMake() {
-  discl('mixbtn', 'mixbox', 'disc_mix');
-  discl('shapebtn', 'shapebox', 'disc_shape');
   discl('admorebtn', 'admore', 'disc_admore');
   selTone = G.slots.findIndex(Boolean); sel = G.mode === 'noise' ? 'n' : selTone;
   $('gplay').onclick = () => { if (playing) stopAll(); else play(); };
+  $('adjust').onclick = () => showPanel($(G.mode === 'noise' ? 'pane-noise' : 'pane-tone').querySelector('.panel'));
+  // switching Adaptive on brings its panel up: measuring asks for a quiet room, and the state is read there
+  $('gadapt').addEventListener('click', () => setTimeout(() => { if (adActive()) showPanel($('adsec')); }, 0));
+  if (window.ResizeObserver) new ResizeObserver(() => { if (genActive()) drawGen(); }).observe($('gdisp').parentElement);
   $('mseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) makeMode(b.dataset.v); });
   $('gvol').addEventListener('input', e => { G.vol = +e.target.value; syncVol(); if (playing || refTone) { glide(A.master.gain, volGain()); slSchedule(); } if (A && ad.phase === 'fixed') glide(A.nGain.gain, ampNoise()); saveGen(); });
   lchips.addEventListener('click', e => {
@@ -331,7 +336,7 @@ export function initMake() {
     if (A) { glide(A.nGain.gain, ampNoise()); applyNoise(A); }
     syncVol(); changed(); saveGenNow(); toast('Sound reset');
   }, 'reset the generator');
-  $('gpresets').onclick = e => openSheet('psheet', e.currentTarget);
+  document.querySelectorAll('.presetlink').forEach(b => { b.onclick = () => openSheet('psheet', b); });
   $('gpre').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) { setLayers(PRESETS[+b.dataset.b][1]); closeSheets(); } });
   $('gusr').addEventListener('click', e => {
     const d = e.target.closest('[data-d]'), u = e.target.closest('[data-u]');

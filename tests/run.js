@@ -51,7 +51,8 @@ function signals() {
     k1: writeWav('tone-1k', 2, sine(1000, 0.1)),
     high: writeWav('tone-15k6-pink', 4, t => high(t) + pinkA()),
     beeps: writeWav('smoke-3k1', 4, t => (t < 0.5 || (t >= 1 && t < 1.5) || (t >= 2 && t < 2.5) ? beep(t) : 0) + pinkB()),
-    a440: writeWav('tone-440', 2, sine(440, 0.2))
+    a440: writeWav('tone-440', 2, sine(440, 0.2)),
+    pink: writeWav('pink', 4, pinkNoise(0.08))
   };
 }
 
@@ -88,6 +89,7 @@ async function open(browser, { scheme = 'light', storage = null, query = '?test'
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
+const see = (page, sel, what) => page.waitForSelector(sel, { state: 'visible', timeout: 5000 }).catch(() => { throw new Error('not shown: ' + (what || sel)); });
 const noErrors = page => assert(!page.errors.length, page.errors.join('\n'));
 const noOverflow = async (page, where) => {
   const o = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
@@ -96,10 +98,12 @@ const noOverflow = async (page, where) => {
 const text = (page, sel) => page.locator(sel).textContent();
 const visible = (page, sel) => page.locator(sel).isVisible();
 const click = (page, sel) => page.locator(sel).click();
-const listenFor = async (page, what) => { await click(page, '#lseg button[data-v="' + what + '"]'); };
+const NAV = { loud: 'level', note: 'pitch', where: 'dir' };
+const listenFor = async (page, what) => { await click(page, '.tab[data-tab="' + NAV[what] + '"]'); };
+const statusIs = (page, what) => page.waitForFunction(w => document.getElementById('statl').textContent === w, what, { timeout: 8000 });
 async function startListening(page) {
   await click(page, '#go');
-  await page.waitForFunction(() => document.getElementById('statl').textContent === 'LISTENING' && !document.getElementById('go').disabled, null, { timeout: 8000 });
+  await page.waitForFunction(() => document.getElementById('statl').textContent === 'Listening' && !document.getElementById('go').disabled, null, { timeout: 8000 });
 }
 
 async function main() {
@@ -115,7 +119,7 @@ async function main() {
       const page = await open(quiet, { scheme, query: '' });
       await sleep(500);
       assert(await visible(page, '#hero-loud'), 'How loud is not the opening screen');
-      assert((await text(page, '#statl')) === 'OFF', 'status is not OFF');
+      assert((await text(page, '#statl')) === 'Off', 'status is not Off');
       assert(await page.evaluate(() => !window.__decibel && !window.__tuner && !window.__find && !window.__pitch), 'test hooks exist without ?test');
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       assert(bg === (scheme === 'light' ? 'rgb(243, 243, 243)' : 'rgb(10, 10, 10)'), 'unexpected background ' + bg);
@@ -131,23 +135,24 @@ async function main() {
     const page = await open(quiet);
     const see = async (sel, where) => { assert(await visible(page, sel), where + ': ' + sel + ' is not visible'); await noOverflow(page, where); };
     await see('#dial', 'How loud');
-    await click(page, '#detbtn'); await see('#echobtn', 'How loud details');
+    await see('#leq', 'Level readings'); await see('#trace', 'Last minute'); await see('#spec', 'Bands'); await see('#echobtn', 'Echo');
     await listenFor(page, 'note'); await see('#pf-screen', 'Find'); await see('#pf-spec', 'Find');
     await click(page, '#pseg button[data-v="tune"]'); await see('#tn-screen', 'Tune');
-    await click(page, '#detbtn2'); await see('#tp-chart', 'Tune details');
+    await see('#tp-chart', 'Overtones');
     await click(page, '#tmode'); await see('#tc-screen', 'Several notes');
     await listenFor(page, 'where'); await see('#f-cv', 'Where from');
     await click(page, '#fmode button[data-v="closer"]'); await see('#f-cv', 'Compare levels');
-    await click(page, '.tab[data-tab="make"]'); await see('#pane-tone', 'Tone');
+    await click(page, '.tab[data-tab="sound"]'); await see('#pane-tone', 'Tone'); await see('#rf', 'ruler');
     await click(page, '#mseg button[data-v="noise"]'); await see('#pane-noise', 'Noise');
-    await click(page, '#mixbtn'); await see('#nbw', 'Mix');
-    await click(page, '#shapebtn'); await see('#nsl', 'Shape');
+    await see('#nbw', 'Mix');
+    await see('#nsl', 'Shape');
     await click(page, '#mseg button[data-v="tone"]');
-    for (const [opener, sheet, closer] of [['#setbtn', '#setsheet', '#setx'], ['#dfreq', '#fsheet', '#fshx'], ['#dnote', '#pick', '#pickx'], ['#gpresets', '#psheet', '#psx'], ['#slseg button[data-m="more"]', '#slsheet', '#slx']]) {
+    for (const [opener, sheet, closer] of [['#setbtn', '#setsheet', '#setx'], ['#dfreq', '#fsheet', '#fshx'], ['#dnote', '#pick', '#pickx'], ['#gpresets', '#psheet', '#psx'], ['#timerchip', '#slsheet', '#slx'], ['#aboutbtn', '#absheet', '#abx']]) {
+      if (opener === '#aboutbtn') { await listenFor(page, 'note'); await click(page, '#pseg button[data-v="find"]'); }
       await click(page, opener); await see(sheet, sheet); await click(page, closer);
       assert(!(await visible(page, sheet)), sheet + ' did not close');
     }
-    await click(page, '.tab[data-tab="listen"]'); await see('#view-listen', 'back to Listen');
+    await click(page, '.tab[data-tab="level"]'); await see('#view-listen', 'back to Level');
     noErrors(page);
     await page.context().close();
   });
@@ -189,7 +194,7 @@ async function main() {
     assert(/^Using: Fake Audio Input 1, [\d.]+ kHz$/.test(await text(page, '#micuse')), await text(page, '#micuse'));
     await page.evaluate(() => { window.__old = window.__decibel.mic().track; });
     await pick('Fake Audio Input 2');
-    await page.waitForFunction(() => /Using: Fake Audio Input 2/.test(document.getElementById('micuse').textContent) && document.getElementById('statl').textContent === 'LISTENING');
+    await page.waitForFunction(() => /Using: Fake Audio Input 2/.test(document.getElementById('micuse').textContent) && document.getElementById('statl').textContent === 'Listening');
     assert((await live()) === 'Fake Audio Input 2' && await page.evaluate(() => window.__old.readyState === 'ended'), 'the old input was not closed');
     assert((await text(page, '#calv')) === '0' && (await text(page, '#calfor')) === 'Saved for: Fake Audio Input 2', 'the second microphone should have its own offset');
     await click(page, '#calm');
@@ -253,7 +258,7 @@ async function main() {
     await page.waitForFunction(() => /Strongest pitch: 1\.00 kHz/.test(document.getElementById('pitch').textContent), null, { timeout: 5000 });
     await click(page, '#dialw'); assert((await text(page, '#holdt')) === 'Held', 'dial did not hold');
     await click(page, '#dialw');
-    await click(page, '#detbtn'); await click(page, '#echobtn');
+    await click(page, '#echobtn');
     await page.waitForFunction(() => document.getElementById('echo-st').textContent === 'Waiting', null, { timeout: 5000 });
     await click(page, '#echobtn'); // cancel
     await click(page, '#setbtn');
@@ -262,7 +267,7 @@ async function main() {
     assert(/^decibel-\d{8}-\d{4}\.csv$/.test(dl.suggestedFilename()) && csv.startsWith('Decibel session'), 'CSV export looks wrong');
     await click(page, '#setx');
     await click(page, '#go');
-    assert((await text(page, '#statl')) === 'OFF', 'did not stop listening');
+    assert((await text(page, '#statl')) === 'Off', 'did not stop listening');
     noErrors(page);
     await page.context().close();
   });
@@ -281,26 +286,27 @@ async function main() {
     await page.context().close();
   });
 
-  await test('Noise plays (PLAYING) and stops; blend, timer and presets work', async () => {
+  await test('Noise plays (Playing) and stops; blend, timer and presets work', async () => {
     const page = await open(quiet);
-    await click(page, '.tab[data-tab="make"]');
+    await click(page, '.tab[data-tab="sound"]');
     await click(page, '#mseg button[data-v="noise"]');
     await click(page, '#gplay');
-    await page.waitForFunction(() => document.getElementById('statl').textContent === 'PLAYING' && document.getElementById('dvoice').textContent === 'PLAYING' && window.__decibelGenRms > 0.005, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.getElementById('statl').textContent === 'Playing' && document.getElementById('dvoice').textContent === 'Playing' && window.__decibelGenRms > 0.005, null, { timeout: 10000 });
     await click(page, '#ncseg button[data-v="brown"]');
     assert(await page.evaluate(() => window.__decibel.noiseState().noise.mix.brown === 100), 'colour key did not change the blend');
-    await click(page, '#slseg button[data-m="15"]');
+    await click(page, '#timerchip'); await click(page, '#slseg button[data-m="15"]');
+    assert(!(await visible(page, '#slsheet')), 'the timer dialog did not close');
     await page.waitForFunction(() => /^Stops in 1[45]:\d\d/.test(document.getElementById('gslt').textContent));
     await click(page, '#gslc');
     await click(page, '#gplay');
-    assert((await text(page, '#statl')) === 'OFF', 'noise did not stop');
+    assert((await text(page, '#statl')) === 'Off', 'noise did not stop');
     noErrors(page);
     await page.context().close();
   });
 
   await test('Adaptive noise measures the speaker, runs, and stops', async () => {
     const page = await open(quiet);
-    await click(page, '.tab[data-tab="make"]');
+    await click(page, '.tab[data-tab="sound"]');
     await click(page, '#mseg button[data-v="noise"]');
     await page.evaluate(() => window.__decibel.adTest(0.02, 0.001));
     await click(page, '#gadapt');
@@ -314,9 +320,9 @@ async function main() {
 
   await test('Tone plays and stops; frequency entry, note picker, layers', async () => {
     const page = await open(quiet);
-    await click(page, '.tab[data-tab="make"]');
+    await click(page, '.tab[data-tab="sound"]');
     await click(page, '#gplay');
-    await page.waitForFunction(() => document.getElementById('statl').textContent === 'PLAYING' && window.__decibelGenRms > 0.02, null, { timeout: 8000 });
+    await page.waitForFunction(() => document.getElementById('statl').textContent === 'Playing' && window.__decibelGenRms > 0.02, null, { timeout: 8000 });
     await click(page, '#dfreq'); await page.locator('#fin').fill('1000'); await click(page, '#fset');
     assert((await text(page, '#dfv')) === '1000.00', 'typed frequency not shown');
     await click(page, '#dnote'); await click(page, '#pgrid button[data-pc="9"]');
@@ -326,7 +332,7 @@ async function main() {
     await click(page, '#gpresets'); await click(page, '#gsave'); await click(page, '#psx');
     assert(await page.evaluate(() => JSON.parse(localStorage.getItem('decibel:presets')).length === 1), 'preset not saved');
     await click(page, '#gplay');
-    assert((await text(page, '#statl')) === 'OFF', 'tone did not stop');
+    assert((await text(page, '#statl')) === 'Off', 'tone did not stop');
     noErrors(page);
     await page.context().close();
   });
@@ -341,14 +347,14 @@ async function main() {
     const page = await open(quiet, { storage });
     assert(await visible(page, '#view-make') && await visible(page, '#pane-noise'), 'an old "sound" tab with noise on should open MAKE, NOISE');
     assert((await text(page, '#gvolv')) === '55%', 'volume not restored');
-    assert((await text(page, '#dfv')) === 'BROWN', 'brown noise not restored');
+    assert((await text(page, '#dfv')) === 'Brown', 'brown noise not restored');
     assert((await text(page, '#calv')) === '-3', 'calibration offset not restored');
     assert(await page.evaluate(() => localStorage.getItem('decibel:offset') === null && localStorage.getItem('decibel:offsets') === '{"default":-3}'), 'the single offset should move to the phone default');
     assert((await text(page, '#a4v')) === '432.0 Hz', 'A4 not restored');
     assert(await page.locator('#tn-strings button').count() === 6, 'guitar strings not restored');
     assert(await page.evaluate(() => ['welcomed', 'hints', 'aimOn', 'target'].every(k => localStorage.getItem('decibel:' + k) === null) && localStorage.getItem('other-app:keep') === '1'), 'old keys should be removed, other apps left alone');
-    await click(page, '.tab[data-tab="listen"]');
-    assert(await visible(page, '#hero-loud'), 'Listen did not open');
+    await click(page, '.tab[data-tab="level"]');
+    assert(await visible(page, '#hero-loud'), 'Level did not open');
     noErrors(page);
     await page.context().close();
   });
@@ -391,6 +397,83 @@ async function main() {
     await b.close();
   });
 
+  await test('tab bar: four tabs, aria-current follows, and the choice is saved', async () => {
+    const page = await open(quiet);
+    assert((await page.$$('.tabbar .tab')).length === 4, 'expected four tabs');
+    for (const [nav, shows] of [['pitch', '#hero-note'], ['dir', '#hero-where'], ['sound', '#view-make'], ['level', '#hero-loud']]) {
+      await click(page, '.tab[data-tab="' + nav + '"]'); await see(page, shows, nav);
+      const cur = await page.$$eval('.tab[aria-current="page"]', l => l.map(b => b.dataset.tab).join());
+      assert(cur === nav, 'aria-current is "' + cur + '" on ' + nav);
+    }
+    await click(page, '.tab[data-tab="dir"]'); await page.reload(); await see(page, '#hero-where', 'Direction after reload');
+  });
+
+  await test('the Listen pill is one state across tabs, and any tab can stop it', async () => {
+    const page = await open(quiet);
+    const label = async () => (await text(page, '#gol')).trim();
+    await startListening(page);
+    for (const nav of ['level', 'pitch']) {
+      await click(page, '.tab[data-tab="' + nav + '"]');
+      assert(await visible(page, '#go'), 'no pill on ' + nav);
+      assert((await label()) === 'Listening' && (await text(page, '#statl')) === 'Listening', nav + ' does not show listening');
+    }
+    await click(page, '#go'); await statusIs(page, 'Off');
+    await click(page, '.tab[data-tab="level"]'); assert((await label()) === 'Listen', 'Level still shows listening after stopping on Pitch');
+    await startListening(page);
+    await click(page, '.tab[data-tab="dir"]');
+    assert(/stop/i.test(await page.$eval('#go', e => e.getAttribute('aria-label'))), 'Direction has no named Stop key');
+    await click(page, '#go'); await statusIs(page, 'Off');
+    await startListening(page);
+    await click(page, '.tab[data-tab="sound"]');
+    assert(!(await visible(page, '#go')), 'Sound should have no pill');
+    assert((await visible(page, '#status')) && /dB|Listening/.test(await text(page, '#statl')), 'no microphone indicator on Sound');
+    await click(page, '#status'); await statusIs(page, 'Off');
+    await click(page, '.tab[data-tab="level"]'); assert((await label()) === 'Listen', 'the pill did not follow the header stop');
+  });
+
+  await test('an alarm-like match raises the safety banner, which stays reachable from Tune and clears', async () => {
+    const b = await launch(wav.beeps);
+    const page = await open(b);
+    assert(!(await visible(page, '#safetybtn')), 'banner before listening');
+    await listenFor(page, 'note'); await startListening(page);
+    await page.waitForSelector('#safetybtn:not([hidden])', { timeout: 30000 });
+    assert(/smoke alarm/i.test(await text(page, '#safety-t')), 'banner title is not the card title');
+    await click(page, '#pseg button[data-v="tune"]');
+    await see(page, '#safetybtn', 'banner in Tune'); await see(page, '#src-panel', 'Possible sources in Tune while alarmed');
+    await click(page, '#pseg button[data-v="find"]');
+    await click(page, '#go'); await statusIs(page, 'Off');
+    await page.waitForSelector('#safetybtn', { state: 'hidden', timeout: 5000 });
+    noErrors(page);
+    await b.close();
+  });
+
+  await test('a long "no pitch" message stays inside the face at 360x640', async () => {
+    const b = await launch(wav.pink);
+    const page = await open(b);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await listenFor(page, 'note'); await startListening(page);
+    await page.waitForFunction(() => document.getElementById('pf-msg').textContent === 'No single pitch stands out' && !document.getElementById('pf-msg').hidden, null, { timeout: 15000 });
+    const out = await page.evaluate(() => { const f = document.getElementById('pface').getBoundingClientRect(); return ['pf-num', 'pf-msg', 'pf-sub', 'pf-plot', 'pf-picked', 'h-note'].filter(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.height && (r.left < f.left || r.right > f.right + 0.5 || r.top < f.top || r.bottom > f.bottom + 0.5); }); });
+    assert(!out.length, 'outside the face: ' + out.join(', '));
+    noErrors(page);
+    await b.close();
+  });
+
+  await test('fits 360 px wide and 860x400 landscape: no sideways scroll, controls at least 44 px', async () => {
+    const page = await open(quiet);
+    for (const size of [{ width: 360, height: 640 }, { width: 860, height: 400 }]) {
+      await page.setViewportSize(size);
+      for (const nav of ['level', 'pitch', 'dir', 'sound']) {
+        await click(page, '.tab[data-tab="' + nav + '"]');
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert(over <= 0, nav + ' scrolls sideways at ' + size.width + ' by ' + over);
+        const small = await page.$$eval('.tabbar .tab, .keyrow .pill, .chips button, .toggle button, .topbar button', l => l.filter(e => e.offsetParent || e.getClientRects().length)
+          .map(e => [e.id || e.textContent.trim(), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] && (x[1] < 43 || x[2] < 43)));
+        assert(!small.length, nav + ' at ' + size.width + ': small targets ' + JSON.stringify(small));
+      }
+    }
+  });
+
   await test('service worker registers, caches under decibel-, and the app opens offline', async () => {
     const page = await open(quiet, { sw: 'allow', query: '' });
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -405,10 +488,10 @@ async function main() {
       await page.reload({ waitUntil: 'load' });
       await page.waitForFunction(() => document.querySelectorAll('#lchips .lc-sel').length > 0, null, { timeout: 8000 });
       await page.evaluate(() => document.fonts.ready);
-      await click(page, '.tab[data-tab="make"]'); await click(page, '#gplay');
-      await page.waitForFunction(() => document.getElementById('statl').textContent === 'PLAYING', null, { timeout: 8000 });
+      await click(page, '.tab[data-tab="sound"]'); await click(page, '#gplay');
+      await page.waitForFunction(() => document.getElementById('statl').textContent === 'Playing', null, { timeout: 8000 });
       await click(page, '#gplay');
-      await click(page, '.tab[data-tab="listen"]'); await listenFor(page, 'note'); await click(page, '#pseg button[data-v="tune"]');
+      await listenFor(page, 'note'); await click(page, '#pseg button[data-v="tune"]');
       await startListening(page);
       await sleep(800);
       const own = page.errors.filter(e => !/manifest|ERR_EMPTY_RESPONSE|ERR_FAILED|Failed to load resource/.test(e));

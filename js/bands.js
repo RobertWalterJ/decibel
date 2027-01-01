@@ -1,4 +1,4 @@
-// How loud, "What's in this sound": octave bands, the strongest pitch and a plain description.
+// Level, "What's in this sound": octave bands, the strongest pitch and a plain description.
 import { $, BLK, T, bandDb, cl, fitCanvas, fmtPitch, noteInfo, pctl, setT } from './util.js';
 import { listening, tab } from './shell.js';
 import { S, anZ, ctx, elapsed, fbuf, held } from './meter.js';
@@ -80,7 +80,7 @@ export function bandUI() {
 }
 export function drawSpec() {
   if (tab !== 'meter') return;
-  const c = $('spec'), w = $('bandwrap').clientWidth, h = 140; if (w <= 0) return;
+  const c = $('spec'), w = $('bandwrap').clientWidth, h = 200; if (w <= 0) return;
   const g = fitCanvas(c, w, h), lo = 20, hi = 100, top = 16, base = h - 30;
   g.font = '400 10px ' + T.mono; g.textBaseline = 'bottom'; g.lineWidth = 1;
   for (const v of [20, 40, 60, 80, 100]) { const y = Math.round(base - (base - top) * (v - lo) / (hi - lo)) + .5; g.strokeStyle = v === 80 ? T.stop : T.line; g.setLineDash(v === 80 ? [4, 4] : []); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }

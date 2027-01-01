@@ -1,4 +1,4 @@
-// What pitch, TUNE: the note tuner, several notes, overtones and the reference tone.
+// Pitch, TUNE: the note tuner, several notes, overtones and the reference tone.
 import { $, NF, NS, T, TEST, chordName, clamp, fitCanvas, load, median, reduced, save } from './util.js';
 import { makeRuler, seg } from './widgets.js';
 import { CAPTURE_WORKLET, MIC, micAcquire, micRelease } from './mic.js';
@@ -23,7 +23,7 @@ const tn = {
   lastF: 0, lastOk: 0, gone: 0, est: [], sm: null, sdBuf: [], stableSince: 0, disp: null, lastD: null, snapStable: null,
   nameKey: null, nameCand: null, nameCnt: 0, nc: null, last: 0, away: false, level: -120,
   tracks: new Map(), hist: [], sel: null, selEff: null, cres: null,
-  pt: null, partsOn: load('disc_tune', false) === true, pexag: false, pnum: false, pg: [], pin: -1
+  pt: null, partsOn: true, pexag: false, // partsOn: the Overtones panel is on the page pnum: false, pg: [], pin: -1
 };
 export const a4f = m => A4 * Math.pow(2, (m - 69) / 12);
 const midiOf = f => 69 + 12 * Math.log2(f / A4);
@@ -326,7 +326,7 @@ function drawNeedle(dt) {
   g.fillStyle = T.go; g.globalAlpha = 0.2; g.fillRect(X(-2), 6, X(2) - X(-2), 28); g.globalAlpha = 0.7;
   g.strokeStyle = T.go; g.lineWidth = 1; for (const v of [-2, 2]) { const x = Math.round(X(v)) + .5; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 34); g.stroke(); }
   g.globalAlpha = 1; g.strokeStyle = T.line; g.beginPath(); g.moveTo(pad, 34.5); g.lineTo(w - pad, 34.5); g.stroke();
-  g.font = '500 10px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = '500 12px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   for (let v = -50; v <= 50; v++) {
     const major = v % 10 === 0, mid = v % 5 === 0, x = Math.round(X(v)) + .5;
     g.strokeStyle = major ? T.ink : T.dim; g.globalAlpha = major ? 1 : mid ? 0.8 : 0.55;
@@ -386,13 +386,14 @@ const syncMode = v => $('tmode').setAttribute('aria-checked', String(v === 'chor
 export function syncTunerUI() {
   const note = tn.mode === 'note';
   $('tn-screen').hidden = !note; $('tc-screen').hidden = note; $('tc-note').hidden = note;
+  $('tn-chips').classList.toggle('chord', !note); // strings and Hold belong to one note at a time
+  $('tn-hold').disabled = !tn.on; $('tn-hold').setAttribute('aria-pressed', String(tn.hold));
   syncMode(tn.mode);
   const ref = 'A4 = ' + A4.toFixed(1) + ' Hz' + (TR !== 'C' ? ' · ' + TRL[TR] : '');
   $('tn-ref').textContent = ref; $('tc-ref').textContent = ref; $('a4v').textContent = A4.toFixed(1) + ' Hz';
   $('a4chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === A4)));
   syncTr(TR); syncIn(INS); a4Rul.sync();
   $('tn-pad').setAttribute('aria-pressed', String(tn.hold)); $('tn-holdt').textContent = tn.hold ? 'Held' : 'Tap to hold'; $('tn-holdcap').classList.toggle('on', tn.hold);
-  $('detbtn2').setAttribute('aria-expanded', String(tn.partsOn)); $('tp-wrap').hidden = !tn.partsOn; $('tmark').hidden = note;
   $('tp-exag').setAttribute('aria-pressed', String(tn.pexag)); $('tp-num').setAttribute('aria-pressed', String(tn.pnum)); $('tp-tab').hidden = !tn.pnum;
   $('tn-refbtn').setAttribute('aria-pressed', String(!!refTone));
   $('tn-refbtn').setAttribute('aria-label', refTone ? 'Stop the reference tone' : 'Play the reference tone for the current note');
@@ -402,6 +403,7 @@ export function syncTunerUI() {
 
 export function initTuner() {
   $('tn-pad').addEventListener('click', tnToggleHold);
+  $('tn-hold').onclick = tnToggleHold;
   $('tn-pad').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tnToggleHold(); } });
   $('tn-strings').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
@@ -423,7 +425,6 @@ export function initTuner() {
   syncTr = seg('trseg', TR, v => { TR = v; save('transpose', v); buildStrings(); syncTunerUI(); tn.nameKey = null; refreshNote(); });
   syncIn = seg(['inseg', 'inseg2'], INS, v => { INS = v; save('instrument', v); tn.pin = -1; buildStrings(); syncTunerUI(); refreshNote(); refUpdate(); });
   $('tmode').onclick = () => setMode(tn.mode === 'chord' ? 'note' : 'chord', true);
-  $('detbtn2').onclick = () => { tn.partsOn = !tn.partsOn; save('disc_tune', tn.partsOn); tn.ptLast = 0; syncTunerUI(); if (tn.partsOn) { renderParts(); partsStep(performance.now() + 1); } };
   $('tp-exag').onclick = () => { tn.pexag = !tn.pexag; syncTunerUI(); drawParts(); };
   $('tp-num').onclick = () => { tn.pnum = !tn.pnum; syncTunerUI(); renderParts(); };
   window.addEventListener('resize', () => tunerDraw(0));

@@ -1,13 +1,13 @@
 // Entry point: starts each module in order, then the first screen, the install prompt and the service worker.
 import { $, FIXCAP, K, NBOOST, TEST, bandDb, load, readTokens, save } from './util.js';
-import { initWidgets, setDiscl } from './widgets.js';
+import { initWidgets } from './widgets.js';
 import { MIC } from './mic.js';
 import { initShell, listening, setNight, setTab, syncListen, tab } from './shell.js';
 import { initMeter, aChain, drawDial, drawTrace, syncHold } from './meter.js';
 import { initBands, bandP, drawView } from './bands.js';
 import { initEcho, E, analyzeRT60, echoUI } from './echo.js';
 import { initGenerator, A, COLORS, G, applyNoise, buildGraph, limiterCurve, noiseBuffer, noiseBufs, nvoice, playing,
-  pureColour, syncPlayKey, warmNoise } from './generator.js';
+  syncPlayKey, warmNoise } from './generator.js';
 import { initMake, drawGen, genActive, makeSync, noiseSync, renderPresets, syncCtl, syncDisplay, syncLayers, syncVol } from './make.js';
 import { initAdaptive, AD_CAL_GAIN, ad, adUi } from './adaptive.js';
 import { initTimer, sl, slRender, slStart } from './timer.js';
@@ -47,7 +47,6 @@ pfUi();
 
 renderPresets(); syncVol(); syncPlayKey(); readTokens(); syncDisplay(); syncCtl(); syncLayers(); makeSync();
 adUi(); slRender(); noiseSync(); warmNoise();
-if (!pureColour()) setDiscl('mixbtn', 'mixbox', true); // a saved blend is shown, not tucked away
 syncHold(); findInit();
 
 ['aimOn', 'target', 'welcomed', 'hints'].forEach(k => { try { localStorage.removeItem(K + k); } catch {} }); // from removed features
@@ -75,7 +74,7 @@ syncListen();
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) $('upd').hidden = false; });
-  $('upd').onclick = () => location.reload();
+  $('updbtn').onclick = () => location.reload();
   navigator.serviceWorker.register('sw.js', { scope: './' }).then(reg => {
     let lastCheck = Date.now();
     document.addEventListener('visibilitychange', () => {

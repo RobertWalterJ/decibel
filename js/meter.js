@@ -1,6 +1,6 @@
-// How loud: A-weighting, the level meter and its dial, session statistics, noise dose and CSV export.
+// Level: A-weighting, the level meter and its dial, session statistics, noise dose and CSV export.
 import { $, BASE, T, cl, colorFor, fitCanvas, load, offKey, offset, offsetFor, p2, reduced, save, setOffset, setT, toast } from './util.js';
-import { discl, seg } from './widgets.js';
+import { seg } from './widgets.js';
 import { MIC, micAcquire, micRelease } from './mic.js';
 import { announce, showErr, syncStatus, tab, updateChip } from './shell.js';
 import { bandsForget, drawSpec, pitchClear, roomReset, roomStep, shapeForget, specInit, specStep } from './bands.js';
@@ -113,7 +113,7 @@ function reset() {
   held = false; syncHold(); syncStatus();
   t0 = performance.now(); lastSamp = 0; $('paused').hidden = true; pitchClear();
   ['min','leq','max','l10','l90','pk'].forEach(id => $(id).textContent = '--'); $('dur').textContent = '0:00';
-  $('expo').textContent = '--'; $('dose').textContent = '';
+  expoSet('expo', 'Full dose', '--'); expoSet('dose', 'Session', '--');
   if (!ctx) {
     $('num').textContent = '--'; $('num').style.color = ''; $('ref').textContent = 'Not listening'; lastDb = null; nd.x = null; nd.v = 0;
     dialTxt = 'no reading'; setDialLabel(); $('dialw').removeAttribute('data-needle');
@@ -153,34 +153,35 @@ const ANG0 = 150, SWEEP = 240; // degrees, clockwise from east: gap at the botto
 const ang = v => (ANG0 + SWEEP * (cl(v, MIN_DB, MAX_DB) - MIN_DB) / (MAX_DB - MIN_DB)) * Math.PI / 180;
 export function drawDial() {
   if (tab !== 'meter') return;
-  const w = $('dialw'), c = $('dial'), W = w.clientWidth; if (W <= 0) return;
-  const R = Math.min(118, Math.floor((W - 48) / 2)), cy = R + 26, H = Math.round(cy + R * 0.5 + 54), cx = W / 2;
+  const box = $('dialbox'), w = $('dialw'), c = $('dial'), W = box.clientWidth; if (W <= 0) return;
+  // as large as the face allows, by width or by height; the numeral and labels scale with the radius
+  const R = Math.max(86, Math.min(150, Math.floor((W - 36) / 2), Math.floor((box.clientHeight - 32) / 1.5))), cy = R + 18, H = Math.round(cy + R * 0.5 + 14), cx = W / 2;
   w.style.height = H + 'px'; w.style.setProperty('--cy', cy + 'px'); w.style.setProperty('--r', R + 'px');
   const g = fitCanvas(c, W, H);
-  const shown = nd.x === null ? -Infinity : nd.x;
-  // zone band: ink / caution from 70 / stop from 85; lit up to the needle
-  g.lineWidth = 8; g.lineCap = 'butt';
-  for (const [lo, hi, col] of [[MIN_DB, 85, T.ink], [85, MAX_DB, T.stop]]) {
-    g.strokeStyle = col; g.globalAlpha = 0.22; g.beginPath(); g.arc(cx, cy, R - 4, ang(lo), ang(hi)); g.stroke();
-    if (shown > lo) { g.globalAlpha = 1; g.beginPath(); g.arc(cx, cy, R - 4, ang(lo), ang(Math.min(hi, shown))); g.stroke(); }
-  }
-  g.globalAlpha = 1;
+  const shown = nd.x === null ? -Infinity : nd.x, ra = R - 6;
+  const arc = (r, lo, hi) => { g.beginPath(); g.arc(cx, cy, r, ang(lo), ang(hi)); g.stroke(); };
+  // the track, lit up to the needle; the stop zone from 85 is a thin ring outside it
+  g.lineCap = 'round'; g.lineWidth = 10;
+  g.strokeStyle = T.line; arc(ra, MIN_DB, MAX_DB);
+  if (shown > MIN_DB) { g.strokeStyle = shown >= 85 ? T.stop : T.ink; arc(ra, MIN_DB, Math.min(MAX_DB, shown)); }
+  g.lineWidth = 2; g.strokeStyle = T.stop; g.globalAlpha = 0.8; arc(R + 4, 85, MAX_DB); g.globalAlpha = 1;
   // ticks every 10 dB, labels every 20
-  g.strokeStyle = T.dim; g.fillStyle = T.dim; g.font = '500 10px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 1;
+  g.lineCap = 'butt'; g.strokeStyle = T.dim; g.fillStyle = T.dim; g.font = '400 12px ' + T.mono; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 1;
   for (let v = MIN_DB; v <= MAX_DB; v += 10) {
-    const a = ang(v), c0 = Math.cos(a), s0 = Math.sin(a), major = v % 20 === 0, r1 = R - 11, r2 = R - (major ? 19 : 16);
+    const a = ang(v), c0 = Math.cos(a), s0 = Math.sin(a), major = v % 20 === 0, r1 = R - 15, r2 = R - (major ? 23 : 19);
     g.beginPath(); g.moveTo(cx + c0 * r1, cy + s0 * r1); g.lineTo(cx + c0 * r2, cy + s0 * r2); g.stroke();
-    if (major) g.fillText(v, cx + c0 * (R - 31), cy + s0 * (R - 31));
+    if (major && (R >= 104 || v % 40 === 20)) g.fillText(v, cx + c0 * (R - 36), cy + s0 * (R - 36));
   }
   // session max: small hollow marker outside the arc
-  if (count && max > -Infinity) { const a = ang(max); g.strokeStyle = T.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx + Math.cos(a) * (R + 17), cy + Math.sin(a) * (R + 17), 3.5, 0, 7); g.stroke(); }
+  if (count && max > -Infinity) { const a = ang(max); g.strokeStyle = T.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx + Math.cos(a) * (R + 13), cy + Math.sin(a) * (R + 13), 3.5, 0, 7); g.stroke(); }
   // peak hold tick
-  if (peak !== null) { const a = ang(peak); g.strokeStyle = T.accent; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 10), cy + Math.sin(a) * (R - 10)); g.lineTo(cx + Math.cos(a) * (R + 10), cy + Math.sin(a) * (R + 10)); g.stroke(); }
+  if (peak !== null) { const a = ang(peak); g.strokeStyle = T.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12)); g.lineTo(cx + Math.cos(a) * (R + 1), cy + Math.sin(a) * (R + 1)); g.stroke(); }
   // needle
   if (nd.x !== null) {
     const a = ang(nd.x), c0 = Math.cos(a), s0 = Math.sin(a);
-    g.strokeStyle = T.accent; g.lineWidth = 3; g.lineCap = 'butt';
-    g.beginPath(); g.moveTo(cx + c0 * R * 0.7, cy + s0 * R * 0.7); g.lineTo(cx + c0 * (R - 9), cy + s0 * (R - 9)); g.stroke();
+    g.strokeStyle = T.accent; g.fillStyle = T.accent; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx + c0 * (R - 24), cy + s0 * (R - 24)); g.lineTo(cx + c0 * (R + 7), cy + s0 * (R + 7)); g.stroke();
+    g.beginPath(); g.arc(cx + c0 * (R + 7), cy + s0 * (R + 7), 4, 0, 7); g.fill();
   }
 }
 
@@ -223,8 +224,7 @@ function fmtDur(min) {
   if (t >= 480) return '8 h+';
   return h ? h + ' h ' + (t - h * 60) + ' m' : t + ' m';
 }
-// The label is set in capitals by the stylesheet; the units after it keep their own case.
-const expoSet = (id, label, value) => { $(id).innerHTML = '<span class="up">' + label + '</span> ' + value; };
+const expoSet = (id, label, value) => { $(id).innerHTML = label + ' <b>' + value + '</b>'; };
 function exposureText() {
   const cut = elapsed - 60, win = S.filter(x => x.t >= cut);
   if (!win.length) { expoSet('expo', 'Full dose', '--'); expoSet('dose', 'Session', dose.toFixed(1) + '%'); return; }
@@ -235,12 +235,12 @@ function exposureText() {
 
 export function drawTrace() {
   if (tab !== 'meter') return;
-  const c = $('trace'), w = c.parentElement.clientWidth - 24, h = 72;
+  const c = $('trace'), w = c.parentElement.clientWidth - 24, h = 160;
   if (w <= 0) return;
   const g = fitCanvas(c, w, h);
   const lo = 30, hi = 110, padL = 28;
   const y = v => h - 4 - (h - 8) * (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo);
-  g.font = '400 10px ' + T.mono; g.fillStyle = T.dim; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineWidth = 1;
+  g.font = '400 12px ' + T.mono; g.fillStyle = T.dim; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineWidth = 1;
   for (const v of [40, 60, 85, 100]) {
     const stop = v === 85, yy = Math.round(y(v)) + .5;
     g.setLineDash(stop ? [4, 4] : []);
@@ -263,7 +263,7 @@ export function drawTrace() {
 let dialTxt = 'no reading';
 function setDialLabel() { $('dialw').setAttribute('aria-label', 'Sound level, ' + dialTxt + (held ? '. Held. Press to resume' : '. Press to hold')); }
 export function syncHold() {
-  $('dialw').setAttribute('aria-pressed', String(held)); setDialLabel();
+  $('dialw').setAttribute('aria-pressed', String(held)); $('lv-hold').setAttribute('aria-pressed', String(held)); setDialLabel();
   $('holdt').textContent = held ? 'Held' : 'Tap to hold'; $('holdcap').classList.toggle('on', held);
 }
 function setHold(on) {
@@ -296,8 +296,10 @@ export const showCal = () => {
 export function initMeter() {
   $('dialw').addEventListener('click', toggleHold);
   $('dialw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleHold(); } });
-  discl('detbtn', 'det-loud', 'disc_loud', () => { drawDial(); drawEcho(); });
-  $('export').onclick = () => {
+  $('lv-hold').onclick = toggleHold;
+  // the dial follows the room the face leaves for it (banners, rotation, type size)
+  if (window.ResizeObserver) new ResizeObserver(() => drawDial()).observe($('dialbox'));
+  $('export').onclick = $('export2').onclick = () => {
     if (!count) { toast('Nothing to export yet'); return; }
     const d = new Date(), name = 'decibel-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.csv';
     const url = URL.createObjectURL(new Blob([buildCsv()], { type: 'text/csv' }));

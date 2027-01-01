@@ -1,5 +1,5 @@
 // "Stop after" timer and the phone's lock screen controls.
-import { $, fmtHz, load, save, toast, two } from './util.js';
+import { $, fmtHz, load, save, setT, toast, two } from './util.js';
 import { closeSheets, openSheet } from './widgets.js';
 import { A, G, noiseName, play, playing, refTone, stopAll, tones, volGain } from './generator.js';
 import { adActive, gstatSync } from './adaptive.js';
@@ -30,6 +30,7 @@ function slTick() {
 export function slRender() {
   const rem = sl.on ? sl.end - Date.now() : 0;
   $('gslt').innerHTML = 'Stops in <b>' + fmtMS(rem) + '</b>';
+  setT($('timerchip'), sl.on ? 'Timer: on' : 'Timer: off');
   $('slnow').textContent = sl.on ? 'The sound fades out and stops in ' + fmtMS(rem) + '.' : 'The sound fades out, then stops. Timer is off.';
   $('slseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(sl.on ? (sl.src === 'preset' ? b.dataset.m === String(sl.min) : b.dataset.m === 'more') : b.dataset.m === '0')));
   gstatSync();
@@ -55,7 +56,7 @@ function slSheetSync() {
 }
 function slBegin(min, extra, src) {
   slLast = Object.assign({}, slLast, extra || {}, { min: extra && extra.min !== undefined ? extra.min : slLast.min }); save('sleep', slLast);
-  slStart(min * 60000, src, min); closeSheets(false); toast('Stopping in ' + (min >= 60 ? Math.floor(min / 60) + ' h ' + Math.round(min % 60) + ' min' : Math.round(min) + ' min'));
+  slStart(min * 60000, src, min); closeSheets(); toast('Stopping in ' + (min >= 60 ? Math.floor(min / 60) + ' h ' + Math.round(min % 60) + ' min' : Math.round(min) + ' min'));
 }
 
 // ---- lock screen controls ----
@@ -90,10 +91,10 @@ export function msSilence(on) {
 }
 
 export function initTimer() {
+  $('timerchip').onclick = e => { slSheetSync(); openSheet('slsheet', e.currentTarget); };
   $('slseg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const m = b.dataset.m;
-    if (m === 'more') { slSheetSync(); openSheet('slsheet', b); return; }
-    if (m === '0') { if (sl.on) slStop(); toast('Timer off'); slRender(); return; }
+    if (m === '0') { if (sl.on) slStop(); closeSheets(); toast('Timer off'); slRender(); return; }
     slBegin(+m, { min: +m }, 'preset');
   });
   $('slcset').onclick = () => { const v = Math.round(+$('slcust').value); if (!(v >= 1 && v <= 720)) { toast('Enter 1 to 720 minutes'); return; } slBegin(v, { min: v }, 'other'); };

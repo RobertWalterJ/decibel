@@ -1,5 +1,5 @@
-// The app frame: tabs, the single listening state, status line, announcements, theme and night vision.
-import { $, colorFor, load, readTokens, save, setT } from './util.js';
+// The app frame: tabs, the single listening state, header mic status, banners, announcements, theme and night vision.
+import { $, colorFor, load, readTokens, reduced, save, setT } from './util.js';
 import { discl, drawRulers, openSheet, seg } from './widgets.js';
 import { MIC, micAcquire, micCheck, micMuteWatch, micRelease } from './mic.js';
 import { ctx, drawDial, drawTrace, lastDb, start, stop } from './meter.js';
@@ -11,24 +11,36 @@ import { tunerDraw, tunerKick, tunerStart, tunerStop } from './tuner.js';
 import { fd, findDraw, findEnter, findKeys, findStart, findStop } from './direction.js';
 import { pfDraw, pfStart, pfStop } from './find.js';
 
-// One shared listening state: a single LISTEN key controls the one microphone for MEASURE, TUNE and FIND.
+// One shared listening state: a single Listen pill controls the one microphone for Level, Pitch and Direction.
 export let listening = false, listenBusy = false;
 const ERR_MIC = 'Allow microphone access for this site in your browser settings, then start listening again.';
-export const showErr = () => { $('err').textContent = ERR_MIC; $('err').hidden = false; };
-export function syncStatus() {
-  $('statl').textContent = listening ? 'LISTENING' : playing ? 'PLAYING' : 'OFF'; $('statl').style.color = '';
-  $('status').classList.toggle('on', listening || playing);
+const showMsg = msg => { $('errtext').textContent = msg; $('err').hidden = false; };
+export const showErr = () => showMsg(ERR_MIC);
+// The header chip always reports the microphone. While it is on, the chip is also the button that stops it, on every screen.
+function chip(text) {
+  const el = $('status');
+  setT($('statl'), text);
+  el.classList.toggle('on', listening || playing);
+  el.setAttribute('aria-disabled', String(!listening)); el.tabIndex = listening ? 0 : -1;
+  if (listening) el.setAttribute('aria-label', 'Stop listening'); else el.removeAttribute('aria-label');
 }
+export function syncStatus() {
+  const text = listening ? (playing ? 'Listening, playing' : 'Listening') : playing ? 'Playing' : 'Off';
+  chip(text); setT($('statsr'), text);
+}
+// The docked pill: LISTEN on Level, Pitch and Direction. One microphone and one state for all three.
 export function syncListen() {
-  document.querySelectorAll('.listen').forEach(b => { b.textContent = listenBusy ? 'Starting' : listening ? 'Stop listening' : 'Listen'; b.setAttribute('aria-pressed', String(listening)); b.disabled = listenBusy; });
+  document.querySelectorAll('.listen').forEach(b => { b.classList.toggle('on', listening); b.disabled = listenBusy; });
+  $('lv-hold').disabled = !listening;
   keySync(); hintsSync();
 }
-// Where from has one main key: LISTEN, then SCAN once listening, with a small Stop beside it.
+// Direction has one main key: LISTEN, then SCAN once listening, with a round Stop beside it.
 export function keySync() {
   const split = tab === 'find' && listening, go = $('go');
   $('keyrow').classList.toggle('where', split);
-  go.classList.toggle('primary', !split);
-  if (split) { go.textContent = 'Stop'; go.setAttribute('aria-label', 'Stop listening'); } else { go.removeAttribute('aria-label'); if (listening) go.textContent = 'Stop listening'; else go.textContent = listenBusy ? 'Starting' : 'Listen'; }
+  go.classList.toggle('on', listening && !split);
+  setT($('gol'), listenBusy ? 'Starting' : listening ? 'Listening' : 'Listen');
+  if (listening) go.setAttribute('aria-label', 'Stop listening'); else go.removeAttribute('aria-label');
 }
 export async function listenStart() {
   if (listening || listenBusy) return;
@@ -39,7 +51,7 @@ export async function listenStart() {
   try { await start(); await tunerStart(); findStart(); pfStart(); }
   catch (e) { // undo the half-started state and say what went wrong
     listening = false; try { pfStop(); findStop(); tunerStop(); stop(); } catch {} micRelease('listen'); listenBusy = false; syncListen(); syncStatus();
-    $('err').textContent = 'Could not start listening. Try again.' + (e && e.message ? ' (' + e.message + ')' : ''); $('err').hidden = false; return;
+    showMsg('Could not start listening. Try again.' + (e && e.message ? ' (' + e.message + ')' : '')); return;
   }
   listenBusy = false; syncListen(); syncStatus();
 }
@@ -70,12 +82,15 @@ export function setNight(on, persist) {
 }
 
 // ===================== Tabs =====================
-// Two tabs: LISTEN (How loud, What pitch, Where from) and MAKE. Inside, `tab` keeps the page names the drawing code uses:
-// meter = How loud, freq and tuner = What pitch (FIND and TUNE), find = Where from, gen = Make.
+// The tab bar has Level, Pitch, Direction and Sound. Inside, `tab` keeps the page names the drawing code uses:
+// meter = Level, freq and tuner = Pitch (FIND and TUNE), find = Direction, gen = Sound.
+// Saved state keeps its older form: tab is 'listen' or 'make', lsub is which of the three listening screens.
 const subTab = sub => sub === 'loud' ? 'meter' : sub === 'where' ? 'find' : pmode === 'tune' ? 'tuner' : 'freq';
 const SUBS = ['loud', 'note', 'where'], TAB_SUB = { meter: 'loud', freq: 'note', tuner: 'note', find: 'where' };
+const NAV_SUB = { level: 'loud', pitch: 'note', dir: 'where' };
+const navOf = t => t === 'gen' ? 'sound' : Object.keys(NAV_SUB).find(k => NAV_SUB[k] === TAB_SUB[t]);
 let lsub = 'loud', topTab = 'listen';
-let pmode = load('pmode', 'find'); if (pmode !== 'tune') pmode = 'find'; // What pitch opens on FIND
+let pmode = load('pmode', 'find'); if (pmode !== 'tune') pmode = 'find'; // Pitch opens on FIND
 { // Older versions stored one of four tab names. Read it once and write the new two-level choice.
   const raw = load('tab', null), ls = load('lsub', null);
   const OLD = { meter: ['listen', 'loud'], measure: ['listen', 'loud'], tuner: ['listen', 'note'], tune: ['listen', 'note'], find: ['listen', 'where'], gen: ['make', null], sound: ['make', null] };
@@ -84,22 +99,21 @@ let pmode = load('pmode', 'find'); if (pmode !== 'tune') pmode = 'find'; // What
 }
 export let tab = topTab === 'make' ? 'gen' : subTab(lsub);
 save('tab', topTab); save('lsub', lsub);
-// One line under a display says what to do next. It goes once that has been done, so "Tap LISTEN" never shows while listening.
+// One line under a display says what to do next. It goes once that has been done, so a "start listening" hint never shows while listening.
 export function hintsSync() {
-  $('h-loud').hidden = listening; $('h-make').hidden = playing;
+  $('h-loud').hidden = listening; $('h-make').hidden = playing; $('h-where').hidden = listening;
   $('h-note').hidden = tab === 'tuner' ? listening : !listening;
   bandForget(); bandUI();
 }
 // Polite announcements, at most one every 2.5 s, only when the text changed.
 let annT = 0, annLast = '';
 export function announce(txt) { const n = performance.now(); if (!txt || txt === annLast || n - annT < 2500) return; annT = n; annLast = txt; $('srlive').textContent = txt; }
-function topbarSync() { syncStatus(); $('status').setAttribute('aria-live', tab === 'gen' ? 'off' : 'polite'); }
-export function updateChip(db) { // on MAKE the status shows the live level while listening
-  if (db !== null && tab === 'gen' && ctx) { $('statl').textContent = db.toFixed(0) + ' ' + $('unit').textContent; $('statl').style.color = ''; }
-  else if (db === null) topbarSync();
+export function updateChip(db) { // on Sound the chip shows the live level while listening
+  if (db !== null && tab === 'gen' && ctx) chip(db.toFixed(0) + ' ' + $('unit').textContent);
+  else if (db === null) syncStatus();
 }
 export function setTab(t, persist) {
-  const prev = tab; tab = t;
+  tab = t;
   const mk = t === 'gen';
   $('view-listen').hidden = mk; $('view-make').hidden = !mk;
   if (!mk) {
@@ -107,16 +121,27 @@ export function setTab(t, persist) {
     SUBS.forEach(n => { $('hero-' + n).hidden = n !== lsub; $('more-' + n).hidden = n !== lsub; });
     if (lsub === 'note') {
       const tune = t === 'tuner';
-      $('pf-screen').hidden = tune; $('find-more').hidden = tune; $('tune-hero').hidden = !tune; $('tune-more').hidden = !tune;
+      $('pf-screen').hidden = tune; $('tune-hero').hidden = !tune; $('find-more').hidden = tune; $('tune-more').hidden = !tune;
+      $('pf-chips').hidden = tune; $('tn-chips').hidden = !tune;
+      $('hero-note').classList.toggle('is-tune', tune); $('more-note').classList.toggle('is-tune', tune);
       setT($('h-note'), tune ? 'Play a sustained note for a clearer reading.' : 'Tap either graph to select a pitch.');
     }
-    $('lseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lsub)));
   }
-  document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === (mk ? 'make' : 'listen')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  // Banners sit between the title and the face of whichever screen is open.
+  const hero = mk ? $('view-make').querySelector('.hero') : $('hero-' + lsub);
+  hero.querySelector('.slot').append($('banners'));
+  document.body.dataset.screen = t;
+  const nav = navOf(t);
+  document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (persist) { save('tab', mk ? 'make' : 'listen'); if (!mk) save('lsub', lsub); }
-  topbarSync(); hintsSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
+  syncStatus(); hintsSync(); window.scrollTo(0, 0); findKeys(); redraw(); kickGen(); tunerKick(); if (t === 'find') findEnter();
 }
-// FIND or TUNE inside What pitch
+// Brings a detail panel into view, and moves focus to it for keyboard and screen reader users.
+export function showPanel(el) {
+  el.tabIndex = -1; el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+}
+// FIND or TUNE inside Pitch
 let pmodeSync;
 
 export function initShell() {
@@ -132,8 +157,11 @@ export function initShell() {
   });
   window.addEventListener('resize', () => { drawDial(); drawTrace(); drawView(); pfDraw(); });
   $('setbtn').onclick = e => openSheet('setsheet', e.currentTarget);
-  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'make' ? 'gen' : subTab(lsub), true)));
-  $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(subTab(b.dataset.v), true); });
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab === 'sound' ? 'gen' : subTab(NAV_SUB[b.dataset.tab]), true)));
+  $('status').addEventListener('click', () => { if (listening) listenStop(); });
+  $('errretry').onclick = () => { $('err').hidden = true; listenStart(); };
+  $('errx').onclick = () => { $('err').hidden = true; };
+  $('aboutbtn').onclick = e => openSheet('absheet', e.currentTarget);
   pmodeSync = seg('pseg', pmode, v => { pmode = v; save('pmode', v); setTab(v === 'tune' ? 'tuner' : 'freq', true); });
   $('pitch').onclick = () => { pmode = 'find'; save('pmode', pmode); pmodeSync(pmode); setTab('freq', true); };
 }

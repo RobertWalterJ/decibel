@@ -1,31 +1,105 @@
-/* Sheets, tab bar and what sits over the page. Loaded last. */
-/* ---- sheets ---- */
-.scrim{position:fixed;inset:0;z-index:40;background:rgba(28,26,21,.55);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border:2px solid var(--edge);border-bottom:0;border-radius:8px 8px 0 0;padding:8px var(--gut) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+/* Dialogs, toast, tab bar, and the short, landscape and wide layouts. Loaded last. */
+/* ---- dialogs ---- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:var(--col);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:8px calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal));display:flex;flex-direction:column;gap:20px}
 @media (prefers-reduced-motion: no-preference){.sheet{animation:up 200ms var(--ease)}@keyframes up{from{transform:translateY(24px);opacity:0}}}
-.sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-bottom:1.5px solid var(--edge)}
-.sheet .sh .lab{color:var(--ink)}
-.sheet .grp{display:flex;flex-direction:column;gap:8px}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-bottom:1px solid var(--hair)}
+.sheet .sh .lab{font:600 1.375rem/1.2 var(--f-ui);color:var(--ink)}
+.sheet .sh .key{background:none;font-size:1.375rem;margin-right:-10px}
+.sheet .sec{display:flex;flex-direction:column;gap:16px}
 .sheet .grp .rowk{display:flex;gap:8px}
 .sheet .grp .rowk .key{flex:1}
-.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.pgrid .key{font-size:14px;letter-spacing:0;padding:0}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pgrid .key{padding:0}
 .pgrid .key[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.plist{display:flex;flex-direction:column;gap:10px}
-.plist .key{justify-content:flex-start;text-align:left;text-transform:none;letter-spacing:.02em;font:500 14px/1.2 var(--f-ui);padding:0 16px}
-.plist .prow{display:grid;grid-template-columns:1fr 44px;gap:10px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.plist .key{justify-content:flex-start;text-align:left;font-weight:400}
+.plist .prow{display:grid;grid-template-columns:1fr 44px;gap:8px}
 .fentry{display:grid;grid-template-columns:1fr auto;gap:12px}
-.fentry input{min-height:56px;font:700 24px/1 var(--f-mono);background:var(--screen);color:var(--screen-ink);border:1.5px solid var(--edge);border-radius:4px;padding:0 16px;width:100%;-webkit-user-select:text;user-select:text}
-.toast{position:fixed;left:8px;right:56px;min-height:36px;display:flex;align-items:center;justify-content:center;top:calc(env(safe-area-inset-top,0px) + 8px);pointer-events:none;z-index:50;background:var(--on-bg);color:var(--on-ink);padding:10px 16px;border-radius:4px;font:400 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.fentry input{min-height:56px;font:700 1.5rem/1 var(--f-mono);background:var(--chip);color:var(--ink);border:0;border-radius:var(--r-chip);padding:0 16px;width:100%;-webkit-user-select:text;user-select:text}
+
+/* ---- toast: above the docked pill ---- */
+.toast{position:fixed;left:32px;right:32px;max-width:416px;margin:0 auto;bottom:calc(var(--nav) + var(--dock) + 8px);z-index:50;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:24px;background:var(--on-bg);color:var(--on-ink);box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;pointer-events:none}
+body[data-screen="gen"] .toast{bottom:calc(var(--nav) + 8px)}
+:root.night .toast{box-shadow:none}
 
 /* ---- tab bar ---- */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs{max-width:560px;margin:0 auto;display:flex}
-.tab{flex:1;min-height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;color:var(--label);font:400 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
-.tab[aria-current="page"]{color:var(--ink)}
-.tab[aria-current="page"]::after{content:"";position:absolute;bottom:7px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
-.tab svg{width:22px;height:22px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--sheet);border-top:1px solid var(--hair);padding:0 var(--sar) var(--sab) var(--sal);height:var(--nav)}
+.tabs{max-width:var(--col);height:100%;margin:0 auto;display:flex}
+.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;color:var(--ink-2);font:400 .75rem/1.4 var(--f-ui)}
+.tab[aria-current="page"]{color:var(--ink);font-weight:700}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:-1px;left:50%;width:24px;height:2px;margin-left:-12px;background:var(--accent)}
+.tab svg{width:24px;height:24px}
+
+/* ---- short phones: the face gets tighter ---- */
+@media (max-height:760px){
+  .screen.face{padding:12px}
+  .hero{gap:8px;padding-bottom:12px}
+  #dialbox{min-height:192px}
+  .ref{font-size:1.125rem}
+  .pfnum{font-size:4rem} .pfread{margin-top:0} .pfplot{flex-basis:110px;min-height:110px}
+  .pfplot.wf{min-height:0}
+  .tname{font-size:6rem}
+  .tpad{padding:0} .tpad canvas{margin-top:4px} #tn-holdcap{margin-top:4px}
+  .bigf{min-height:52px} .bigf .fv{font-size:2.75rem} #view-make[data-mode="noise"] .bigf .fv{font-size:3rem}
+  .play{width:72px;height:72px;margin:4px 0} .play svg{width:28px;height:28px}
+  .gdisp{margin:0 -16px}
+  .fbig{font-size:1.75rem;margin-top:4px}
+  .sface{gap:0} #h-make{margin-top:0}
+  .rul{margin:0 -12px} .gdisp{margin:0 -12px} .fvis{margin:4px -12px 0}
+  .tc-name{font-size:2rem;min-height:40px}
+}
+@media (max-height:699px){.ref{font-size:.9375rem}}
+/* very short and upright: the page scrolls, the face keeps a usable height */
+@media (max-height:560px) and (orientation:portrait){.face{min-height:280px}.hero{min-height:0}}
+/* the Sound screen has no docked pill, so less of the panel needs to show under it */
+#view-make .hero{--peek:56px}
+
+/* ---- landscape phones: tab bar down the left, the screen on the left and its details on the right,
+   and the Listen pill in the header, where it costs no height ---- */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--hdr:calc(52px + var(--sat));--nav:0px;--rail:calc(72px + var(--sal));--dock:0px;--col:none}
+  body{padding-left:var(--rail)}
+  .topbar{padding-left:20px}
+  .tabbar{right:auto;top:0;width:var(--rail);height:auto;padding:var(--sat) 0 var(--sab) var(--sal);border-top:0;border-right:1px solid var(--hair)}
+  .tabs{flex-direction:column;justify-content:center}
+  .tab{flex:0 0 72px}
+  .tab[aria-current="page"]::before{top:50%;left:0;width:2px;height:24px;margin:-12px 0 0}
+  main{max-width:none}
+  .screenset:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);align-items:start}
+  .hero{grid-column:1;grid-row:1;min-height:calc(100dvh - var(--hdr));padding:0 12px 8px}
+  #view-make .hero{--peek:0px}
+  .more{grid-column:2;grid-row:1;border-radius:var(--r) 0 0 0;min-height:calc(100dvh - var(--hdr));padding-bottom:32px}
+  #view-make .more{padding-bottom:32px}
+  .keyrow{top:var(--sat);bottom:auto;left:var(--rail);right:0;height:52px;background:none}
+  .pill{height:44px;border-radius:22px;min-width:160px;box-shadow:0 0 0 1px var(--key-ring)}
+  .keyrow.where .pill#go{min-width:44px;width:44px}
+  .face{min-height:0}
+  .screen.face{padding:8px 12px}
+  .lvl{flex-direction:row;align-items:stretch;gap:12px}
+  #dialbox{flex:1.2 1 0;min-height:168px}
+  .lvlside{flex:1 1 0;min-width:0;justify-content:center}
+  .ref{font-size:1.125rem}
+  #safety button{margin-bottom:8px;padding:8px 12px}
+  .pfread{margin:0} .pfnum{font-size:2.75rem} .pfsub{min-height:0;margin:0} .pfplot{flex-basis:90px;min-height:90px} .pfplot.wf{min-height:0} .pffoot{margin-top:2px}
+  .tname{font-size:4rem} .tpad canvas{margin:0} #tn-holdcap,#h-note{display:none} .tmsg{font-size:1.125rem}
+  /* Direction: the words on the left of the face, the plot on the right */
+  .screen.fscr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:12px;align-content:start}
+  .fscr>*{grid-column:1;min-width:0}
+  .fscr>.fvis{grid-column:2;grid-row:1/-1;margin:0;min-height:210px;align-self:stretch}
+  .fscr .fcells{grid-template-columns:1fr;gap:0;margin-top:4px;padding-top:4px}
+  .fscr .fcell{display:flex;justify-content:space-between;align-items:baseline;gap:8px} .fscr .fcell .v{font-size:.9375rem}
+  #h-where{display:none}
+  /* Sound: Play sits beside the reading */
+  .screen.sface{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center}
+  .sface>*{grid-column:1/-1;min-width:0}
+  .sface>.bigf,.sface>.nrow,.sface>.ncnote{grid-column:1}
+  .sface>.play{grid-column:2;grid-row:2/span 2;align-self:center;margin:0 8px 0 0}
+  #view-make[data-mode="tone"] .gdisp,#h-make{display:none}
+  .gdisp{height:56px}
+  .toast{bottom:8px}
+}
+/* tablets and desktop windows: one centred column */
+@media (min-width:600px) and (min-height:600px){.more{border-radius:var(--r) var(--r) 0 0}}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-.upd{position:fixed;left:16px;right:16px;max-width:528px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:40;min-height:44px;padding:12px 16px;border:0;border-radius:4px;background:var(--accent);color:var(--accent-ink);font:500 11px/16px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-.upd[hidden]{display:none}

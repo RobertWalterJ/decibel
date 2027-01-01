@@ -1,7 +1,7 @@
-// What pitch, FIND: main pitch, spectrum, waterfall, Track peak and the source cards.
+// Pitch, FIND: main pitch, spectrum, waterfall, Track peak and the source cards.
 import { $, BLK, T, TEST, bandDb, cl, esc, fitCanvas, p2, setT, toast } from './util.js';
 import { MIC, micRate } from './mic.js';
-import { announce, tab } from './shell.js';
+import { announce, showPanel, tab } from './shell.js';
 import { FLOOR_MIN_HZ, PF_FFT, PF_FFT_CAD, PF_FFT_LOW, findPeaks, levelAt, localFloor, peakSlots, refine } from './dsp.js';
 import { fdLock } from './direction.js';
 import { CONF, cadStep, cadence, chirpStep, couldBe, steadiness } from './find-rules.js';
@@ -161,15 +161,27 @@ function cardsStep(now, state, cad) {
 function cardsUi(list, d) {
   const key = list.map(c => c.id + c.conf + c.title).join() + (list.length ? '' : d ? 't' : '');
   if (key === PF.cardsKey) return; PF.cardsKey = key;
+  safetyUi(list.find(c => c.rank >= 2));
   $('pf-cards').innerHTML = list.map(c => '<article class="cbe' + (c.rank >= 2 ? ' warn' : '') + '" data-id="' + c.id + '"><div class="cbh"><h3>' + esc(c.title) + '</h3><span class="lab">' + CONF[c.conf] + '</span></div><p>' + esc(c.test) + '</p></article>').join('') ||
     '<p class="note">' + (d ? 'No suggestion for this pitch. Follow it with Find direction.' : PF.on ? 'Nothing to suggest yet.' : 'Suggestions appear here while listening.') + '</p>';
 }
 
+// An alarm-like match is repeated across the top of the face, where it cannot be missed. The words are the card's own.
+let safetyId = null;
+function safetyUi(c) {
+  $('more-note').classList.toggle('alarm', !!c); // Possible sources stays reachable from Tune while there is an alarm
+  const btn = $('safetybtn'), id = c ? c.id + c.rank : null;
+  if (id === safetyId) return; safetyId = id; // written once per appearance, so it is announced once
+  btn.hidden = !c;
+  $('safety-t').textContent = c ? c.title : '';
+  $('safety-p').textContent = c && c.rank >= 3 ? (c.test.match(/^.*?[.!?](?=\s|$)/) || [c.test])[0] : '';
+}
+
 // ---- words ----
 const fmtKHz = (f, d = 2) => f >= 1000 ? (f / 1000).toFixed(d) + ' kHz' : Math.round(f) + ' Hz';
-function pfBig(big, unit, sub, dim) {
+function pfBig(big, unit, sub, dim, msg) { // a message is never set as a numeral: the numeral shows --, the words go under it
   setT($('pf-num'), big); setT($('pf-unit'), unit); setT($('pf-sub'), sub);
-  $('pf-num').classList.toggle('dim', !!dim); $('pf-num').classList.toggle('words', big.length > 9);
+  setT($('pf-msg'), msg || ''); $('pf-msg').hidden = !msg; $('pf-num').classList.toggle('dim', !!dim);
 }
 function pfText(now) {
   const d = PF.dom, cad = cadence(now);
@@ -181,7 +193,7 @@ function pfText(now) {
     announce(fmtKHz(d.hz) + ', ' + state.toLowerCase());
   } else {
     const b = PF.band;
-    pfBig('No single pitch stands out', '', cad && cad.type === 'chirp' ? 'A short chirp at ' + fmtKHz(cad.f) + ' every ' + Math.round(cad.period) + ' s' : b ? 'A band of noise from ' + fmtKHz(b.lo, 1) + ' to ' + fmtKHz(b.hi, 1) : PF.char);
+    pfBig('--', '', cad && cad.type === 'chirp' ? 'A short chirp at ' + fmtKHz(cad.f) + ' every ' + Math.round(cad.period) + ' s' : b ? 'A band of noise from ' + fmtKHz(b.lo, 1) + ' to ' + fmtKHz(b.hi, 1) : PF.char, true, 'No single pitch stands out');
   }
   PF.read = { hz: d ? d.hz : 0, prom: d ? d.prom : 0, state, cad: cad ? cad.type : null, period: cad ? cad.period : 0, harm: d ? d.harm : 0, char: PF.char, band: PF.band && { lo: PF.band.lo, hi: PF.band.hi } };
   cardsStep(now, state, cad);
@@ -217,7 +229,7 @@ function pfPaintRow() { // shift the picture down one row and paint only the new
 const PF_TICKS = [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'], [20000, '20k']];
 function pfDrawSpec() {
   if (tab !== 'freq') return;
-  const cv = $('pf-spec'), w = $('pf-plot').clientWidth, h = 164; if (w <= 0) return;
+  const cv = $('pf-spec'), w = $('pf-plot').clientWidth, h = $('pf-plot').clientHeight; if (w <= 0 || h < 40) return;
   pfSize(w);
   const g = fitCanvas(cv, w, h), top = 16, base = h - 16, Y = v => base - (base - top) * (cl(v, PF_SP_MIN, PF_SP_MAX) - PF_SP_MIN) / (PF_SP_MAX - PF_SP_MIN);
   g.font = '400 10px ' + T.mono; g.lineWidth = 1; g.textBaseline = 'bottom'; g.textAlign = 'left';
@@ -258,9 +270,9 @@ function pickText() {
   setT($('pf-picked'), 'Selected ' + fmtKHz(PF.pick) + (v > -200 ? ' · ' + Math.round(v) + ' dB' : ''));
 }
 function pfCursor() {
-  const cur = $('pf-cur');
-  if (!PF.pick || !PF.cols) { cur.hidden = true; setT($('pf-picked'), 'No pitch selected'); return; }
-  cur.hidden = false; cur.style.left = (xOfF(PF.pick, $('pf-plot').clientWidth) - 0.5) + 'px'; pickText();
+  const curs = [$('pf-cur'), $('pf-cur2')];
+  if (!PF.pick || !PF.cols) { curs.forEach(c => { c.hidden = true; }); setT($('pf-picked'), 'No pitch selected'); return; }
+  curs.forEach(c => { c.hidden = false; c.style.left = (xOfF(PF.pick, PF.cols) / PF.cols * 100) + '%'; }); pickText();
 }
 
 // ---- keys ----
@@ -280,9 +292,9 @@ export function pfUi() {
 }
 
 export function initFind() {
-  $('pf-plot').addEventListener('click', e => {
+  const tapGraph = e => {
     if (!PF.cols || !PF.view) return;
-    const r = $('pf-plot').getBoundingClientRect(), x = cl(Math.round((e.clientX - r.left) / r.width * PF.cols), 0, PF.cols - 1);
+    const r = e.currentTarget.getBoundingClientRect(), x = cl(Math.round((e.clientX - r.left) / r.width * PF.cols), 0, PF.cols - 1);
     if (PF.pick && Math.abs(xOfF(PF.pick, PF.cols) - x) < 5) PF.pick = 0;
     else { // snap to the strongest column within a finger's width
       let best = x; for (let i = Math.max(0, x - 8); i <= Math.min(PF.cols - 1, x + 8); i++) if (colDb(i, PF.view) > colDb(best, PF.view) + 0.5) best = i;
@@ -290,7 +302,10 @@ export function initFind() {
       PF.pick = refine(PF.view, cl(k, 1, PF.view.length - 2)) * PF.bin;
     }
     pfCursor();
-  });
+  };
+  $('pf-plot').addEventListener('click', tapGraph); $('pf-wfwrap').addEventListener('click', tapGraph);
+  if (window.ResizeObserver) new ResizeObserver(() => pfDraw()).observe($('pf-plot'));
+  $('safetybtn').onclick = () => showPanel($('src-panel'));
   $('pf-hold').onclick = () => { PF.hold = !PF.hold; if (!PF.hold) PF.last = 0; pfUi(); };
   $('pf-catch').onclick = () => { PF.catching = !PF.catching; if (PF.catching) { PF.caught = null; PF.hold = false; } pfUi(); };
   $('pf-dir').onclick = () => {

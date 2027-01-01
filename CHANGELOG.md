@@ -2,6 +2,14 @@
 
 Newest first. The version is the service worker cache number in `sw.js`.
 
+## v24 (2027-01-01)
+
+- New layout: four tabs (Level, Pitch, Direction, Sound), one black instrument face per screen, a docked Listen button, and the details in plain panels underneath.
+- The header always shows when the microphone is on, and tapping it stops listening from any screen.
+- An alarm-like match is now shown across the top of the Pitch screen, not only in the list of possible sources.
+- Landscape phones have a proper side-by-side layout, and the app keeps clear of the status and gesture bars.
+- Long messages no longer overflow the screen. The header theme button is gone: theme and night vision are in Settings.
+
 ## v23 (2026-12-31)
 
 - Choose the microphone in Settings. Each one keeps its own calibration offset, and changing it starts a new session.

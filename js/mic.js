@@ -89,7 +89,7 @@ function micLost() {
   if (!MIC.ctx) return;
   if (listenBusy) { setTimeout(micLost, 100); return; }
   if (!listening) return;
-  listenStop(); $('err').textContent = ERR_LOST; $('err').hidden = false;
+  listenStop(); $('errtext').textContent = ERR_LOST; $('err').hidden = false;
 }
 export function micMuteWatch() { // a short mute is only skipped; a long one, with the screen on, ends listening
   clearTimeout(MIC.lossT);

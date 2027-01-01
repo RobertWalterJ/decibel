@@ -2,8 +2,8 @@
 import { $, NS, T, clamp, fitCanvas, load, reduced, save } from './util.js';
 import { forgetPick } from './make.js';
 
-// disclosure rows (Details, Mix, Shape, More, Advanced). Each remembers whether it was left open.
-export const setDiscl = (btn, body, open) => { $(body).hidden = !open; $(btn).setAttribute('aria-expanded', String(open)); };
+// disclosure rows (More, Advanced). Each remembers whether it was left open.
+const setDiscl = (btn, body, open) => { $(body).hidden = !open; $(btn).setAttribute('aria-expanded', String(open)); };
 export const discl = (btn, body, key, cb) => {
   setDiscl(btn, body, load(key, false) === true);
   $(btn).onclick = () => { const open = $(body).hidden; setDiscl(btn, body, open); save(key, open); if (cb) cb(open); };
@@ -19,7 +19,7 @@ export function seg(id, value, set) {
 }
 
 // ===================== Sheets =====================
-const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet'];
+const SHEETS = ['pick', 'fsheet', 'psheet', 'slsheet', 'setsheet', 'absheet'];
 let sheetOpener = null;
 export const setSheetOpener = o => { sheetOpener = o; };
 export const openSheet = (id, opener, focusEl) => {
@@ -190,7 +190,7 @@ export function twoTap(btn, label, confirm, action, aria, undo) {
 
 export function initWidgets() {
   SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheets(); }));
-  ['pickx', 'fshx', 'psx', 'slx', 'setx'].forEach(id => $(id).onclick = () => closeSheets());
+  ['pickx', 'fshx', 'psx', 'slx', 'setx', 'abx'].forEach(id => $(id).onclick = () => closeSheets());
   document.addEventListener('keydown', e => {
     const open = SHEETS.find(id => !$(id).hidden); if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }

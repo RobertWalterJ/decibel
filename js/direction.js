@@ -1,4 +1,4 @@
-// Where from: estimates direction from a slow turn (Radar), or compares levels as you move.
+// Direction: estimates direction from a slow turn (Radar), or compares levels as you move.
 import { $, BLK, T, TEST, bandDb, cl, fitCanvas, fmtPitch, load, median, save, setT } from './util.js';
 import { seg } from './widgets.js';
 import { MIC } from './mic.js';
@@ -229,6 +229,7 @@ function chkSync() { // the setup card appears only when something needs attenti
   const T = { idle: 'Not checked yet', ask: 'Needs your permission', wait: 'Checking…', ok: 'Working', none: 'No motion sensor. Drag across the plot to simulate a turn.' };
   setT($('c-motion-t'), T[fd.motion] || ''); const led = $('c-motion-l'); led.classList.toggle('no', fd.motion === 'none' || fd.motion === 'ask');
   $('c-allow').hidden = !(fd.needPerm && fd.motion === 'ask');
+  $('c-allow-chip').hidden = $('c-allow').hidden || fd.mode === 'closer'; // repeated under the face, so it is not missed
   $('f-chk').hidden = !((fd.motion === 'ask' || fd.motion === 'none') && fd.mode !== 'closer');
   $('f-cmpsec').hidden = !(fd.motion === 'ok' && fd.compass === 'ok'); $('fcmp').setAttribute('aria-checked', String(fd.cmp));
 }
@@ -289,7 +290,7 @@ function findLoop(now) {
   stereoStep(now);
   // Draw at about 20 frames a second, and when not listening only if something on the screen has changed.
   if (now - fd.drawT < 48) return;
-  const sig = [fd.mode, fd.band, Math.round(h), fd.h0, fd.scanning, fd.motion, fd.compass, fd.cmp, $('f-cv').parentElement.clientWidth, window.innerHeight].join();
+  const sig = [fd.mode, fd.band, Math.round(h), fd.h0, fd.scanning, fd.motion, fd.compass, fd.cmp, $('f-vis').clientWidth, $('f-vis').clientHeight].join();
   if (listening || fd.scanning || sig !== fd.sig || fd.res !== fd.drawn) { fd.drawT = now; fd.sig = sig; fd.drawn = fd.res; findRender(now); }
 }
 function closerCalc(now) {
@@ -304,7 +305,7 @@ function closerCalc(now) {
 // ---- drawing ----
 function findRender(now) {
   if (tab !== 'find') return;
-  const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 320, Math.max(240, window.innerHeight - 569)); if (w <= 0) return; // short enough that the key under it stays above the tab bar
+  const cv = $('f-cv'), w = cv.parentElement.clientWidth, H = Math.min(w, 320, Math.max(200, cv.parentElement.clientHeight)); if (w <= 0) return; // the room the face leaves for the plot
   const r = fd.h0 === null ? 0 : mod(fd.h - fd.h0), closer = fd.mode === 'closer', res = fd.res;
   let big = '--', dim = true, sub = '', turn = '', on = false, cells = ['--', '--', '--'], an = null;
   if (closer) {
@@ -336,7 +337,7 @@ function findRender(now) {
         if (al && !fd.aligned && now - fd.lastVib > 600) { vib(30); fd.lastVib = now; }
         fd.aligned = al; if (al) announce('Strongest signal ahead');
       }
-    } else { turn = listening ? 'Tap SCAN, then turn slowly in a full circle.' : 'Start listening to scan.'; fd.aligned = false; }
+    } else { turn = listening ? 'Tap Scan, then turn slowly in a full circle.' : 'Start listening to scan.'; fd.aligned = false; }
   }
   // without a motion sensor the turn comes from dragging the plot, so the result says so
   setT($('f-title'), !closer && fd.motion !== 'ok' && (fd.scanning || res) ? 'Simulated turn' : 'Direction');
@@ -442,6 +443,7 @@ export function initDirection() {
     const up = () => { dx0 = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
   $('fcmp').onclick = () => { fd.cmp = !fd.cmp; save('findCompass', fd.cmp); chkSync(); findDraw(); };
+  $('c-allow-chip').onclick = () => $('c-allow').onclick(); // still inside the tap, as iOS requires
   syncFMode = seg('fmode', fd.mode, v => fdSetMode(v));
   syncFBand = seg('fband', fd.band, v => fdSetBand(v));
   $('fd-sec').onclick = () => {

@@ -4,30 +4,25 @@ A free pocket instrument for sound. It tells you how loud it is, what pitch it i
 
 **Open it:** https://robertwalterj.github.io/decibel/
 
-To install on Android, open that address in Chrome and choose Install app (or Add to Home screen) from the menu, or tap Install when the banner appears. Allow the microphone the first time you tap LISTEN. It is designed for Chrome on Android; other browsers may work but are not tested.
+To install on Android, open that address in Chrome and choose Install app (or Add to Home screen) from the menu, or tap Install when the banner appears. Allow the microphone the first time you tap Listen. It is designed for Chrome on Android; other browsers may work but are not tested.
 
 ## What it does
 
-### Listen
+Four tabs along the bottom. One **Listen** button turns the microphone on for the first three, and the header always says when it is on (tap that to stop it from any screen).
 
-One LISTEN key turns the microphone on for all three questions.
+- **Level:** a dial from 20 to 120 dB(A) with a plain description. Tap the dial or **Hold** to keep a reading. **Full dose** estimates how long a full daily noise dose would take at the last minute's level, and **Session** how much has been recorded since reset. Below are the average, highest, lowest, L10, L90 and peak, the last minute, octave bands from 63 Hz to 16 kHz and an echo time test (clap once).
+- **Pitch, Find:** the main pitch, a spectrum and a 15 second waterfall. **Track peak** keeps the strongest peak for sounds that come and go. Up to three suggestions say what might be making it (a hum, a fan, an alarm pattern, insects, electronics). They are simple rules, not identification. A match that sounds like an alarm is also shown across the top of the screen.
+- **Pitch, Tune:** note, cents and frequency, with settings for guitar, bass, ukulele, violin, viola and cello, a tuning reference from 415 to 466 Hz, several notes at once, and an overtone graph.
+- **Direction:** hold the phone to your chest and turn in a full circle to get an estimated direction (Radar), or move around and watch the level change (**Compare**).
+- **Sound, Noise:** white, pink or brown, or a blend, shaped with low tone, high tone, width and swell. **Adaptive noise** listens to the room and sets the level, holding it to the **Maximum level** you choose (80 dB(A) by default). That level is an estimate, not a measurement at your ear.
+- **Sound, Tone:** up to four tones from 20 Hz to 20 kHz in sine, square, triangle or sawtooth.
+- **Timer:** fades the sound out and stops.
 
-- **How loud:** a dial from 20 to 120 dB(A) with a plain description of the level. Tap the dial to hold a reading. **Full dose** estimates how long a full daily noise dose would take at the last minute's level, and **Session** how much has been recorded since reset. Details hold the average, highest, lowest, L10, L90 and peak, and an echo time test (clap once). Below are octave bands from 63 Hz to 16 kHz.
-- **What pitch, Find:** the main pitch, a spectrum and a 15 second waterfall. **Track peak** keeps the strongest peak for sounds that come and go. Up to three suggestions say what might be making it (a hum, a fan, an alarm pattern, insects, electronics). They are simple rules, not identification.
-- **What pitch, Tune:** note, cents and frequency, with settings for guitar, bass, ukulele, violin, viola and cello, a tuning reference from 415 to 466 Hz, several notes at once, and an overtone graph.
-- **Where from:** hold the phone to your chest and turn in a full circle to get an estimated direction (Radar), or move around and watch the level change (**Compare levels**).
+Start quiet. High tones and square or sawtooth waves can sound much louder than you expect.
 
 ### Microphone
 
 **Settings, Microphone** chooses the input: the phone default, or a Bluetooth, wired or USB microphone that the browser lists. The names appear once you have allowed the microphone. Each microphone keeps its own calibration offset. Changing the microphone restarts listening, stops adaptive noise and, because readings from two microphones do not belong in one average, starts a new session.
-
-### Make
-
-- **Noise:** white, pink or brown, or a blend, shaped with low tone, high tone, width and swell. **Adaptive noise** listens to the room and sets the level, holding it to the **Maximum level** you choose (80 dB(A) by default). That level is an estimate, not a measurement at your ear.
-- **Tone:** up to four tones from 20 Hz to 20 kHz in sine, square, triangle or sawtooth.
-- **Stop after:** a timer that fades out and stops.
-
-Start quiet. High tones and square or sawtooth waves can sound much louder than you expect.
 
 ## Privacy
 

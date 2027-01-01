@@ -44,118 +44,168 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
 <body>
 <header class="topbar">
   <h1 class="wordmark">DECIBEL<i>.</i></h1>
-  <span id="status" class="stat" role="status"><i class="led"></i><span id="statl">OFF</span></span>
+  <button id="status" class="stat" type="button" aria-disabled="true" tabindex="-1"><i class="led"></i><span id="statl">Off</span></button>
+  <span id="statsr" class="sr" role="status"></span>
   <button id="setbtn" class="iconbtn" type="button" aria-haspopup="dialog" aria-label="Settings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
   </button>
 </header>
 <main>
-  <p id="err" class="err" role="alert" hidden></p>
   <div id="srlive" class="sr" aria-live="polite"></div>
 
-  <aside id="install" class="install" hidden>
-    <img src="icon-192.png" alt="" width="40" height="40">
-    <p>Add Decibel to your home screen</p>
-    <button id="installbtn" class="key primary sm" type="button" style="min-height:40px;font-size:11px">Install</button>
-    <button id="installx" class="key sm" type="button" aria-label="Dismiss">&times;</button>
-  </aside>
-
-  <!-- ============ LISTEN ============ -->
-  <div class="view" id="view-listen">
-    <div class="seg" id="lseg" role="group" aria-label="What to listen for">
-      <button type="button" data-v="loud" aria-pressed="true">How loud</button>
-      <button type="button" data-v="note" aria-pressed="false">What pitch</button>
-      <button type="button" data-v="where" aria-pressed="false">Where from</button>
+  <!-- One banner at a time: an error, else an update, else the install offer. Moved under the title of the open screen. -->
+  <div id="banners" class="banners">
+    <div id="err" class="banner err" role="alert" hidden>
+      <p id="errtext"></p>
+      <button id="errretry" class="textbtn" type="button">Try again</button>
+      <button id="errx" class="iconbtn" type="button" aria-label="Dismiss the message">&times;</button>
     </div>
-
-    <!-- hero: how loud -->
-    <div class="view" id="hero-loud">
-      <section class="screen" aria-label="How loud is it?">
-        <div class="mtop"><span class="lab">Level</span><span class="lab hcap" id="holdcap"><i class="led"></i><span id="holdt">Tap to hold</span></span></div>
-        <div class="dial" id="dialw" role="button" tabindex="0" aria-pressed="false" aria-label="Sound level, no reading. Press to hold">
-          <canvas id="dial" aria-hidden="true"></canvas>
-          <div class="dread"><span class="num doto" id="num">--</span><span class="unit" id="unit">dB(A)</span></div>
-          <div class="ref" id="ref">Not listening</div>
-        </div>
-      </section>
-      <p class="hint" id="h-loud">Point the phone at the sound. Tap the dial to hold a reading.</p>
+    <div id="upd" class="banner" role="status" hidden>
+      <p>New version ready.</p>
+      <button id="updbtn" class="textbtn" type="button">Reload</button>
     </div>
+    <aside id="install" class="banner" hidden>
+      <img src="icon-192.png" alt="" width="40" height="40">
+      <p>Add Decibel to your home screen</p>
+      <button id="installbtn" class="textbtn" type="button">Install</button>
+      <button id="installx" class="iconbtn" type="button" aria-label="Dismiss">&times;</button>
+    </aside>
+  </div>
 
-    <!-- hero: what pitch -->
-    <div class="view" id="hero-note" hidden>
-      <div class="seg small" id="pseg" role="group" aria-label="Find a pitch or tune an instrument">
-        <button type="button" data-v="find" aria-pressed="true">Find</button>
-        <button type="button" data-v="tune" aria-pressed="false">Tune</button>
-      </div>
-      <section class="screen" id="pf-screen" aria-label="Strongest pitch">
-        <div class="mtop"><span class="lab">Strongest pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
-        <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
-        <p class="pfsub" id="pf-sub">Point the phone at the sound.</p>
-      </section>
-      <div class="view" id="tune-hero" hidden>
-      <section class="screen" id="tn-screen" aria-label="Note tuner display">
-        <div class="mtop"><span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
-        <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
-          <div class="tmain">
-            <div class="tname doto" id="tn-name" aria-live="polite" aria-atomic="true"><span class="sr" id="tn-sr">No note</span><span class="tl" id="tn-l" aria-hidden="true">--</span><span class="ts" id="tn-s" aria-hidden="true"></span><span class="to" id="tn-o" aria-hidden="true"></span></div>
-            <div class="tright">
-              <div class="talt" id="tn-alt"></div>
-              <div class="tfreq"><span class="doto" id="tn-f">--</span><small>Hz</small></div>
-              <div class="tcent" id="tn-c">-- cents</div>
+  <!-- ============ Level, Pitch, Direction ============ -->
+  <div class="view screenset" id="view-listen">
+
+    <!-- Level -->
+    <div class="hero" id="hero-loud">
+      <div class="title"><h2>Level</h2><span class="lab">A-weighted</span></div>
+      <div class="slot"></div>
+      <section class="screen face" aria-label="Sound level">
+        <div class="mtop"><span class="lab hcap" id="holdcap"><i class="led"></i><span id="holdt">Tap to hold</span></span></div>
+        <div class="lvl">
+          <div id="dialbox">
+            <div class="dial" id="dialw" role="button" tabindex="0" aria-pressed="false" aria-label="Sound level, no reading. Press to hold">
+              <canvas id="dial" aria-hidden="true"></canvas>
+              <div class="dread"><span class="num doto" id="num">--</span><span class="unit" id="unit">dB(A)</span></div>
             </div>
           </div>
-          <canvas id="tn-needle" aria-hidden="true"></canvas>
+          <div class="lvlside">
+            <div class="ref" id="ref">Not listening</div>
+            <p class="fhint" id="h-loud">Point the phone at the sound. Tap the dial to hold a reading.</p>
+            <div class="expo"><span id="expo">Full dose <b>--</b></span><span id="dose">Session <b>--</b></span></div>
+          </div>
         </div>
-        <div class="trow"><p class="tmsg" id="tn-msg">Not listening</p><span class="lab" id="tn-ref">A4 = 440.0 Hz</span></div>
-        <div class="tstr" id="tn-strings" role="group" aria-label="String targets" hidden></div>
       </section>
-      <section class="screen" id="tc-screen" aria-label="Several notes display" hidden>
-        <div class="mtop"><span class="lab" id="tc-ref">A4 = 440.0 Hz</span><span class="lab" id="tc-st">Idle</span></div>
-        <div class="tc-name doto" id="tc-name" role="status" aria-live="polite">--</div>
-        <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for its overtones."></div>
-      </section>
+      <div class="chips">
+        <button id="lv-hold" class="chip" type="button" aria-pressed="false" disabled>Hold</button>
       </div>
-      <p class="hint" id="h-note">Play a sustained note for a clearer reading.</p>
     </div>
 
-    <!-- hero: where from -->
-    <div class="view" id="hero-where" hidden>
-      <section class="screen fscr" aria-label="Where is it coming from?">
-        <div class="fhead"><span class="lab" id="f-title">Direction</span><span class="lab" id="f-bl">High</span></div>
-        <div class="fbig doto dim" id="f-big">--</div>
-        <div class="fcells" id="f-cells">
-          <div class="fcell"><div class="lab">Confidence</div><div class="v" id="f-c1">--</div></div>
-          <div class="fcell"><div class="lab">Width</div><div class="v" id="f-c2">--</div></div>
-          <div class="fcell"><div class="lab">Scanned</div><div class="v" id="f-c3">--</div></div>
+    <!-- Pitch -->
+    <div class="hero" id="hero-note" hidden>
+      <div class="title"><h2>Pitch</h2>
+        <div class="toggle" id="pseg" role="group" aria-label="Find a pitch or tune an instrument">
+          <button type="button" data-v="find" aria-pressed="true">Find</button>
+          <button type="button" data-v="tune" aria-pressed="false">Tune</button>
         </div>
+      </div>
+      <div class="slot"></div>
+      <section class="screen face" id="pface" aria-label="Pitch reading">
+        <div id="safety" role="alert"><button id="safetybtn" type="button" hidden><b id="safety-t"></b><span id="safety-p"></span><span class="go">Tap for what to do</span></button></div>
+        <div class="mode" id="pf-screen" aria-label="Strongest pitch">
+          <div class="mtop"><span class="lab">Strongest pitch</span><span class="lab hcap" id="pf-statew"><i class="led"></i><span id="pf-state">Off</span></span></div>
+          <div class="pfread"><span class="pfnum doto dim" id="pf-num">--</span><span class="pfunit" id="pf-unit">Hz</span></div>
+          <p class="pfmsg" id="pf-msg" hidden></p>
+          <p class="pfsub" id="pf-sub">Point the phone at the sound.</p>
+          <div class="pfplot" id="pf-plot">
+            <canvas id="pf-spec" role="img" aria-label="Spectrum: level at each pitch, on a log scale from 20 hertz"></canvas>
+            <div class="pfcur" id="pf-cur" hidden></div>
+          </div>
+          <div class="pffoot"><span class="lab" id="pf-picked" aria-live="polite">No pitch selected</span><span class="lab" id="pf-top"></span></div>
+        </div>
+        <div class="mode" id="tune-hero" hidden>
+          <div class="mode" id="tn-screen" aria-label="Note tuner display">
+            <div class="mtop"><span class="lab" id="tn-ref">A4 = 440.0 Hz</span><span class="lab hcap tstable" id="tn-stable"><i class="led"></i><span>Stable</span></span></div>
+            <div class="tpad" id="tn-pad" role="button" tabindex="0" aria-pressed="false" aria-label="Tuner reading, no note. Press to hold">
+              <div class="tname doto" id="tn-name" aria-live="polite" aria-atomic="true"><span class="sr" id="tn-sr">No note</span><span class="tl" id="tn-l" aria-hidden="true">--</span><span class="ts" id="tn-s" aria-hidden="true"></span><span class="to" id="tn-o" aria-hidden="true"></span></div>
+              <div class="tright"><div class="tfreq"><span id="tn-f">--</span> <small>Hz</small></div><div class="talt" id="tn-alt"></div></div>
+              <canvas id="tn-needle" aria-hidden="true"></canvas>
+              <div class="tcent" id="tn-c">-- cents</div>
+            </div>
+            <p class="tmsg" id="tn-msg">Not listening</p>
+            <span class="lab hcap" id="tn-holdcap"><i class="led"></i><span id="tn-holdt">Tap to hold</span></span>
+          </div>
+          <div class="mode" id="tc-screen" aria-label="Several notes display" hidden>
+            <div class="mtop"><span class="lab" id="tc-ref">A4 = 440.0 Hz</span><span class="lab" id="tc-st">Idle</span></div>
+            <div class="tc-name doto" id="tc-name" role="status" aria-live="polite">--</div>
+            <div class="nchips" id="tc-chips" role="group" aria-label="Detected notes. Choose one for its overtones."></div>
+            <p class="fhint" id="tc-note" hidden>Clean, sustained notes work best. Fast passages, drums and voices can confuse it.</p>
+          </div>
+        </div>
+        <p class="fhint" id="h-note">Play a sustained note for a clearer reading.</p>
+      </section>
+      <div class="chips" id="pf-chips">
+        <button id="pf-hold" class="chip" type="button" aria-pressed="false" disabled>Hold</button>
+        <button id="pf-catch" class="chip" type="button" aria-pressed="false" disabled>Track peak</button>
+        <button id="pf-dir" class="textbtn" type="button">Find direction <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="caught" id="pf-caught" role="status" hidden></p>
+      <div class="tchips" id="tn-chips" hidden>
+        <div class="tstr" id="tn-strings" role="group" aria-label="String targets" hidden></div>
+        <div class="chips">
+          <button id="tn-hold" class="chip" type="button" aria-pressed="false" disabled>Hold</button>
+          <button id="tn-refbtn" class="chip" type="button" aria-pressed="false">Play this note</button>
+          <button id="tmode" class="chip" type="button" role="switch" aria-checked="false">Several notes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direction -->
+    <div class="hero" id="hero-where" hidden>
+      <div class="title"><h2>Direction</h2>
+        <div class="toggle" id="fmode" role="group" aria-label="Method">
+          <button type="button" data-v="radar" aria-pressed="true">Radar</button>
+          <button type="button" data-v="closer" aria-pressed="false" aria-label="Compare levels">Compare</button>
+        </div>
+      </div>
+      <div class="slot"></div>
+      <section class="screen face fscr" aria-label="Where is it coming from?">
+        <div class="mtop"><span class="lab" id="f-title">Direction</span><span class="lab" id="f-bl">High pitch</span></div>
+        <div class="fbig dim" id="f-big">--</div>
         <div class="fsub" id="f-sub" hidden></div>
         <div class="fturn" id="f-turn"></div>
         <div class="fvis" id="f-vis">
           <canvas id="f-cv" role="img" aria-label="Direction plot"></canvas>
         </div>
         <div class="flr" id="f-lr" hidden><span>Left</span><span class="bar"><i id="f-lri"></i></span><span>Right</span></div>
+        <p class="fhint" id="f-adv" hidden>No clear direction. Try High or move away from walls.</p>
+        <p class="fhint" id="h-where"></p>
+        <div class="fcells" id="f-cells">
+          <div class="fcell"><div class="lab">Confidence</div><div class="v" id="f-c1">--</div></div>
+          <div class="fcell"><div class="lab">Width</div><div class="v" id="f-c2">--</div></div>
+          <div class="fcell"><div class="lab">Scanned</div><div class="v" id="f-c3">--</div></div>
+        </div>
       </section>
+      <div class="chips">
+        <div class="chipseg" id="fband" role="group" aria-label="Pitch to follow">
+          <button type="button" class="chip" data-v="low" aria-pressed="false">Low</button>
+          <button type="button" class="chip" data-v="mid" aria-pressed="false">Mid</button>
+          <button type="button" class="chip" data-v="high" aria-pressed="true">High</button>
+          <button type="button" class="chip" data-v="lock" id="fb-lock" aria-pressed="false" hidden>Locked</button>
+        </div>
+        <button id="c-allow-chip" class="chip" type="button" hidden>Allow motion</button>
+      </div>
     </div>
 
     <div class="keyrow" id="keyrow">
-      <button id="go" class="key primary big listen" type="button" aria-pressed="false">Listen</button>
-      <button id="fd-sec" class="key primary big" type="button" hidden>Scan</button>
+      <button id="go" class="pill listen" type="button"><svg class="i-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg><span id="gol">Listen</span></button>
+      <button id="fd-sec" class="pill" type="button" hidden>Scan</button>
     </div>
 
-    <!-- more: how loud -->
-    <div class="view" id="more-loud">
-      <section class="sec" aria-label="Last minute">
-        <h2 class="slab">01 / Last minute</h2>
-        <div class="screen vscr">
-          <canvas id="trace" role="img" aria-label="Level trace for the last 60 seconds"></canvas>
-          <div class="expo"><span id="expo">--</span><span id="dose"></span></div>
-        </div>
-      </section>
-      <section class="sec">
-        <button id="detbtn" class="drow" type="button" aria-expanded="false" aria-controls="det-loud"><span class="slab">Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-        <div class="dbody" id="det-loud" hidden>
-          <p class="note" id="exponote">Full dose uses the average level over the last minute of listening. Session shows how much of a daily dose was recorded since reset. Both are estimates. The NIOSH workplace reference is 85 dB(A) for 8 hours. Each 3 dB increase halves that time. Levels below 80 dB(A) are not counted.</p>
-          <div class="readouts" aria-label="Session statistics">
+    <!-- Level details -->
+    <div class="more" id="more-loud">
+      <section class="panel" aria-labelledby="ph-read">
+        <h3 class="ph" id="ph-read">Readings</h3>
+        <div class="readouts" aria-label="Session statistics">
             <div class="cell" title="Average level: the steady level with the same energy as the whole session"><div class="lab">Average (Leq)</div><div class="val" id="leq">--</div></div>
             <div class="cell" title="Highest level since reset"><div class="lab">Highest</div><div class="val" id="max">--</div></div>
             <div class="cell" title="Lowest level since reset"><div class="lab">Lowest</div><div class="val" id="min">--</div></div>
@@ -163,20 +213,19 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
             <div class="cell" title="Background (L90) is the level exceeded for 90% of the session."><div class="lab">Background</div><div class="val"><span id="l90">--</span><small>L90</small></div></div>
             <div class="cell" title="Peak is the highest instantaneous level without A-weighting."><div class="lab">Peak</div><div class="val"><span id="pk">--</span><small>dB</small></div></div>
           </div>
-          <div class="detrow"><span class="lab">Listening time <b id="dur">0:00</b></span><button id="reset" class="key sm" type="button" aria-label="Reset session statistics">Reset</button></div>
-          <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
-          <button id="echobtn" class="key block" type="button">Test this room’s echo</button>
-          <div class="screen vscr" id="echo-out" aria-label="Echo test" hidden>
-            <div class="mtop"><span class="lab">Echo time</span><span class="lab" id="echo-st">Ready</span></div>
-            <div class="echo-big"><span class="rtv doto" id="rtv">--</span><span class="rtd" id="rtd">Clap once in the room to measure the echo.</span></div>
-            <div class="ncsub" id="rtb"></div>
-            <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
-          </div>
-        </div>
+        <p class="note" id="exponote">Full dose uses the average level over the last minute of listening. Session shows how much of a daily dose was recorded since reset. Both are estimates. The NIOSH workplace reference is 85 dB(A) for 8 hours. Each 3 dB increase halves that time. Levels below 80 dB(A) are not counted.</p>
+        <div class="detrow"><span class="lab">Listening time <b id="dur">0:00</b></span><button id="reset" class="textbtn" type="button" aria-label="Reset session statistics">Reset</button></div>
+        <p class="note" id="paused" hidden>Paused while the screen was off. That time is not counted.</p>
+        <button id="export2" class="key block" type="button">Export session readings (CSV)</button>
       </section>
-      <section class="sec" aria-label="What is in this sound">
-        <h2 class="slab">02 / What’s in this sound</h2>
-        <div class="screen vscr">
+      <section class="panel" aria-labelledby="ph-min">
+        <h3 class="ph" id="ph-min">Last minute</h3>
+        <div class="screen graph"><canvas id="trace" role="img" aria-label="Level trace for the last 60 seconds"></canvas></div>
+        <div class="axis lab"><span>60 s ago</span><span>Dashed line: 85 dB(A)</span><span>Now</span></div>
+      </section>
+      <section class="panel" aria-labelledby="ph-band">
+        <h3 class="ph" id="ph-band">Bands</h3>
+        <div class="screen graph">
           <div class="mtop"><span class="lab">Octave bands</span><span class="lab">dB · 1 s</span></div>
           <div class="bandwrap" id="bandwrap">
             <canvas id="spec" role="img" aria-label="Octave band levels from 63 hertz to 16 kilohertz"></canvas>
@@ -188,48 +237,40 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
         <p class="note" id="sent">A sound description takes about 10 seconds of listening.</p>
         <p class="note" id="shmsg"></p>
       </section>
+      <section class="panel" aria-labelledby="ph-echo">
+        <h3 class="ph" id="ph-echo">Echo</h3>
+        <button id="echobtn" class="key block" type="button">Test this room’s echo</button>
+        <div class="screen graph" id="echo-out" aria-label="Echo test" hidden>
+            <div class="mtop"><span class="lab">Echo time</span><span class="lab" id="echo-st">Ready</span></div>
+            <div class="echo-big"><span class="rtv doto" id="rtv">--</span><span class="rtd" id="rtd">Clap once in the room to measure the echo.</span></div>
+            <div class="ncsub" id="rtb"></div>
+            <canvas id="echoc" role="img" aria-label="Decay curve of the clap with the fitted line"></canvas>
+          </div>
+      </section>
     </div>
 
-    <!-- more: what pitch -->
-    <div class="view" id="more-note" hidden>
-      <div class="view" id="find-more">
-        <section class="screen" aria-label="Pitch graphs">
-          <div class="mtop"><span class="lab">Spectrum</span><span class="lab" id="pf-top"></span></div>
-          <div class="pfplot" id="pf-plot">
-            <canvas id="pf-spec" role="img" aria-label="Spectrum: level at each pitch, on a log scale from 20 hertz"></canvas>
-            <div class="mtop"><span class="lab">Last 15 s</span><span class="lab">Newest on top</span></div>
+    <!-- Pitch details -->
+    <div class="more" id="more-note" hidden>
+      <section class="panel" id="src-panel" aria-labelledby="ph-src">
+        <h3 class="ph" id="ph-src">Possible sources</h3>
+        <div id="pf-cards"></div>
+        <button id="aboutbtn" class="link" type="button" aria-haspopup="dialog">About these readings</button>
+      </section>
+      <div class="panels" id="find-more">
+        <section class="panel" aria-labelledby="ph-fall">
+          <h3 class="ph" id="ph-fall">Waterfall</h3>
+          <div class="axis lab"><span>Last 15 s</span><span>Newest on top</span></div>
+          <div class="pfplot wf" id="pf-wfwrap">
             <canvas id="pf-wf" role="img" aria-label="Waterfall: the last 15 seconds of sound, brighter where louder"></canvas>
-            <div class="pfcur" id="pf-cur" hidden></div>
+            <div class="pfcur" id="pf-cur2" hidden></div>
           </div>
-          <div class="pfscale"><span>-105 dB</span><i></i><span>-35 dB</span></div>
-          <div class="ncsub" id="pf-picked" aria-live="polite">No pitch selected</div>
+          <div class="pfscale lab"><span>-105 dB</span><i></i><span>-35 dB</span></div>
         </section>
-        <div class="pfkeys">
-          <button id="pf-hold" class="key" type="button" aria-pressed="false" disabled>Hold</button>
-          <button id="pf-catch" class="key" type="button" aria-pressed="false" disabled>Track peak</button>
-          <button id="pf-dir" class="key" type="button">Find direction</button>
-        </div>
-        <p class="note" id="pf-caught" role="status" hidden></p>
-        <section class="sec" aria-label="Possible sources">
-          <h2 class="slab">01 / Possible sources</h2>
-          <div id="pf-cards"></div>
-        </section>
-        <div class="pfnotes">
-          <p>Many phones capture little above 18 to 20 kHz, and many ultrasonic devices work far higher. No peak does not mean no source.</p>
-          <p>Many adults hear little above 15 kHz, so a peak you cannot hear is normal.</p>
-          <p>A phone can miss a real sound. If you keep hearing a tone, especially in one ear, speak to a health professional.</p>
-        </div>
       </div>
-      <div class="view" id="tune-more" hidden>
-      <section class="sec">
-        <button id="detbtn2" class="drow" type="button" aria-expanded="false" aria-controls="tp-wrap"><span class="slab">Details</span><span class="dmark" id="tmark" hidden>Several notes on</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-        <div class="dbody" id="tp-wrap" hidden>
-          <div class="switchrow">
-            <span class="srl"><b id="tmode-l">Several notes</b><small>For chords and more than one instrument</small></span>
-            <button id="tmode" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="tmode-l"><i></i></button>
-          </div>
-          <p class="note" id="tc-note" hidden>Clean, sustained notes work best. Fast passages, drums and voices can confuse it.</p>
-          <section class="screen vscr" id="tp-screen" aria-label="Overtones">
+      <div class="panels" id="tune-more" hidden>
+        <section class="panel" id="tp-wrap" aria-labelledby="ph-over">
+          <h3 class="ph" id="ph-over">Overtones</h3>
+          <section class="screen graph" id="tp-screen" aria-label="Overtones">
             <div class="mtop"><span class="lab" id="tp-title">Overtones</span><span class="lab" id="tp-sub"></span></div>
             <canvas id="tp-chart" role="img" aria-label="Graph of the sound’s overtones. Each line is one part of the sound, drawn at its frequency."></canvas>
             <p class="shmsg" id="tp-expl">Each line shows a measured frequency. Dashed marks show exact multiples of the fundamental. On a piano, higher partials often sit above those marks.</p>
@@ -242,107 +283,105 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
             <button id="tp-exag" type="button" aria-pressed="false">Show drift ×10</button>
             <button id="tp-num" type="button" aria-pressed="false" aria-controls="tp-tab">Numbers</button>
           </div>
-          <button id="tn-refbtn" class="key block" type="button" aria-pressed="false">Play this note</button>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
     </div>
 
-    <!-- more: where from -->
-    <div class="view" id="more-where" hidden>
-      <p class="hint" id="h-where"></p>
-      <section class="sec">
-        <h2 class="slab">01 / Method</h2>
-        <div class="seg" id="fmode" role="group" aria-label="Method">
-          <button type="button" data-v="radar" aria-pressed="true">Radar</button>
-          <button type="button" data-v="closer" aria-pressed="false">Compare levels</button>
-        </div>
-      </section>
-      <section class="sec">
-        <h2 class="slab" id="fbl">02 / Pitch</h2>
-        <div class="seg" id="fband" role="group" aria-labelledby="fbl">
-          <button type="button" data-v="low" aria-pressed="false">Low</button>
-          <button type="button" data-v="mid" aria-pressed="false">Mid</button>
-          <button type="button" data-v="high" aria-pressed="true">High</button>
-          <button type="button" data-v="lock" id="fb-lock" aria-pressed="false" hidden>Locked</button>
-        </div>
+    <!-- Direction details -->
+    <div class="more" id="more-where" hidden>
+      <section class="panel" aria-labelledby="ph-setup">
+        <h3 class="ph" id="ph-setup">Setup</h3>
         <p class="note" id="f-bnote"></p>
-      </section>
-      <section class="sec" id="f-cmpsec" hidden>
-        <div class="switchrow">
-          <span class="srl"><b id="fcmp-l">Compass directions</b><small>Label the plot N, E, S and W</small></span>
-          <button id="fcmp" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="fcmp-l"><i></i></button>
+        <div id="f-cmpsec" hidden>
+          <div class="switchrow">
+            <span class="srl"><b id="fcmp-l">Compass directions</b><small>Label the plot N, E, S and W</small></span>
+            <button id="fcmp" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="fcmp-l"><i></i></button>
+          </div>
+        </div>
+        <div class="fchk" id="f-chk" aria-label="Motion sensor" role="group" hidden>
+          <div class="crow"><i class="led" id="c-motion-l"></i><span class="lab">Motion</span><span class="cres" id="c-motion-t">Not checked yet</span></div>
+          <button id="c-allow" class="key" type="button" hidden>Allow motion</button>
         </div>
       </section>
-      <section class="fchk" id="f-chk" aria-label="Setup" hidden>
-        <div class="crow"><i class="led" id="c-motion-l"></i><span class="lab">Motion</span><span class="cres" id="c-motion-t">Not checked yet</span></div>
-        <button id="c-allow" class="key" type="button" hidden>Allow motion</button>
+      <section class="panel" aria-labelledby="ph-about">
+        <h3 class="ph" id="ph-about">About</h3>
+        <h4>Radar</h4>
+        <p class="note">Turn slowly in a full circle. The plot estimates direction from changes in level. Reflections can shift the apparent direction.</p>
+        <h4>Compare levels</h4>
+        <p class="note">Move slowly and compare readings with the starting level. A louder reading does not tell you how far away the source is.</p>
+        <h4>Pitch to follow</h4>
+        <p class="note">Low pitches bend around you, so the direction will be vague. Mid covers voices and most everyday sounds, 250 Hz to 2 kHz. High, everything above 2 kHz, is best for direction.</p>
       </section>
-      <p class="note" id="f-adv" hidden>No clear direction. Try High or move away from walls.</p>
     </div>
   </div>
 
-  <!-- ============ MAKE ============ -->
-  <div class="view" id="view-make" hidden>
-    <div class="seg" id="mseg" role="group" aria-label="What to make">
-      <button type="button" data-v="noise" aria-pressed="false">Noise</button>
-      <button type="button" data-v="tone" aria-pressed="true">Tone</button>
-    </div>
-
-    <section class="screen gdisp" aria-label="Sound display">
-      <canvas id="gdisp" role="img" aria-label="Oscilloscope and spectrum of the output"></canvas>
-      <div class="ov">
-        <div class="ovh"><span class="lab" id="dlab">Tone</span><div class="vlab" id="dvoice">SINE</div></div>
+  <!-- ============ Sound ============ -->
+  <div class="view screenset" id="view-make" data-mode="tone" hidden>
+    <div class="hero">
+      <div class="title"><h2>Sound</h2>
+        <div class="toggle" id="mseg" role="group" aria-label="What to make">
+          <button type="button" data-v="noise" aria-pressed="false">Noise</button>
+          <button type="button" data-v="tone" aria-pressed="true">Tone</button>
+        </div>
+      </div>
+      <div class="slot"></div>
+      <section class="screen face sface" aria-label="Sound display">
+        <div class="mtop"><span class="lab" id="dlab">Tone</span><span class="lab" id="dvoice">Sine</span></div>
         <button id="dfreq" class="bigf" type="button" aria-haspopup="dialog"><span class="fv doto" id="dfv">440.00</span><span class="hzu" id="dhz">Hz</span></button>
         <div class="nrow">
           <button id="dnote" class="dbtn" type="button" aria-haspopup="dialog"><span class="bdg" id="dnb">A4</span></button>
           <span class="tune" id="dtune">In tune</span>
         </div>
+        <p class="ncnote nonly" id="ncnote"></p>
+        <div class="gdisp"><canvas id="gdisp" role="img" aria-label="Oscilloscope and spectrum of the output"></canvas></div>
+        <div class="rul tonly"><canvas id="rf" role="slider" tabindex="0" aria-label="Frequency" aria-orientation="horizontal"></canvas></div>
+        <button id="gplay" class="play" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="gplayg" d="M3 2l11 6-11 6z"/></svg><span class="sr" id="gplayl">Play</span></button>
+        <div class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/></svg><label class="sr" for="gvol">Volume</label><input id="gvol" type="range" min="0" max="100" step="1" value="30"><output id="gvolv" for="gvol"></output></div>
+        <p class="fhint" id="h-make">Start quiet, then tap Play.</p>
+      </section>
+
+      <section class="gstat" id="gstat" aria-label="Stop timer and adaptive noise status" hidden>
+        <div class="gsrow" id="gsl" hidden><span class="gst" id="gslt">Stops in</span><button id="gsl15" class="textbtn" type="button" aria-label="Add 15 minutes to the stop timer">+15</button><button id="gslc" class="textbtn" type="button" aria-label="Cancel the stop timer">Cancel</button></div>
+        <div class="gsrow" id="gad" hidden><span class="gst" id="gadt">Adapting</span></div>
+      </section>
+
+      <div class="chips nonly" id="ncseg" role="group" aria-label="Noise colour"></div>
+      <div class="chips tonly">
+        <button id="khalf" class="chip" type="button" aria-label="Down one octave">&divide;2</button>
+        <button id="kdbl" class="chip" type="button" aria-label="Up one octave">&times;2</button>
+        <button id="kzoom" class="chip" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
       </div>
-    </section>
-    <p class="hint" id="h-make">Start quiet, then tap PLAY.</p>
-
-    <button id="gplay" class="key primary big" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true"><path id="gplayg" d="M3 2l11 6-11 6z"/></svg><span id="gplayl">Play</span></button>
-
-    <section class="screen gstat" id="gstat" aria-label="Stop timer and adaptive noise status" hidden>
-      <div class="gsrow" id="gsl" hidden><span class="gst" id="gslt">Stops in</span><button id="gsl15" class="key sk" type="button" aria-label="Add 15 minutes to the stop timer">+15</button><button id="gslc" class="key sk" type="button" aria-label="Cancel the stop timer">Cancel</button></div>
-      <div class="gsrow" id="gad" hidden><span class="gst" id="gadt">Adapting</span></div>
-    </section>
-
-    <section class="sec">
-      <h2 class="slab">01 / Volume</h2>
-      <div class="fader">
-        <div class="row"><label class="sr" for="gvol">Volume</label><output id="gvolv" for="gvol"></output></div>
-        <input id="gvol" type="range" min="0" max="100" step="1" value="30">
+      <div class="chips">
+        <button id="gadapt" class="chip nonly" type="button" role="switch" aria-checked="false">Adaptive</button>
+        <button id="timerchip" class="chip" type="button" aria-haspopup="dialog">Timer</button>
+        <button id="adjust" class="chip" type="button">Adjust</button>
       </div>
-    </section>
+    </div>
 
-    <div class="view" id="pane-noise" hidden>
-      <section class="sec">
-        <h2 class="slab" id="ncl">02 / Colour</h2>
-        <div class="seg" id="ncseg" role="group" aria-labelledby="ncl"></div>
-        <p class="note" id="ncnote"></p>
-        <button id="mixbtn" class="drow" type="button" aria-expanded="false" aria-controls="mixbox"><span class="slab">Mix</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-        <div class="dbody" id="mixbox" hidden>
+    <div class="more" id="pane-noise" hidden>
+      <section class="panel" aria-labelledby="ph-mix">
+        <h3 class="ph" id="ph-mix">Mix</h3>
+        <div class="faders" id="mixbox">
           <div class="fader"><div class="row"><label class="lab" for="nbw">White</label><output id="nbwv" for="nbw"></output></div><input id="nbw" type="range" min="0" max="100" step="1" value="0"></div>
           <div class="fader"><div class="row"><label class="lab" for="nbp">Pink</label><output id="nbpv" for="nbp"></output></div><input id="nbp" type="range" min="0" max="100" step="1" value="100"></div>
           <div class="fader"><div class="row"><label class="lab" for="nbb">Brown</label><output id="nbbv" for="nbb"></output></div><input id="nbb" type="range" min="0" max="100" step="1" value="0"></div>
           <p class="note" id="nbnote">Mix the three colours. The loudness stays about the same as you move them.</p>
         </div>
-        <button id="shapebtn" class="drow" type="button" aria-expanded="false" aria-controls="shapebox"><span class="slab">Shape</span><span class="dmark" id="shapemark" hidden>Custom</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-        <div class="dbody" id="shapebox" hidden>
+      </section>
+      <section class="panel" aria-labelledby="ph-shape">
+        <h3 class="ph" id="ph-shape">Shape<span class="dmark" id="shapemark" hidden>Custom</span></h3>
+        <div class="faders" id="shapebox">
           <div class="fader"><div class="row"><label class="lab" for="nsl">Low tone</label><output id="nslv" for="nsl"></output></div><input id="nsl" type="range" min="-12" max="12" step="1" value="0"></div>
           <div class="fader"><div class="row"><label class="lab" for="nsh">High tone</label><output id="nshv" for="nsh"></output></div><input id="nsh" type="range" min="-12" max="12" step="1" value="0"></div>
           <div class="fader"><div class="row"><label class="lab" for="nsw">Width</label><output id="nswv" for="nsw"></output></div><input id="nsw" type="range" min="0" max="100" step="1" value="100"></div>
           <div class="fader"><div class="row"><label class="lab" for="nss">Swell</label><output id="nssv" for="nss"></output></div><input id="nss" type="range" min="0" max="100" step="1" value="0"></div>
           <p class="note" id="nsnote"></p>
         </div>
+        <button class="link presetlink" type="button" aria-haspopup="dialog">Presets</button>
       </section>
-      <section class="sec" id="adsec">
-        <div class="switchrow">
-          <span class="srl"><b id="gadapt-l">Adaptive noise</b><small id="gadapts">Uses the microphone to adjust playback.</small></span>
-          <button id="gadapt" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="gadapt-l"><i></i></button>
-        </div>
+      <section class="panel" id="adsec" aria-labelledby="gadapt-l">
+        <h3 class="ph" id="gadapt-l">Adaptive noise</h3>
+        <p class="note" id="gadapts">Uses the microphone to adjust playback.</p>
         <p class="admsg" id="adm" aria-live="polite" hidden></p>
         <div class="adpanel" id="adpanel" hidden>
           <div class="adnums" id="adnums"><div><div class="lab">Room</div><div class="adn doto"><span id="adbg">--</span><small>dB(A)</small></div></div><div><div class="lab">Noise (estimated)</div><div class="adn doto"><span id="adnz">--</span><small>dB(A)</small></div></div></div>
@@ -362,36 +401,20 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
       </section>
     </div>
 
-    <div class="view" id="pane-tone">
-      <section class="sec">
-        <h2 class="slab">02 / Pitch</h2>
-        <div class="screen rul"><canvas id="rf" role="slider" tabindex="0" aria-label="Frequency" aria-orientation="horizontal"></canvas></div>
-        <div class="rzoom">
-          <button id="khalf" class="key" type="button" aria-label="Down one octave">&divide;2</button>
-          <button id="kdbl" class="key" type="button" aria-label="Up one octave">&times;2</button>
-          <button id="kzoom" class="key" type="button" aria-pressed="false" aria-label="Wide zoom. Switch to a narrower range"><span id="kzs">Zoom: wide</span></button>
-        </div>
-      </section>
-      <section class="sec">
-        <h2 class="slab">03 / Shape</h2>
-        <div class="seg" id="wkeys" role="group" aria-label="Wave shape"></div>
-      </section>
-      <section class="sec">
-        <h2 class="slab">04 / Tones</h2>
+    <div class="more" id="pane-tone">
+      <section class="panel" aria-labelledby="ph-keys">
+        <h3 class="ph" id="ph-keys">Keys and tones</h3>
         <div class="lchips" id="lchips"></div>
         <div class="rzoom">
           <button id="kadd" class="key" type="button">Add a tone</button>
-          <button id="gpresets" class="key" type="button" aria-haspopup="dialog">Presets</button>
+          <button id="gpresets" class="key presetlink" type="button" aria-haspopup="dialog">Presets</button>
         </div>
       </section>
+      <section class="panel" aria-labelledby="ph-wave">
+        <h3 class="ph" id="ph-wave">Wave</h3>
+        <div class="seg" id="wkeys" role="group" aria-label="Wave shape"></div>
+      </section>
     </div>
-
-    <section class="sec">
-      <h2 class="slab" id="slh">Stop after</h2>
-      <div class="seg small" id="slseg" role="group" aria-labelledby="slh">
-        <button type="button" data-m="0" aria-pressed="true">Off</button><button type="button" data-m="15" aria-pressed="false">15 min</button><button type="button" data-m="30" aria-pressed="false">30</button><button type="button" data-m="60" aria-pressed="false">60</button><button type="button" data-m="90" aria-pressed="false">90</button><button type="button" data-m="more" aria-pressed="false" aria-haspopup="dialog">More</button>
-      </div>
-    </section>
   </div>
 </main>
 
@@ -429,6 +452,9 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="slt">
     <div class="sh"><div class="lab" id="slt">Stop after</div><button type="button" class="key" id="slx" aria-label="Close">&times;</button></div>
     <p class="note" id="slnow">The sound fades out, then stops. Timer is off.</p>
+    <div class="seg small" id="slseg" role="group" aria-label="Timer presets">
+      <button type="button" data-m="0" aria-pressed="true">Off</button><button type="button" data-m="15" aria-pressed="false">15 min</button><button type="button" data-m="30" aria-pressed="false">30</button><button type="button" data-m="60" aria-pressed="false">60</button><button type="button" data-m="90" aria-pressed="false">90</button>
+    </div>
     <div class="grp"><span class="lab" id="slcl">Minutes</span>
       <div class="fentry"><input id="slcust" type="number" placeholder="e.g. 45" inputmode="numeric" min="1" max="720" step="1" aria-labelledby="slcl"><button type="button" class="key primary big" id="slcset">Start</button></div></div>
     <div class="grp"><span class="lab" id="slul">Until (clock time)</span>
@@ -442,7 +468,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     <div class="sh"><div class="lab" id="sett">Settings</div><button type="button" class="key" id="setx" aria-label="Close settings">&times;</button></div>
 
     <div class="sec">
-      <h3 class="slab">01 / Look</h3>
+      <h3 class="ph">Look</h3>
       <div class="grp"><span class="lab" id="thl">Theme</span>
         <div class="seg" id="themeseg" role="group" aria-labelledby="thl"><button type="button" data-v="auto" aria-pressed="true">Auto</button><button type="button" data-v="light" aria-pressed="false">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div>
       <div class="switchrow">
@@ -452,7 +478,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     </div>
 
     <div class="sec">
-      <h3 class="slab">02 / Microphone</h3>
+      <h3 class="ph">Microphone</h3>
       <div class="grp"><label class="lab" for="micsel">Microphone</label>
         <select id="micsel" class="sel"><option value="">Phone default</option></select>
         <p class="note small" id="micuse"></p>
@@ -467,7 +493,7 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
     </div>
 
     <div class="sec">
-      <h3 class="slab">03 / Tuner</h3>
+      <h3 class="ph">Tuner</h3>
       <div class="grp"><span class="lab" id="inl">Instrument</span>
         <div class="seg small" id="inseg" role="group" aria-labelledby="inl" style="flex-wrap:wrap"><button type="button" data-v="chromatic" aria-pressed="true">Any</button><button type="button" data-v="guitar" aria-pressed="false">Guitar</button><button type="button" data-v="bass" aria-pressed="false">Bass</button><button type="button" data-v="ukulele" aria-pressed="false">Ukulele</button></div>
         <div class="seg small" id="inseg2" role="group" aria-labelledby="inl"><button type="button" data-v="violin" aria-pressed="false">Violin</button><button type="button" data-v="viola" aria-pressed="false">Viola</button><button type="button" data-v="cello" aria-pressed="false">Cello</button></div></div>
@@ -488,14 +514,26 @@ try { const g = k => JSON.parse(localStorage.getItem('decibel:' + k)), r = docum
   </div>
 </div>
 
+<div class="scrim" id="absheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="abt">
+    <div class="sh"><div class="lab" id="abt">About these readings</div><button type="button" class="key" id="abx" aria-label="Close">&times;</button></div>
+    <div class="pfnotes">
+      <p>Many phones capture little above 18 to 20 kHz, and many ultrasonic devices work far higher. No peak does not mean no source.</p>
+      <p>Many adults hear little above 15 kHz, so a peak you cannot hear is normal.</p>
+      <p>A phone can miss a real sound. If you keep hearing a tone, especially in one ear, speak to a health professional.</p>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
-<button type="button" class="upd" id="upd" hidden>New version ready. Tap to reload.</button>
 <div class="nightdim" id="nightdim" hidden></div>
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabs">
-    <button type="button" class="tab" data-tab="listen" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Listen</span></button>
-    <button type="button" class="tab" data-tab="make"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Make</span></button>
+    <button type="button" class="tab" data-tab="level" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><span>Level</span></button>
+    <button type="button" class="tab" data-tab="pitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h3l3-11 4 13 2-6 2 4h4"/></svg><span>Pitch</span></button>
+    <button type="button" class="tab" data-tab="dir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Direction</span></button>
+    <button type="button" class="tab" data-tab="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span>Sound</span></button>
   </div>
 </nav>
 
